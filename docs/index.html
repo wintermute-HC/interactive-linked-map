@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Linked Map — Demo</title>
+<meta name="author" content="Hiroshi Chitose">
+<meta name="copyright" content="© 2026 Hiroshi Chitose + Interscale Inc. All rights reserved">
+<meta name="description" content="Demo of Interactive Linked Map with a fictional sample paper. © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved">
+<!-- Interactive Linked Map — demo with a fictional sample paper.
+     © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
+     Noncommercial use: PolyForm Noncommercial License 1.0.0. Commercial use: contact@interscale-inc.com -->
+<style>
+/* Layout: full-screen map + legend/section card (top left) + detail card (bottom right) */
+:root{
+  color-scheme:dark;
+  --bg:#0f1420; --bg2:#141b2b; --panel:rgba(22,29,46,.92); --line:#2a3550; --line2:#3a4766;
+  --text:#e6eaf3; --muted:#93a0bb; --faint:#5d6a86; --focus:#facc15;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;overflow:hidden}
+#stage{position:fixed;inset:0;background:var(--bg)}
+svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+svg:active{cursor:grabbing}
+.link{stroke:var(--line2);stroke-opacity:.32;stroke-width:1.1px;transition:stroke-opacity .25s,stroke-width .25s}
+.link.on{stroke:#e6eaf3;stroke-opacity:.9;stroke-width:2.2px}
+.link.off{stroke-opacity:.12}
+.node{cursor:pointer}
+.node circle{stroke:#fff;stroke-width:1.5px;transition:opacity .25s,stroke-width .25s}
+.node text{font-family:var(--sans);font-weight:700;fill:#fff;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px;stroke-linejoin:round}
+.node text.sec{font-family:var(--mono);font-weight:500;font-size:9px;fill:#0f1420;stroke:none}
+.node text.en{font-family:var(--mono);font-weight:400;font-size:9px;fill:#e8ecf5}
+.node.off{opacity:.42}
+.node.on circle{stroke-width:2.5px}
+.node.sel circle{stroke-width:3.2px}
+.node.hidden-group{opacity:.3}
+.card{position:fixed;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#info{left:16px;top:16px;width:318px;max-width:calc(100vw - 32px);padding:16px 18px;z-index:3;max-height:calc(100vh - 120px);overflow:auto;box-sizing:border-box}
+#info h1{font-family:var(--serif);font-weight:800;font-size:20px;letter-spacing:.02em;margin:0;color:#fff;line-height:1.35;text-wrap:balance}
+#info .sub{font-family:var(--serif);font-weight:600;font-size:12.5px;color:var(--muted);margin:2px 0 8px;line-height:1.5}
+#info p{margin:0 0 8px;color:var(--muted);font-size:12px}
+.hint{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--muted);margin:2px 0}
+kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line2);border-radius:4px;padding:1px 6px;color:var(--text);background:var(--bg2)}
+.lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--muted);margin:12px 0 5px;font-weight:500}
+#legend{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}
+.lg{display:flex;align-items:center;gap:7px;font-size:12px;cursor:pointer;user-select:none;padding:2px 4px;border-radius:5px;border:1px solid transparent;background:none;color:var(--text);font-family:var(--sans);text-align:left}
+.lg:hover{border-color:var(--line)}
+.lg.off{opacity:.35;text-decoration:line-through}
+.lg i{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 8px var(--c)}
+#secs{display:flex;flex-wrap:wrap;gap:4px}
+.sb{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:5px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);cursor:pointer}
+.sb:hover{border-color:var(--muted)}
+.sb.all{border-color:var(--muted)}
+.sb.act{background:var(--focus);border-color:var(--focus);color:#0f1420;font-weight:500}
+#secname{font-size:11.5px;color:var(--muted);margin-top:5px;min-height:1.6em}
+#search{width:100%;box-sizing:border-box;background:var(--bg2);border:1px solid var(--line);border-radius:6px;color:var(--text);font-family:var(--sans);font-size:13px;padding:7px 10px;margin-top:10px}
+#search:focus,.chip:focus-visible,.lg:focus-visible,.sb:focus-visible,.step button:focus-visible,.secchip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#detail{right:16px;bottom:16px;width:380px;max-width:calc(100vw - 32px);max-height:min(62vh,560px);overflow:auto;padding:16px 18px;z-index:3;box-sizing:border-box}
+#detail h2{font-family:var(--serif);font-weight:800;font-size:18px;margin:0;color:var(--c,#fff);line-height:1.4}
+#detail .en{font-family:var(--mono);font-size:11px;color:var(--muted);margin:2px 0 8px}
+#detail .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.04em;padding:2px 7px;border-radius:4px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
+.tag.g{color:#0f1420;background:var(--c);border-color:var(--c);font-weight:500}
+.secchip{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:4px;background:var(--bg2);border:1px solid var(--line2);color:var(--text);cursor:pointer}
+.secchip:hover{border-color:var(--focus)}
+#detail .desc{font-size:13.5px;line-height:1.8;margin:0 0 12px}
+#detail .num{font-family:var(--mono);font-size:12px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:0 0 12px;line-height:1.7;white-space:pre-wrap;font-variant-numeric:tabular-nums}
+#detail h3{font-size:11px;letter-spacing:.08em;color:var(--muted);margin:12px 0 6px;font-family:var(--mono);font-weight:500}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--cc);color:var(--text);background:transparent;cursor:pointer;font-family:var(--sans)}
+.chip:hover{background:var(--cc);color:#0f1420}
+.bib{padding-left:20px;font-size:11.5px;line-height:1.7;overflow-wrap:anywhere}.bib li{margin-bottom:7px}.bib a,.paperlink{color:#93c5fd}.step{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.step button{width:28px;height:28px;border-radius:6px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font-size:16px;cursor:pointer;font-family:var(--mono)}
+.step b{font-family:var(--mono);color:var(--text);min-width:1.2em;text-align:center}
+#detail .empty{color:var(--muted);font-size:13px;margin:0}
+#count{position:fixed;left:16px;bottom:34px;font-family:var(--mono);font-size:11px;color:var(--faint);z-index:2}
+#copyright{position:fixed;left:16px;bottom:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--muted);z-index:2;user-select:text}
+@media (max-width:640px){
+  #info{width:auto;right:16px;padding:12px 14px;max-height:34vh}
+  #info p.lead,#info .hint{display:none}
+  #secs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px}
+  .sb{flex:none}
+  #detail{left:16px;right:16px;width:auto;max-height:40vh}
+  #count{display:none}
+}
+@media (prefers-reduced-motion:reduce){.link,.node circle{transition:none}}
+
+#info .demo{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#0f1420;background:var(--focus);border-radius:4px;padding:1px 6px;margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<div id="stage"><svg id="svg" role="img" aria-label="Linked map of a fictional sample paper"></svg></div>
+
+<section id="info" class="card" aria-label="Legend and controls">
+  <div class="demo">DEMO · FICTIONAL PAPER</div>
+  <h1 id="ptitle"></h1>
+  <div class="sub" id="psub"></div>
+  <p class="lead" id="plead"></p>
+  <div class="hint"><kbd>Drag</kbd>Move a node / pan</div>
+  <div class="hint"><kbd>Scroll</kbd>Zoom</div>
+  <div class="hint"><kbd>Empty space</kbd>Clear selection and filter</div>
+  <div class="lbl">CATEGORIES</div>
+  <div id="legend" role="group" aria-label="Toggle categories"></div>
+  <div class="lbl">FILTER BY SECTION</div>
+  <div id="secs" role="group" aria-label="Filter by section"></div>
+  <div id="secname"></div>
+  <input id="search" type="search" placeholder="Search (e.g., light, chair, wind, ref 7)" aria-label="Search items">
+</section>
+
+<aside id="detail" class="card" aria-live="polite">
+  <p class="empty">Select a node to see its description and related items here.</p>
+</aside>
+<div id="count"></div>
+<div id="copyright">© 2026 Hiroshi Chitose + Interscale Inc. All rights reserved</div>
+
+<script>
+/* Fictional sample paper. Every item, number, and reference below is invented for this demo. */
+const PAPER = {
+  title: "Morning Light in a Small Courtyard",
+  sub: "How a planted courtyard changes where people choose to sit (a fictional sample paper)",
+  lead: "This is a fictional paper, written only to show how Interactive Linked Map reads a manuscript. Each circle is one claim, method, result, or source; its number is the section where it appears. Reference numbers in the detail card follow the paper's reference list. All content and references are invented."
+};
+const GROUPS = {
+  question: {name:"Question & conclusions", hex:"#facc15"},
+  background: {name:"Background", hex:"#fb923c"},
+  theory: {name:"Concepts", hex:"#e879f9"},
+  method: {name:"Site & method", hex:"#22d3ee"},
+  result: {name:"Results", hex:"#fb7185"},
+  discuss: {name:"Discussion", hex:"#4ade80"},
+};
+const SECTIONS = [
+  ["Abstract","Abstract and keywords"],
+  ["1","Introduction"],["1.1","Courtyards as everyday places"],["1.2","Research question"],["1.3","Structure of the paper"],
+  ["2","Related work"],["2.1","Use of small open spaces"],["2.2","Daylight and comfort outdoors"],["2.3","Movable seating"],
+  ["3","Site and method"],["3.1","The courtyard"],["3.2","Observation protocol"],["3.3","Light measurement"],["3.4","Analysis"],
+  ["4","Results"],["4.1","Where people sat"],["4.2","Light and seating"],["4.3","Time and weather"],["4.4","Who sat where"],
+  ["5","Discussion"],["5.1","Following the light"],["5.2","Design implications"],["5.3","Limitations"],
+  ["6","Conclusion"],["Notes","Notes on data and ethics"],
+];
+const N = [
+ {id:"q", g:"question", l:"Question: does morning light decide where people sit?", e:"Research question", s:["1.2","Abstract"],
+  d:"The paper asks whether the movement of morning sunlight across a small planted courtyard predicts where people choose to sit, more strongly than the position of benches or the view."},
+ {id:"concl", g:"question", l:"Conclusion: people follow the light, not the bench", e:"Main conclusion", s:["6","Abstract"],
+  d:"Across the observation period, the most-used seats moved with the patch of direct morning light. Fixed benches in shade were used less than movable chairs placed in light."},
+ {id:"aims", g:"question", l:"Aim: map seating against light, hour by hour", e:"Aim of the study", s:["1.2"],
+  d:"The aim is to record, hour by hour, where people sit and where direct light falls, and to compare the two maps."},
+ {id:"court", g:"background", l:"Courtyards as everyday places", e:"Background", s:["1.1"], refs:["1"],
+  d:"Small courtyards in housing blocks are used daily for short stays: a coffee, a phone call, a pause. Their design is usually judged by plan, not by how they are used through the day."},
+ {id:"prev_bench", g:"background", l:"Earlier studies focus on benches", e:"Prior work", s:["2.1"], refs:["2","3"],
+  d:"Earlier (fictional) studies counted the use of fixed benches and explained it by view and enclosure. Light was treated as a background condition."},
+ {id:"prev_light", g:"background", l:"Light studies ignore movable seats", e:"Prior work", s:["2.2"], refs:["4"],
+  d:"Studies of daylight in open spaces measured illuminance but did not record where people chose to sit when seats could be moved."},
+ {id:"gap", g:"background", l:"Gap: light and choice not measured together", e:"Research gap", s:["2","1.2"],
+  d:"No study recorded light and seating choice at the same time in the same place. This paper fills that gap for one courtyard."},
+ {id:"choice", g:"theory", l:"Seating choice as a reading of the place", e:"Concept", s:["1.1","5.1"], refs:["5"],
+  d:"Choosing a seat is treated as a way in which people read a place: the choice shows what the place offers at that moment."},
+ {id:"comfort", g:"theory", l:"Thermal comfort in the morning", e:"Concept", s:["2.2","5.1"], refs:["4"],
+  d:"On cool mornings, direct sun raises the felt temperature. The paper uses this as one possible reason for following the light."},
+ {id:"site", g:"method", l:"A 12 m × 9 m planted courtyard", e:"Study site", s:["3.1","3"],
+  d:"The (fictional) courtyard is enclosed on three sides by four-storey housing and opens to the east. It has two fixed benches and eight movable chairs."},
+ {id:"proto", g:"method", l:"Hourly observation, 7:00 to 12:00", e:"Protocol", s:["3.2"],
+  d:"An observer marked every seated person on a plan at the start of each hour, and traced the edge of direct light at the same time.",
+  n:"Days observed: 14\nObservations: 6 per day\nTotal seated records: 412 (invented)"},
+ {id:"grid", g:"method", l:"1 m grid for light and seating", e:"Analysis", s:["3.4"],
+  d:"The plan was divided into a 1 m grid. Each cell was marked as in light or in shade, and as occupied or empty, for each observation."},
+ {id:"r_move", g:"result", l:"Most-used cells move with the light", e:"Result", s:["4.1","4"],
+  d:"The cells used most often shifted from the west side at 8:00 to the centre at 11:00, following the patch of direct light.",
+  n:"Share of seated records in light: 71% (invented)"},
+ {id:"r_bench", g:"result", l:"Benches in shade were used less", e:"Result", s:["4.1"],
+  d:"The two fixed benches stood in the shade of the south block all morning. On clear days they held fewer than one person in ten."},
+ {id:"r_chairs", g:"result", l:"Chairs were carried into the light", e:"Result", s:["4.2"],
+  d:"People moved chairs on 63 of 84 observations (invented), almost always toward direct light."},
+ {id:"r_cloud", g:"result", l:"On cloudy days the pattern disappears", e:"Result", s:["4.3"],
+  d:"On the four overcast days, seating spread evenly and the benches were used as often as the chairs."},
+ {id:"d_design", g:"discuss", l:"Design for the path of light, not the plan", e:"Implication", s:["5.2"],
+  d:"If people follow the light, a courtyard should be designed along the path of morning sun: seats that can move, and planting that does not block the early light."},
+ {id:"d_limits", g:"discuss", l:"Limits: one site, one season", e:"Limitation", s:["5.3"],
+  d:"The study covers one courtyard in one season. Summer mornings, when shade is sought, may reverse the pattern."},
+ {id:"d_next", g:"discuss", l:"Next: compare four seasons", e:"Future work", s:["5.3","6"],
+  d:"The next step is to repeat the observation in each season and in courtyards that open to other directions."},
+ {id:"structure", g:"question", l:"How the paper is organised", e:"Structure", s:["1.3","1"],
+  d:"Section 2 reviews related work, Section 3 describes the courtyard and the observation, Section 4 reports the results, Section 5 discusses them, and Section 6 concludes."},
+ {id:"hyp", g:"question", l:"Hypothesis: light outweighs bench position", e:"Hypothesis", s:["1.2"],
+  d:"The working hypothesis is that, on cool mornings, the presence of direct light predicts seat choice better than the fixed position of a bench or the direction of the view."},
+ {id:"keywords", g:"question", l:"Keywords", e:"Abstract", s:["Abstract"],
+  d:"Courtyard; seating choice; morning light; movable chairs; observation; housing."},
+ {id:"housing", g:"background", l:"Housing blocks with shared courtyards", e:"Context", s:["1.1"], refs:["1","6"],
+  d:"Many mid-rise housing blocks share a small courtyard among forty to eighty households. The courtyard is the nearest outdoor place for most residents."},
+ {id:"short_stay", g:"background", l:"Short stays shape daily use", e:"Context", s:["1.1","2.1"], refs:["1"],
+  d:"Most visits to such courtyards last less than twenty minutes. Short stays are sensitive to small differences in comfort."},
+ {id:"prev_view", g:"background", l:"View and enclosure as explanations", e:"Prior work", s:["2.1"], refs:["3"],
+  d:"Earlier (fictional) work explained seat choice by the view outward and the sense of enclosure behind the seat."},
+ {id:"prev_chairs", g:"background", l:"Movable chairs in public parks", e:"Prior work", s:["2.3"], refs:["7"],
+  d:"Where movable chairs are provided in parks, people rearrange them freely. The (fictional) studies cited did not record light at the same time."},
+ {id:"prev_microclimate", g:"background", l:"Microclimate maps of courtyards", e:"Prior work", s:["2.2"], refs:["8"],
+  d:"Simulation studies map sun and shade in courtyards across the year, but say nothing about how people respond to them."},
+ {id:"affordance", g:"theory", l:"What a seat offers at a given hour", e:"Concept", s:["2.3","5.1"], refs:["9"],
+  d:"A seat offers different things at different hours: warmth in the morning, shade at noon. The paper treats this as a changing offer rather than a fixed property."},
+ {id:"agency", g:"theory", l:"Moving a chair as a small act of design", e:"Concept", s:["2.3","5.1"], refs:["7"],
+  d:"When people move a chair, they adjust the place to themselves. The paper reads each moved chair as a small act of design by the user."},
+ {id:"sunpatch", g:"theory", l:"The sun patch as a moving place", e:"Concept", s:["5.1"],
+  d:"The patch of direct light is treated as a place in its own right, one that moves across the courtyard during the morning."},
+ {id:"orient", g:"method", l:"East-facing opening, three enclosed sides", e:"Site", s:["3.1"],
+  d:"The open east side lets low morning sun enter. By about 11:00 the light reaches the centre of the courtyard; by 12:30 most of the floor is in sun."},
+ {id:"planting", g:"method", l:"Planting: two trees and low beds", e:"Site", s:["3.1"],
+  d:"Two small deciduous trees stand at the north-east corner. Low planting beds line the walls. In the study season the trees were bare."},
+ {id:"seats", g:"method", l:"Two fixed benches, eight movable chairs", e:"Site", s:["3.1"],
+  d:"The benches stand against the south wall. The chairs are light metal chairs, free to move, returned to a stack each evening by the caretaker.",
+  n:"Fixed benches: 2 (4 seats each)\nMovable chairs: 8"},
+ {id:"period", g:"method", l:"Fourteen weekday mornings in early spring", e:"Period", s:["3.2"],
+  d:"Observations were made on fourteen weekday mornings over four weeks in early spring. Ten days were clear or mostly clear; four were overcast."},
+ {id:"observer", g:"method", l:"One observer, marked on a printed plan", e:"Protocol", s:["3.2"],
+  d:"A single observer stood at a fixed point on the first-floor walkway and marked each seated person on a printed plan."},
+ {id:"lux", g:"method", l:"Illuminance at nine fixed points", e:"Measurement", s:["3.3"], refs:["10"],
+  d:"Illuminance was measured at nine fixed points at seat height at each observation. The measurements were used to check the traced edge of direct light.",
+  n:"Points: 9 (3 × 3)\nHeight: 0.45 m"},
+ {id:"temp", g:"method", l:"Air temperature and wind", e:"Measurement", s:["3.3"],
+  d:"Air temperature and a simple estimate of wind (calm, light, moderate) were recorded at each observation."},
+ {id:"stats", g:"method", l:"Comparing occupied and empty cells", e:"Analysis", s:["3.4"], refs:["11"],
+  d:"For each observation, the share of occupied cells in light was compared with the share of all cells in light. A ratio above one means people chose light more than chance would give."},
+ {id:"ethics", g:"method", l:"No faces, no names recorded", e:"Ethics", s:["Notes"],
+  d:"Only positions were recorded. No photographs, names, or faces were taken. Residents were informed by a notice at the entrance."},
+ {id:"data", g:"method", l:"Data shared as plan drawings", e:"Data", s:["Notes"],
+  d:"The fourteen days of plans are available as drawings on request. This is a fictional statement for the demo."},
+ {id:"r_ratio", g:"result", l:"People chose light 1.8 times more than chance", e:"Result", s:["4.2"],
+  d:"On clear days the share of occupied cells in light was, on average, 1.8 times the share of all cells in light.",
+  n:"Ratio (clear days): 1.8 (invented)\nRatio (overcast days): 1.0 (invented)"},
+ {id:"r_hour", g:"result", l:"The pattern is strongest before 10:00", e:"Result", s:["4.3"],
+  d:"The preference for light was strongest at 8:00 and 9:00, when the air was coolest, and weakened by noon."},
+ {id:"r_temp", g:"result", l:"Below 12 °C almost everyone sat in light", e:"Result", s:["4.3"],
+  d:"When the air temperature was below 12 °C, nearly every seated person was in direct light. Above 16 °C the difference disappeared."},
+ {id:"r_wind", g:"result", l:"Wind pushed seats toward the walls", e:"Result", s:["4.3"],
+  d:"On windy mornings, chairs were carried into light but close to a wall, trading some light for shelter."},
+ {id:"r_groups", g:"result", l:"Pairs moved chairs more than people alone", e:"Result", s:["4.4"],
+  d:"People who came in pairs moved chairs more often and set them facing each other in the light."},
+ {id:"r_older", g:"result", l:"Older residents kept to the benches", e:"Result", s:["4.4"],
+  d:"Older residents more often sat on the fixed benches, even in shade, and stayed for shorter times on cold days."},
+ {id:"r_return", g:"result", l:"Chairs drifted back to the stack by noon", e:"Result", s:["4.1"],
+  d:"By noon many chairs had been returned near the stack, which suggests that people treat the chairs as shared and tidy them after use."},
+ {id:"r_trees", g:"result", l:"The bare trees cast little shade", e:"Result", s:["4.2"],
+  d:"Because the trees were bare in early spring, their shade on the light map was small. The finding may not hold when the trees are in leaf."},
+ {id:"d_follow", g:"discuss", l:"People read the courtyard by its light", e:"Interpretation", s:["5.1","5"],
+  d:"The results suggest that residents read the courtyard by its light: the place they choose is the place the sun is offering at that hour."},
+ {id:"d_bench", g:"discuss", l:"Fixed benches suit some users", e:"Interpretation", s:["5.2"],
+  d:"Fixed benches remain important for older residents. A design should keep some fixed seats and place them where the morning sun falls."},
+ {id:"d_chairs", g:"discuss", l:"Provide movable chairs, and a place to stack them", e:"Implication", s:["5.2"],
+  d:"Movable chairs let residents follow the light. A visible place to stack them makes it easy to return them."},
+ {id:"d_planting", g:"discuss", l:"Plant so as not to block the early sun", e:"Implication", s:["5.2"],
+  d:"Trees on the east side should be deciduous and placed so that the early sun reaches the floor in the cold months."},
+ {id:"d_observer", g:"discuss", l:"One observer may miss short visits", e:"Limitation", s:["5.3"],
+  d:"Hourly snapshots miss visits shorter than an hour between observations. Continuous recording would give a fuller picture."},
+ {id:"d_other", g:"discuss", l:"Other climates may differ", e:"Limitation", s:["5.3"],
+  d:"In hot climates people may follow shade instead of light. The direction of the effect depends on the season and the climate."}
+];
+const L = [
+ ["q","aims"],["q","concl"],["q","gap"],["q","choice"],
+ ["court","q"],["court","choice"],["prev_bench","gap"],["prev_light","gap"],["prev_light","comfort"],
+ ["aims","proto"],["aims","grid"],["site","proto"],["proto","grid"],
+ ["grid","r_move"],["grid","r_bench"],["proto","r_chairs"],["proto","r_cloud"],
+ ["r_move","concl"],["r_bench","concl"],["r_chairs","concl"],["r_cloud","d_limits"],
+ ["comfort","r_move"],["comfort","r_cloud"],["choice","r_chairs"],["prev_bench","r_bench"],
+ ["concl","d_design"],["d_design","site"],["d_limits","d_next"],["concl","d_next"],
+ ["q","hyp"],["hyp","aims"],["q","structure"],["keywords","q"],["keywords","concl"],
+ ["housing","court"],["short_stay","court"],["short_stay","comfort"],["prev_view","prev_bench"],["prev_view","gap"],
+ ["prev_chairs","gap"],["prev_chairs","agency"],["prev_microclimate","prev_light"],["prev_microclimate","gap"],
+ ["affordance","choice"],["affordance","sunpatch"],["agency","r_chairs"],["sunpatch","r_move"],["sunpatch","d_follow"],
+ ["site","orient"],["site","planting"],["site","seats"],["orient","r_move"],["planting","r_trees"],["seats","r_bench"],["seats","r_chairs"],
+ ["proto","period"],["proto","observer"],["proto","lux"],["proto","temp"],["grid","stats"],["lux","grid"],["stats","r_ratio"],
+ ["ethics","observer"],["data","proto"],["period","r_cloud"],
+ ["r_ratio","concl"],["r_ratio","hyp"],["temp","r_temp"],["temp","r_wind"],["r_temp","comfort"],["r_hour","r_temp"],["r_hour","r_move"],
+ ["r_wind","r_chairs"],["r_groups","r_chairs"],["r_groups","agency"],["r_older","r_bench"],["r_older","d_bench"],["r_return","seats"],["r_return","d_chairs"],
+ ["r_trees","d_planting"],["r_trees","d_limits"],
+ ["d_follow","concl"],["d_follow","choice"],["d_bench","d_design"],["d_chairs","d_design"],["d_planting","d_design"],
+ ["d_observer","observer"],["d_observer","d_limits"],["d_other","d_limits"],["d_other","comfort"],["d_next","d_other"]
+];
+const BIB = {
+  "1": "1) Example A. Courtyards in collective housing (fictional). Sample Journal of Places. 2019;3:1-12.",
+  "2": "2) Example B, Example C. Bench use and view in small open spaces (fictional). Sample Review. 2017;8:20-31.",
+  "3": "3) Example D. Enclosure and stay (fictional). Sample Proceedings. 2020:44-51.",
+  "4": "4) Example E. Morning daylight and felt temperature outdoors (fictional). Sample Climate Notes. 2021;2:5-9.",
+  "5": "5) Example F. Reading a place by where we sit (fictional). Sample Books; 2018.",
+  "6": "6) Example G. Shared outdoor space in mid-rise housing (fictional). Sample Housing Studies. 2016;11:70-84.",
+  "7": "7) Example H, Example I. Movable chairs and the making of a park (fictional). Sample Landscape Review. 2015;6:33-47.",
+  "8": "8) Example J. Simulated sun and shade in urban courtyards (fictional). Sample Building Climate. 2022;14:101-118.",
+  "9": "9) Example K. Places that change their offer through the day (fictional). Sample Theory Papers. 2014;2:9-21.",
+  "10": "10) Example L. Simple field methods for daylight (fictional). Sample Methods Notes. 2019;5:12-19.",
+  "11": "11) Example M. Comparing observed and expected use of space (fictional). Sample Statistics for Design. 2020;3:40-52.",
+};
+const byId = new Map(N.map(n=>[n.id,n]));
+const links = L.filter(([a,b])=>byId.has(a)&&byId.has(b)).map(([a,b])=>({source:a,target:b}));
+const adj = new Map(N.map(n=>[n.id,new Set()]));
+links.forEach(l=>{adj.get(l.source).add(l.target);adj.get(l.target).add(l.source);});
+N.forEach(n=>{n.deg=adj.get(n.id).size;n.r=12+Math.min(n.deg,10)*1.9;});
+const MAP_OPTIONS = {
+  anchors: {question:[0,0], background:[-1.2,-.6], theory:[-.3,-1.1], method:[1.0,-.75], result:[1.2,.45], discuss:[-.9,.7]},
+  badge: d=>{ const s = d.s.find(x=>x!=="Abstract")||d.s[0]; return s==="Abstract"?"Ab":s; },
+  sep: ", "
+};
+document.getElementById("ptitle").textContent = PAPER.title;
+document.getElementById("psub").textContent = PAPER.sub;
+document.getElementById("plead").textContent = PAPER.lead;
+</script>
+<script>
+/* Interactive Linked Map engine (same as src/interactive-linked-map.js), embedded so that this demo is a single file that opens without a network connection. */
+/* Interactive Linked Map
+   Drawing and interaction for a linked map. Original implementation; uses no third-party code.
+   © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
+   Noncommercial use: PolyForm Noncommercial License 1.0.0 (see LICENSE.md).
+   Commercial use requires a separate paid license: contact@interscale-inc.com
+   SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+/* Options (optional): MAP_OPTIONS = {anchors:{group:[x,y]}, badge:d=>short text inside the circle, sep:separator}
+   Required globals: N (nodes), links ({source,target}), byId, GROUPS ({group:{hex}}), select, selected, section, render */
+const SVGNS = "http://www.w3.org/2000/svg";
+function mk(tag, attrs, parent){
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(el);
+  return el;
+}
+const svgEl = document.getElementById("svg");
+const gRoot = mk("g", {}, svgEl);
+const W = ()=>innerWidth, H = ()=>innerHeight;
+const OPT = (typeof MAP_OPTIONS!=="undefined" && MAP_OPTIONS) || {};
+const BADGE = OPT.badge || (d=>d.s && d.s.length ? d.s[0] : "");
+const SEP = OPT.sep || ", ";
+
+/* ---- View (pan and zoom) ---- */
+const K_MIN = .25, K_MAX = 3;
+const view = {x:0, y:0, k:1};
+const clampK = k=>Math.max(K_MIN, Math.min(K_MAX, k));
+function applyView(){ gRoot.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`); }
+let viewAnim = 0;
+function setView(x, y, k){ cancelAnimationFrame(viewAnim); view.x = x; view.y = y; view.k = clampK(k); applyView(); }
+function glideView(x, y, k, ms){
+  cancelAnimationFrame(viewAnim);
+  const from = {...view}, to = {x, y, k:clampK(k)}, t0 = performance.now();
+  const ease = t=>t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2, 3)/2;
+  const frame = now=>{
+    const t = Math.min(1, (now-t0)/ms), e = ease(t);
+    view.x = from.x+(to.x-from.x)*e; view.y = from.y+(to.y-from.y)*e; view.k = from.k+(to.k-from.k)*e;
+    applyView();
+    if (t < 1) viewAnim = requestAnimationFrame(frame);
+  };
+  viewAnim = requestAnimationFrame(frame);
+}
+function toWorld(cx, cy){
+  const r = svgEl.getBoundingClientRect();
+  return [(cx-r.left-view.x)/view.k, (cy-r.top-view.y)/view.k];
+}
+svgEl.addEventListener("wheel", e=>{
+  e.preventDefault(); cancelAnimationFrame(viewAnim);
+  const r = svgEl.getBoundingClientRect(), px = e.clientX-r.left, py = e.clientY-r.top;
+  const unit = e.deltaMode===1 ? 0.05 : e.deltaMode===2 ? 1 : 0.002;
+  const nk = clampK(view.k*Math.pow(2, -e.deltaY*unit));
+  view.x = px-(px-view.x)*nk/view.k; view.y = py-(py-view.y)*nk/view.k; view.k = nk; applyView();
+}, {passive:false});
+
+/* Drag the background to pan, pinch with two fingers to zoom. A click that ends a drag does not clear the selection */
+const pointers = new Map();
+let panFrom = null, pinchFrom = null, swallowClick = false;
+svgEl.addEventListener("pointerdown", e=>{
+  if (e.target.closest(".node")) return;
+  svgEl.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  cancelAnimationFrame(viewAnim);
+  if (pointers.size===1){ panFrom = {cx:e.clientX, cy:e.clientY, x:view.x, y:view.y, moved:false}; pinchFrom = null; }
+  if (pointers.size===2){
+    const [a, b] = [...pointers.values()];
+    pinchFrom = {d:Math.hypot(a[0]-b[0], a[1]-b[1]), mx:(a[0]+b[0])/2, my:(a[1]+b[1])/2, ...view}; panFrom = null;
+  }
+});
+svgEl.addEventListener("pointermove", e=>{
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (panFrom){
+    const dx = e.clientX-panFrom.cx, dy = e.clientY-panFrom.cy;
+    if (Math.abs(dx)+Math.abs(dy) > 3) panFrom.moved = true;
+    view.x = panFrom.x+dx; view.y = panFrom.y+dy; applyView();
+  } else if (pinchFrom && pointers.size===2){
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a[0]-b[0], a[1]-b[1]), mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2;
+    const r = svgEl.getBoundingClientRect(), nk = clampK(pinchFrom.k*d/Math.max(1, pinchFrom.d));
+    const wx = (pinchFrom.mx-r.left-pinchFrom.x)/pinchFrom.k, wy = (pinchFrom.my-r.top-pinchFrom.y)/pinchFrom.k;
+    view.k = nk; view.x = mx-r.left-wx*nk; view.y = my-r.top-wy*nk; applyView();
+    swallowClick = true;
+  }
+});
+function endPointer(e){
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (panFrom && panFrom.moved) swallowClick = true;
+  if (pointers.size===0){ panFrom = null; pinchFrom = null; }
+}
+svgEl.addEventListener("pointerup", endPointer);
+svgEl.addEventListener("pointercancel", endPointer);
+
+/* ---- Layout (link springs, repulsion, collision avoidance, pull toward each group) ---- */
+const anchor = OPT.anchors || (()=>{ const ks = Object.keys(GROUPS), o = {};
+  ks.forEach((k, i)=>{ const a = i/ks.length*2*Math.PI; o[k] = ks.length>1 ? [Math.cos(a), Math.sin(a)] : [0, 0]; });
+  return o; })();
+const SP = ()=>Math.min(W(),H())*0.42;
+const goal = d=>[W()/2+anchor[d.g][0]*SP(), H()/2+anchor[d.g][1]*SP()];
+links.forEach(l=>{ l.source = byId.get(l.source); l.target = byId.get(l.target); });
+N.forEach(d=>{ if (d.r==null) d.r = 10; if (d.deg==null) d.deg = 0; });
+if (N.every(d=>!d.deg)) links.forEach(l=>{ l.source.deg++; l.target.deg++; });
+/* Initial positions: golden-angle spiral around each group anchor (same layout every time) */
+{
+  const count = {};
+  N.forEach(d=>{
+    const i = count[d.g] = (count[d.g]||0)+1, [gx, gy] = goal(d), a = i*2.39996, rr = 18*Math.sqrt(i);
+    d.x = gx+rr*Math.cos(a); d.y = gy+rr*Math.sin(a); d.vx = 0; d.vy = 0;
+  });
+}
+const LAYOUT = {link:.4, charge:-360, pad:16, gx:.06, gy:.07, friction:.6};
+const linkLen = l=>60+(l.source.r+l.target.r)*1.05;
+const layout = {heat:1, target:0, cool:1-Math.pow(.001, 1/300), floor:.001, raf:0, onStep:null};
+function layoutStep(){
+  const h = layout.heat += (layout.target-layout.heat)*layout.cool;
+  for (const l of links){
+    const a = l.source, b = l.target;
+    let dx = (b.x+b.vx)-(a.x+a.vx), dy = (b.y+b.vy)-(a.y+a.vy);
+    const len = Math.hypot(dx, dy) || 1e-6, f = (len-linkLen(l))/len*h*LAYOUT.link;
+    const wb = a.deg/(a.deg+b.deg || 1);
+    dx *= f; dy *= f;
+    b.vx -= dx*wb; b.vy -= dy*wb; a.vx += dx*(1-wb); a.vy += dy*(1-wb);
+  }
+  for (let i=0; i<N.length; i++){
+    const a = N[i];
+    for (let j=i+1; j<N.length; j++){
+      const b = N[j];
+      let dx = b.x-a.x, dy = b.y-a.y, d2 = dx*dx+dy*dy;
+      if (d2 < 1){ dx = (i-j)*.01+.1; dy = (j%7-3)*.01+.1; d2 = dx*dx+dy*dy; }
+      const w = LAYOUT.charge*h/d2;
+      a.vx += dx*w; a.vy += dy*w; b.vx -= dx*w; b.vy -= dy*w;
+    }
+  }
+  for (let pass=0; pass<2; pass++){
+    for (let i=0; i<N.length; i++){
+      const a = N[i];
+      for (let j=i+1; j<N.length; j++){
+        const b = N[j], min = a.r+b.r+2*LAYOUT.pad;
+        let dx = (b.x+b.vx)-(a.x+a.vx), dy = (b.y+b.vy)-(a.y+a.vy);
+        const d = Math.hypot(dx, dy);
+        if (d >= min) continue;
+        const dd = d || 1e-6, push = (min-dd)/dd*.5;
+        if (!d){ dx = .1; dy = .05; }
+        const ra = b.r*b.r/(a.r*a.r+b.r*b.r);
+        a.vx -= dx*push*ra; a.vy -= dy*push*ra; b.vx += dx*push*(1-ra); b.vy += dy*push*(1-ra);
+      }
+    }
+  }
+  for (const d of N){
+    const [gx, gy] = goal(d);
+    d.vx += (gx-d.x)*LAYOUT.gx*h; d.vy += (gy-d.y)*LAYOUT.gy*h;
+    if (d.fx!=null){ d.x = d.fx; d.vx = 0; } else { d.vx *= 1-LAYOUT.friction; d.x += d.vx; }
+    if (d.fy!=null){ d.y = d.fy; d.vy = 0; } else { d.vy *= 1-LAYOUT.friction; d.y += d.vy; }
+  }
+}
+function layoutRun(){
+  cancelAnimationFrame(layout.raf);
+  const frame = ()=>{
+    layoutStep(); drawPositions();
+    if (layout.heat > layout.floor || layout.target > 0) layout.raf = requestAnimationFrame(frame);
+  };
+  layout.raf = requestAnimationFrame(frame);
+}
+
+/* ---- Draw links and nodes ---- */
+const gLinks = mk("g", {}, gRoot), gNodes = mk("g", {}, gRoot);
+const linkEls = links.map(l=>{ const el = mk("line", {class:"link"}, gLinks); el.__d = l; return el; });
+const nodeEls = N.map(d=>{
+  const g = mk("g", {class:"node", tabindex:0, role:"button", "aria-label":d.l}, gNodes); g.__d = d;
+  mk("circle", {r:d.r, fill:GROUPS[d.g].hex}, g);
+  const t1 = mk("text", {class:"sec", dy:3}, g);
+  t1.textContent = BADGE(d);
+  const t2 = mk("text", {dy:d.r+13, "font-size":11.5}, g); t2.textContent = d.l;
+  if (d.e){ const t3 = mk("text", {class:"en", dy:d.r+24}, g); t3.textContent = d.e.length>34 ? d.e.slice(0,33)+"…" : d.e; }
+  const tt = mk("title", {}, g); tt.textContent = d.s && d.s.length ? d.l+" — "+d.s.join(SEP) : d.l;
+  return g;
+});
+/* ---- Sway: while the screen is left untouched, the nodes drift slowly ---- */
+const SWAY = {idleMs:2000, ease:.03, blend:0, last:performance.now(),
+  off:matchMedia("(prefers-reduced-motion: reduce)").matches};
+["pointerdown","pointermove","wheel","keydown","touchstart"].forEach(t=>
+  addEventListener(t, ()=>{ SWAY.last = performance.now(); }, {passive:true, capture:true}));
+N.forEach((d, i)=>{ d.ph = i*2.39996; d.sp = .6+((i*37)%17)/28; d.amp = 8+(i%5)*1.6; });
+function swayOffset(d, t){
+  const b = SWAY.blend; if (!b) return [0, 0];
+  const a = b*d.amp;
+  return [a*(Math.sin(t*d.sp+d.ph)+.35*Math.sin(t*d.sp*2.3+d.ph*.7)),
+          a*(Math.cos(t*d.sp*.83+d.ph*1.3)+.35*Math.cos(t*d.sp*1.9+d.ph*.5))];
+}
+function drawPositions(){
+  const t = performance.now()/1000;
+  for (const d of N){ const [ox, oy] = swayOffset(d, t); d.dx = d.x+ox; d.dy = d.y+oy; }
+  for (const el of linkEls){ const l = el.__d;
+    el.setAttribute("x1", l.source.dx); el.setAttribute("y1", l.source.dy); el.setAttribute("x2", l.target.dx); el.setAttribute("y2", l.target.dy); }
+  for (const el of nodeEls){ const d = el.__d; el.setAttribute("transform", `translate(${d.dx},${d.dy})`); }
+}
+function swayLoop(now){
+  const idle = !SWAY.off && now-SWAY.last > SWAY.idleMs && layout.target===0 && pointers.size===0;
+  const before = SWAY.blend;
+  SWAY.blend += ((idle ? 1 : 0)-SWAY.blend)*SWAY.ease;
+  if (SWAY.blend < .002 && !idle) SWAY.blend = 0;
+  if (SWAY.blend || before) drawPositions();
+  requestAnimationFrame(swayLoop);
+}
+requestAnimationFrame(swayLoop);
+
+/* Node drag (a click that ends a drag does not select) */
+nodeEls.forEach(el=>{
+  const d = el.__d; let drag = null;
+  el.addEventListener("pointerdown", e=>{
+    e.stopPropagation(); el.setPointerCapture(e.pointerId);
+    drag = {cx:e.clientX, cy:e.clientY, moved:false};
+    layout.target = .25; if (layout.heat < .25) layout.heat = .25; layoutRun();
+    d.fx = d.x; d.fy = d.y;
+  });
+  el.addEventListener("pointermove", e=>{
+    if (!drag) return;
+    if (Math.abs(e.clientX-drag.cx)+Math.abs(e.clientY-drag.cy) > 3) drag.moved = true;
+    const [wx, wy] = toWorld(e.clientX, e.clientY); d.fx = wx; d.fy = wy;
+  });
+  const end = e=>{ if (!drag) return; el.__moved = drag.moved; drag = null; layout.target = 0; d.fx = null; d.fy = null; };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  el.addEventListener("click", e=>{ e.stopPropagation(); if (el.__moved){ el.__moved = false; return; } select(d.id); });
+  el.addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); select(d.id); } });
+});
+addEventListener("resize", ()=>{ layout.heat = Math.max(layout.heat, .2); layoutRun(); });
+svgEl.addEventListener("click", ()=>{
+  if (swallowClick){ swallowClick = false; return; }
+  if (selected) select(null); else if (section){ section = null; render(); }
+});
+const toggle = (el, name, on)=>el.classList.toggle(name, !!on);
+</script>
+<script>
+let selected=null, depth=1, section=null, query="";
+const hiddenGroups=new Set();
+
+function bfs(start,k){
+  const dist=new Map([[start,0]]); const q=[start];
+  while(q.length){const u=q.shift(); if(dist.get(u)>=k)continue;
+    adj.get(u).forEach(v=>{if(!dist.has(v)){dist.set(v,dist.get(u)+1);q.push(v);}});}
+  return dist;
+}
+function visible(n){
+  if(hiddenGroups.has(n.g))return false;
+  if(section && !n.s.includes(section))return false;
+  if(query && !(n.l+(n.e||"")+n.d+(n.n||"")+(n.refs||[]).map(i=>"ref "+i+" "+BIB[i]).join(" ")).toLowerCase().includes(query))return false;
+  return true;
+}
+function render(){
+  const dist = selected? bfs(selected,depth):null;
+  for (const el of nodeEls){ const d = el.__d;
+    toggle(el, "hidden-group", !visible(d)&&d.id!==selected);
+    toggle(el, "sel", d.id===selected);
+    toggle(el, "on", dist&&dist.has(d.id)&&d.id!==selected);
+    toggle(el, "off", dist&&!dist.has(d.id)); }
+  for (const el of linkEls){ const l = el.__d;
+    toggle(el, "on", dist&&dist.has(l.source.id)&&dist.has(l.target.id));
+    toggle(el, "off", (dist&&!(dist.has(l.source.id)&&dist.has(l.target.id)))||!visible(l.source)||!visible(l.target)); }
+  document.getElementById("count").textContent=`${N.filter(visible).length} / ${N.length} items · ${links.length} links`;
+  document.querySelectorAll(".sb").forEach(b=>b.classList.toggle("act",b.dataset.s==="all"?!section:b.dataset.s===section));
+  const sn=SECTIONS.find(s=>s[0]===section);
+  document.getElementById("secname").textContent = sn? (!/^\d/.test(sn[0])? sn[1] : `Section ${sn[0]} ${sn[1]}`) : "";
+  renderDetail(dist);
+}
+function select(id){
+  selected=id; render();
+  if(id){const d=byId.get(id);
+    const wide=W()>900, cx=wide?(350+W()-410)/2:W()*0.5, cy=wide?H()*0.45:H()*0.47;
+    glideView(cx-d.x*view.k, cy-d.y*view.k, view.k, 500);}
+}
+function setSection(s){section = (s==="all"||section===s)? null : s; selected=null; render();}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function renderDetail(dist){
+  const el=document.getElementById("detail");
+  if(!selected){el.innerHTML='<p class="empty">Select a node to see its description and related items here.</p>';el.style.removeProperty("--c");return;}
+  const d=byId.get(selected); const g=GROUPS[d.g];
+  el.style.setProperty("--c",g.hex);
+  const neigh=[...adj.get(d.id)].map(i=>byId.get(i));
+  const far = dist? [...dist.entries()].filter(([k,v])=>v===2).map(([k])=>byId.get(k)):[];
+  const chip=n=>`<button class="chip" style="--cc:${GROUPS[n.g].hex}" data-id="${n.id}">${esc(n.l)}</button>`;
+  el.innerHTML=`
+    <h2>${esc(d.l)}</h2>
+    ${d.e?`<div class="en">${esc(d.e)}</div>`:""}
+    <div class="tags"><span class="tag g">${g.name}</span>${d.s.map(s=>`<button class="secchip" data-s="${s}">${!/^\d/.test(s)?s:"§"+s}</button>`).join("")}</div>
+    <p class="desc">${esc(d.d)}</p>
+    ${d.n?`<div class="num">${esc(d.n)}</div>`:""}
+    ${d.refs?.length?`<h3>REFERENCES</h3><ol class="bib">${d.refs.map(i=>`<li value="${i}">${esc(BIB[i].replace(/^\d+\) /,""))}</li>`).join("")}</ol>`:""}
+        <h3>DIRECTLY CONNECTED (${neigh.length})</h3>
+    <div class="chips">${neigh.map(chip).join("")}</div>
+    ${depth>=2&&far.length?`<h3>TWO STEPS AWAY (${far.length})</h3><div class="chips">${far.map(chip).join("")}</div>`:""}
+    <div class="step">Depth of related items
+      <button id="dm" aria-label="Shallower">−</button><b>${depth}</b><button id="dp" aria-label="Deeper">+</button>
+    </div>`;
+  el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>select(b.dataset.id));
+  el.querySelectorAll(".secchip").forEach(b=>b.onclick=()=>setSection(b.dataset.s));
+  el.querySelector("#dm").onclick=()=>{depth=Math.max(1,depth-1);render();};
+  el.querySelector("#dp").onclick=()=>{depth=Math.min(3,depth+1);render();};
+}
+
+const lg=document.getElementById("legend");
+Object.entries(GROUPS).forEach(([k,g])=>{
+  const b=document.createElement("button");b.className="lg";b.type="button";b.style.setProperty("--c",g.hex);
+  b.innerHTML=`<i></i>${g.name}`;b.setAttribute("aria-pressed","true");
+  b.onclick=()=>{hiddenGroups.has(k)?hiddenGroups.delete(k):hiddenGroups.add(k);b.classList.toggle("off");b.setAttribute("aria-pressed",String(!hiddenGroups.has(k)));render();};
+  lg.appendChild(b);
+});
+const sc=document.getElementById("secs");
+{const b=document.createElement("button");b.className="sb all";b.type="button";b.dataset.s="all";b.textContent="All";b.title="Clear filter";b.onclick=()=>setSection("all");sc.appendChild(b);}
+SECTIONS.forEach(([k,name])=>{
+  const b=document.createElement("button");b.className="sb";b.type="button";b.dataset.s=k;b.textContent=k;b.title=name;
+  b.onclick=()=>setSection(k);sc.appendChild(b);
+});
+document.getElementById("search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();render();});
+
+for (let i=0; i<300; i++) layoutStep();
+drawPositions();
+(function fit(){
+  const xs=N.map(d=>d.x), ys=N.map(d=>d.y);
+  const x0=Math.min(...xs)-60, x1=Math.max(...xs)+60, y0=Math.min(...ys)-40, y1=Math.max(...ys)+50;
+  /* fit into the space left free by the two cards */
+  const wide=W()>900, L0=wide?350:0, R0=wide?W()-410:W(), T0=wide?0:H()*.34+16, B0=wide?H():H()*.6-16;
+  const k=Math.max(wide?.95:.45,Math.min(1.1,(R0-L0)/(x1-x0),(B0-T0)/(y1-y0)));  /* keep labels readable; the rest is reached by panning */
+  setView((L0+R0)/2-k*(x0+x1)/2, (T0+B0)/2-k*(y0+y1)/2, k);
+})();
+selected="q"; render();  /* start with the research question selected, without moving the view */
+
+</script>
+</body>
+</html>

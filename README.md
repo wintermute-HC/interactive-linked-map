@@ -1,0 +1,179 @@
+# Interactive Linked Map
+
+**A linked-map environment for the authoring, review, and dissemination of scholarly manuscripts**
+
+© 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
+
+[日本語](README.ja.md) · [Demo](demo/index.html) · [License](LICENSE.md) · [How to cite](#how-to-cite)
+
+**Live demo:** https://wintermute-hc.github.io/interactive-linked-map/ (served from `docs/index.html`, a copy of `demo/index.html`)
+
+---
+
+## Abstract
+
+A scholarly manuscript is written and read as a linear sequence of sections, yet its argument is not linear. A research question is supported by prior work, operationalised by a method, answered by results, qualified by limitations, and returned to in the conclusion; each of these relations crosses the section boundaries of the text. Interactive Linked Map makes that structure explicit. It renders a manuscript as a typed, undirected graph in which every node is a unit of argument (a question, background, a concept, a method, a result, a point of discussion) and every edge records a relation between two such units asserted by the author. Each node carries its section locations, a prose description, optional quantitative notes, and numbered references resolved against the manuscript's own bibliography. The reader navigates the argument rather than the page: selecting a node reveals its direct and second-order neighbours, filters by section reproduce the manuscript's linear order on demand, and a full-text search spans descriptions and references. The software is a dependency-free, deterministic, single-file web application that runs offline in any modern browser. It is intended to serve three moments in the life of a paper: drafting, when the author tests whether every claim is connected to its evidence; review, when an editor or referee traces a conclusion back to its method; and dissemination, when a reader who will never read the full text needs to grasp the shape of its argument.
+
+**Keywords:** argument mapping; scholarly communication; manuscript authoring; peer review; graph visualisation; force-directed layout; research transparency
+
+---
+
+## 1. Introduction
+
+### 1.1 The linearity problem
+
+The structure of the research article has been remarkably stable. The IMRaD convention (Introduction, Methods, Results, and Discussion) fixes the order in which an argument is told, and that order serves well as a reporting format. It serves less well as a means of checking an argument. A reader who wishes to verify that a stated conclusion follows from the reported results, and that those results follow from the stated method, must move back and forth through the text, holding in memory relations that the text itself never draws. The same burden falls on the author during drafting: a claim introduced in Section 1 and answered in Section 6 may lose its supporting evidence in Section 4 through revision without any visible sign.
+
+### 1.2 Aim
+
+Interactive Linked Map addresses this problem by giving the argument of a single manuscript an explicit, inspectable, and navigable form. Its aim is not to replace the manuscript, which remains the authoritative record, but to provide a companion view in which the units of the argument are typed and the relations that the text implies are stated and traceable.
+
+### 1.3 Contributions
+
+1. A **data model** for representing a manuscript's argument as typed nodes and asserted relations, each anchored to sections and references of the manuscript (Section 3).
+2. An **interaction design** that keeps the linear order of the paper available as a filter while making the non-linear structure the primary view (Section 4).
+3. A **reference implementation** that is dependency-free, deterministic, offline-capable, and accessible (Section 5).
+4. A **workflow** for using the map during drafting, peer review, and dissemination (Section 6).
+
+---
+
+## 2. Background and related work
+
+Interactive Linked Map belongs to a long line of work that represents reasoning as a diagram.
+
+- **Argument structure.** Toulmin's model of argument distinguished claims, data, warrants, backing, qualifiers, and rebuttals, and showed that practical reasoning is a structure rather than a chain (Toulmin, 1958). The node categories used here (question, background, concept, method, result, discussion) are a coarser, discipline-neutral counterpart suited to the research article.
+- **Issue-based information systems.** IBIS represented design deliberation as a network of issues, positions, and arguments (Kunz & Rittel, 1970). Interactive Linked Map shares IBIS's premise that the relations between statements are as important as the statements themselves, but applies it to a finished argument rather than to open deliberation.
+- **Concept maps.** Concept mapping represents knowledge as labelled nodes joined by relations and was developed as an aid to learning (Novak & Gowin, 1984). The present tool adopts the visual grammar of the concept map but anchors every node to a location in a specific text.
+- **Graph drawing.** Node placement follows the force-directed family of methods, in which links act as springs and nodes repel one another (Fruchterman & Reingold, 1991). Initial positions follow the golden-angle spiral (Vogel, 1979), which yields an even, reproducible distribution.
+- **Research objects and findability.** Treating the argument map as a first-class, machine-readable companion to a paper is consistent with the FAIR principles for scholarly data (Wilkinson et al., 2016).
+
+What distinguishes the present work is the combination of (a) a one-to-one anchoring of every node to sections and references of a single manuscript, (b) a deterministic layout, so that the same data and the same window size always give the same map, and (c) a self-contained, offline implementation that can accompany a submission without external services.
+
+---
+
+## 3. Data model
+
+A map is defined by five plain JavaScript constants. The model is deliberately small so that it can be written by hand, generated from a manuscript, or exchanged between tools.
+
+| Constant | Type | Meaning |
+|---|---|---|
+| `GROUPS` | `{ key: { name, hex } }` | Node categories (for example, question, background, concept, method, result, discussion), each with a display name and colour |
+| `SECTIONS` | `[ [id, title], … ]` | The manuscript's sections in reading order; `id` is the section number as printed (for example `"3.2"`) or a label such as `"Abstract"` |
+| `N` | `[ node, … ]` | Units of argument (see below) |
+| `L` | `[ [idA, idB], … ]` | Relations asserted by the author between two nodes (undirected) |
+| `BIB` | `{ number: "formatted reference" }` | The manuscript's reference list, keyed by its own numbering |
+
+Each node has the following fields.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | Stable identifier, unique within the map |
+| `g` | yes | Category key in `GROUPS` |
+| `l` | yes | Label: the claim, concept, or result stated in one line |
+| `s` | yes | Section ids in `SECTIONS` where the unit appears; the first non-abstract section is shown inside the circle |
+| `d` | yes | Description in prose, written in the manuscript's own terms |
+| `e` | no | Sub-label (for example, the role of the node: "Research question", "Result") |
+| `n` | no | Quantitative note, shown in monospace (counts, effect sizes, parameters) |
+| `refs` | no | Reference numbers in `BIB` that support the node |
+
+Node size is derived, not declared: a node's radius grows with its number of relations, so that the most connected units of the argument are visually the most prominent. This is a property of the argument as stated, not an editorial judgement.
+
+**Integrity rules.** Every relation must join two existing nodes; every section id must exist in `SECTIONS`; every reference number must exist in `BIB`. A node without relations is permitted but is a signal, during drafting, that a statement is not yet connected to the argument.
+
+---
+
+## 4. Interaction design
+
+The interface consists of three layers over a full-screen map.
+
+1. **Map.** Nodes are coloured by category and labelled with their claim and role. Links are drawn as lines. The map can be panned by dragging the background, zoomed by scrolling or pinching, and rearranged by dragging nodes.
+2. **Left panel: the paper and its order.** Title, subtitle, and a short reading guide; a legend that toggles categories on and off; a row of section buttons that filters the map to the units appearing in one section, restoring the manuscript's linear order on demand; and a full-text search across labels, descriptions, quantitative notes, and references (for example, `ref 4`).
+3. **Right panel: the unit and its relations.** Selecting a node opens its full description, category, section locations (each a filter in its own right), quantitative note, and the references it rests on, formatted as in the manuscript. Below these, the panel lists the nodes directly connected to it and, when the chosen depth is two or more, those two steps away. Every listed node is itself a link.
+
+Selecting a node glides the view to it and dims what lies beyond the chosen depth (one to three steps). When the map is left untouched, nodes drift slightly; this idle motion signals that the map is live and stops at the first interaction, and it is disabled when the user's system requests reduced motion.
+
+---
+
+## 5. Implementation
+
+- **No dependencies.** The engine is an original implementation in plain JavaScript and SVG and contains no third-party code.
+- **Determinism.** Initial positions are computed from a golden-angle spiral around each category's anchor, and the layout is iterated a fixed number of times before display. Given the same data and the same window size, the layout is the same every time, which allows a map to be cited, reviewed, and reproduced.
+- **Layout.** Each iteration applies link springs (with rest length 60 + 1.05 × the sum of the radii of the two nodes), pairwise repulsion, two passes of collision avoidance, and a pull toward the category's anchor, with friction and exponential cooling.
+- **Offline and portable.** A map can be built as a single HTML file that opens without a network connection, can be attached to a submission, and can be archived together with the manuscript.
+- **Accessibility.** Nodes are focusable and can be selected from the keyboard (Enter or Space); controls carry accessible names; the detail panel is announced to assistive technology on change; motion respects `prefers-reduced-motion`.
+- **Configuration.** An optional `MAP_OPTIONS` object sets the anchor of each category, the short text shown inside each circle, and the separator used in tooltips.
+
+---
+
+## 6. Use in the life of a paper
+
+| Stage | User | What the map is used for |
+|---|---|---|
+| Drafting | Author | Check that the research question is connected to the conclusion through method and results; find claims with no evidence and evidence that supports no claim; see which sections carry the argument and which only report |
+| Co-authoring | Co-authors, supervisors | Agree on the structure of the argument before agreeing on wording |
+| Peer review | Editors, referees | Trace a conclusion back to the method and data it rests on; check that every cited source is used where it is claimed to be used |
+| Dissemination | Readers, students, the public | Grasp the shape of an argument before, or instead of, reading the full text |
+| Presentation | Author | Present the paper as a navigable structure rather than as a sequence of slides |
+
+---
+
+## 7. Limitations
+
+The map represents the relations that its author asserts; it does not infer them, and it cannot by itself show that a relation is valid. Relations are undirected and untyped in the current version. The layout is tuned for maps of roughly twenty to a few hundred nodes. These limitations define the next steps: typed and directed relations (supports, contradicts, operationalises, qualifies), an export format for archiving alongside the manuscript, and validation tools that check the integrity rules of Section 3.
+
+---
+
+## 8. Files
+
+| Path | |
+|---|---|
+| `src/interactive-linked-map.js` | The engine (English comments) |
+| `src/interactive-linked-map.ja.js` | The same engine with Japanese comments |
+| `demo/index.html` | A demonstration with a fictional sample paper. A single, self-contained HTML file that opens in a browser without a network connection. All content and references in it are invented. |
+| `LICENSE.md` | PolyForm Noncommercial License 1.0.0 |
+| `COPYRIGHT` | Copyright and licensing notice |
+| `CITATION.cff` | Citation metadata |
+
+**Using the engine.** The page defines `GROUPS`, `N`, `links` (`{source, target}` ids), `byId`, and the optional `MAP_OPTIONS` before loading the engine, and `select(id)`, `selected`, `section`, and `render()` before the first user event. The engine provides `nodeEls`, `linkEls`, `layoutStep()`, `drawPositions()`, `setView()`, `glideView()`, `view`, and `toggle()`. See `demo/index.html` for a complete example.
+
+---
+
+## 9. License
+
+- **Noncommercial use** is free under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). This covers personal research, study, and hobby projects, and use by educational institutions, public research organisations, charities, and government institutions.
+- **Commercial use** is not covered by that license and requires a separate, paid license. Contact: contact@interscale-inc.com
+
+See also [COPYRIGHT](COPYRIGHT).
+
+---
+
+## How to cite
+
+> Chitose, H. (2026). *Interactive Linked Map: A linked-map environment for the authoring, review, and dissemination of scholarly manuscripts* [Computer software]. Interscale Inc. https://github.com/wintermute-HC/interactive-linked-map
+
+Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff).
+
+---
+
+## References
+
+- Fruchterman, T. M. J., & Reingold, E. M. (1991). Graph drawing by force-directed placement. *Software: Practice and Experience, 21*(11), 1129–1164.
+- Kunz, W., & Rittel, H. W. J. (1970). *Issues as elements of information systems* (Working Paper No. 131). Institute of Urban and Regional Development, University of California, Berkeley.
+- Novak, J. D., & Gowin, D. B. (1984). *Learning how to learn*. Cambridge University Press.
+- Toulmin, S. E. (1958). *The uses of argument*. Cambridge University Press.
+- Vogel, H. (1979). A better way to construct the sunflower head. *Mathematical Biosciences, 44*(3–4), 179–189.
+- Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., et al. (2016). The FAIR Guiding Principles for scientific data management and stewardship. *Scientific Data, 3*, 160018.
+
+---
+
+## Dedication
+
+To the memory of my late friend, Professor Hajime Takeuchi of Nagoya University of the Arts.
+
+In Paris around 2000, Hajime and I were often in each other's homes. Over chicken kebabs at an Indian restaurant, we would talk about interactive art. Does a work begin to speak only when the viewer becomes involved? How does the viewer complete what the work has left open? Those questions still lie at the root of this software. Without him, it might never have been conceived.
+
+Hiroshi Chitose
+
+---
+
+© 2026 Hiroshi Chitose + Interscale Inc. All rights reserved

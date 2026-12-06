@@ -1,0 +1,28 @@
+# © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Interactive Linked Map: A linked-map environment for the authoring, review, and dissemination of scholarly manuscripts"
+type: software
+authors:
+  - family-names: Chitose
+    given-names: Hiroshi
+    affiliation: "Interscale Inc."
+version: "1.0.0"
+date-released: "2026-12-06"
+repository-code: "https://github.com/wintermute-HC/interactive-linked-map"
+license: PolyForm-Noncommercial-1.0.0
+keywords:
+  - argument mapping
+  - scholarly communication
+  - manuscript authoring
+  - peer review
+  - graph visualisation
+  - force-directed layout
+  - research transparency
+abstract: >-
+  Interactive Linked Map renders a scholarly manuscript as a typed graph in
+  which every node is a unit of argument (a question, background, concept, method,
+  result, or discussion), anchored to the manuscript's sections and numbered
+  references, and every edge is a relation asserted by the author. It is a
+  dependency-free, deterministic, offline single-file web application for
+  drafting, peer review, and dissemination.
