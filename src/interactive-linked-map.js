@@ -90,7 +90,7 @@ function endPointer(e){
 svgEl.addEventListener("pointerup", endPointer);
 svgEl.addEventListener("pointercancel", endPointer);
 
-/* ---- Layout (link springs, repulsion, collision avoidance, pull toward each group) ---- */
+/* ---- Layout (link springs, repulsion, collision avoidance, label clearance, pull toward each group) ---- */
 const anchor = OPT.anchors || (()=>{ const ks = Object.keys(GROUPS), o = {};
   ks.forEach((k, i)=>{ const a = i/ks.length*2*Math.PI; o[k] = ks.length>1 ? [Math.cos(a), Math.sin(a)] : [0, 0]; });
   return o; })();
@@ -108,6 +108,10 @@ if (N.every(d=>!d.deg)) links.forEach(l=>{ l.source.deg++; l.target.deg++; });
   });
 }
 const LAYOUT = {link:.4, charge:-360, pad:16, gx:.06, gy:.07, friction:.6};
+const LABEL = {gap:8, band:30, push:.45};
+/* Label width, estimated from the text itself (not measured on screen), so that the layout does not depend on the fonts installed */
+const textWidth = (t, wide, narrow)=>{ let w = 0; for (const ch of String(t||"")) w += ch.codePointAt(0) > 0x2E7F ? wide : narrow; return w; };
+N.forEach(d=>{ const e = d.e ? (d.e.length>34 ? d.e.slice(0,33)+"…" : d.e) : ""; d.lw = Math.max(textWidth(d.l, 11.5, 6.2), textWidth(e, 9, 5.4)); });
 const linkLen = l=>60+(l.source.r+l.target.r)*1.05;
 const layout = {heat:1, target:0, cool:1-Math.pow(.001, 1/300), floor:.001, raf:0, onStep:null};
 function layoutStep(){
@@ -143,6 +147,18 @@ function layoutStep(){
         const ra = b.r*b.r/(a.r*a.r+b.r*b.r);
         a.vx -= dx*push*ra; a.vy -= dy*push*ra; b.vx += dx*push*(1-ra); b.vy += dy*push*(1-ra);
       }
+    }
+  }
+  /* Label clearance: each node and its label are treated as one box; overlapping boxes are pushed apart along the shorter overlap */
+  for (let i=0; i<N.length; i++){
+    const a = N[i];
+    for (let j=i+1; j<N.length; j++){
+      const b = N[j];
+      const dx = (b.x+b.vx)-(a.x+a.vx), dy = (b.y+b.vy)-(a.y+a.vy);
+      const ox = Math.max(a.r, a.lw/2)+Math.max(b.r, b.lw/2)+LABEL.gap-Math.abs(dx), oy = a.r+b.r+LABEL.band-Math.abs(dy);
+      if (ox <= 0 || oy <= 0) continue;
+      if (ox < oy){ const p = (dx<0 ? -1 : 1)*ox*LABEL.push; a.vx -= p; b.vx += p; }
+      else { const p = (dy<0 ? -1 : 1)*oy*LABEL.push; a.vy -= p; b.vy += p; }
     }
   }
   for (const d of N){
