@@ -4,7 +4,7 @@
 
 © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
 
-[English](README.md) · [導入の手引き](guide/GUIDE.ja.md) · [見本](demo/index.html) · [許諾書](LICENSE.md) · [引用のしかた](#引用のしかた)
+[English](README.md) · [導入の手引き](guide/GUIDE.ja.md) · [見本](demo/index.html) · [許諾書](LICENSE.md) · [引用のしかた](#引用のしかた) · [先行する仕事への謝辞とエール](#先行する仕事への謝辞とエール)
 
 **動く見本:** https://wintermute-hc.github.io/interactive-linked-map/ (`docs/index.html` から公開。中身は `demo/index.html` と同じ)
 
@@ -168,6 +168,79 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 
 ---
 
+## 11. プログラム作成後の先行事例調査(学術的礼儀として)
+
+このソフトウェアは、先行する研究や道具を調べずに設計し、公開した(2026年12月6日)。公開の翌日(2026年12月7日)に、同じような働きを持つ先行事例を調べた。ここにその結果を記す。先に在ったものに礼を尽くし、本ソフトウェアの位置を読者が自分で判断できるようにするためである。
+
+**調べ方と限界。** ウェブの検索と、論文・公開ページの閲覧による、1日の調査である。網羅的な文献調査ではなく、見落としはあり得る。商用の製品の最新の機能と、日本語の道具は、十分に調べられていない。したがって本ソフトウェアは「初めて」を名乗らない。ここに挙げるべき事例をご存じの方は、contact@interscale-inc.com までお知らせいただきたい。
+
+### 11.1 何を照らし合わせたか
+
+本ソフトウェアの働きを、次の5つに分けた。
+
+- A:1本の論文の論証を、丸と線の地図にする。
+- B:AI が、論文から地図を作る。
+- C:丸と線に、論文の文をそのまま写した引用を付ける。
+- D:その引用を、AI を使わない仕組みで原稿と照合する。照合を通らなければ、照合済みの地図は作れない。
+- E:接続なしで開く1つのファイルとして渡す。プログラムを書かない著者が、指示書と論文だけで使える。
+
+調べた範囲では、A から E のそれぞれに先行事例がある。5つをすべて備えたものは、見つからなかった。
+
+### 11.2 先行事例
+
+**(1) 学術的な主張をネットワークとして表す。**
+- ScholOnto / ClaiMaker(Buckingham Shum, Motta, Domingue ほか、英オープン大学、1999年〜)。研究者が論文の主張を立て、主張どうしを意味のある関係でつなぐ仕組み。本ソフトウェアの A の、最も古い直接の先祖にあたる。 https://research-archive.stem.open.ac.uk/scholonto
+- マイクロパブリケーション(Clark, Ciccarese, Goble, 2014)。科学論文の主張・根拠・論証を表すデータの型。 https://doi.org/10.1186/2041-1480-5-28
+- Open Research Knowledge Graph(Jaradeh ほか, 2019)と SciKGTeX(Bless, Baimuratov, Karras, 2023)。論文の貢献を、研究課題・方法・結果などの項目で構造化する。SciKGTeX は、著者が自分の原稿に印を付ける。 https://arxiv.org/abs/1901.10816 、 https://arxiv.org/abs/2304.05327
+- ディスコース・グラフ(Chan ほか)。問い・主張・根拠を単位とし、複数の論文をまたいで知見をまとめる。 https://arxiv.org/abs/2407.20666
+
+**(2) 議論の地図を描く道具。**
+- Argdown、Rationale、Kialo、DebateGraph、OVA など。論証一般を、人が手で地図にする。 https://github.com/argdown/argdown
+
+**(3) 論文の論証を機械で取り出す研究。**
+- 論証の注釈を付けた科学論文のコーパス(Lauscher, Glavaš, Ponzetto, 2018)。 https://aclanthology.org/W18-5206/
+- 科学論文の全文に対する論証マイニング(Binder, Verma, Hennig, 2022)。 https://arxiv.org/abs/2210.13084
+- VIANA(Sperrle ほか, 2019)。論証の注釈を、本文と図を行き来しながら行う。 https://arxiv.org/abs/1907.12413
+
+**(4) 論文を読む画面を拡張する。**
+- Semantic Reader Project(Lo ほか, 2023)。論文の PDF に、対話的な読書支援を重ねる。 https://arxiv.org/abs/2303.14334
+
+**(5) 言語モデルの出力や資料を、対話的な図にする。**
+- Graphologue(Jiang, Rayan, Dow, Xia, 2023)。言語モデルの回答を、丸と線の図に変える。 https://arxiv.org/abs/2305.11473
+- NotebookLM のマインドマップ(Google, 2025)。資料の話題を、枝分かれの図にする。 https://support.google.com/notebooklm/answer/16212283
+
+**(6) 言語モデルで、1本の論文の論証のグラフを作る。** 本ソフトウェアの A・B・C に最も近い。
+- GraphMind(da Silva, Yan, Gui, He)。主張・方法・実験を単位とし、丸を選ぶと論文から取り出した箇所が見られる。 https://arxiv.org/abs/2510.15706
+- Paper Circle(Kumar, Chadha, Khan, Khan, Cholakkal, 2026)。1本の論文を、出所をたどれる知識グラフにする。検証は、図表や節の網羅の自動計測と、人による確認である。 https://arxiv.org/abs/2604.06170
+- Teo ほか「Beyond Imitation」。査読支援のために、主張・根拠などの単位に論文の文の引用を付けたグラフを作る。 https://arxiv.org/abs/2610.11087
+- GroundWork(Vink, Kim, Behrisch, Coscia, Chang)。トゥールミンの型による論証のグラフを、人と言語モデルが共有する。言語モデルは候補を出すだけで、採否は人が決める。 https://arxiv.org/abs/2611.09840
+
+**(7) 論文の論証の地図を、人が手で作る道具。**
+- Article Constructor(Sam Tsinman、最初の記録は2026年12月3日)。論文1本を、主張・根拠・主張どうしの支え・抜けの地図として示す。読む人や査読者が、手でカードを作り、矢印を引く。本ソフトウェアより3日早く公開されており、目的が最も近い。 https://github.com/optimist1938/article-constructor
+
+**(8) 引用を機械で照合する。** 本ソフトウェアの D の先行事例。
+- Menick ほか(2022)「Teaching language models to support answers with verified quotes」。引用が出典の文そのままであることを機械で確かめ、その引用が答えを支えるかは人が判断する、という分担を示した。本ソフトウェアの「組み立ての道具が照合し、著者が点検する」という分担は、これと同じ考えである。 https://arxiv.org/abs/2203.11147
+- Deterministic Quoting(Yeung, 2024)。言語モデルを通さずに、出典の文をそのまま示す技法。 https://mattyyeung.github.io/deterministic-quoting
+- LangExtract(Google, 2025)。取り出した項目を、出典の文字の位置に結び付け、1つの HTML で確かめられるようにする。 https://github.com/google/langextract
+- Citations(Anthropic, 2025)。回答の根拠を、与えた文書の中の位置で示す。 https://platform.claude.com/docs/en/build-with-claude/citations
+- Bąba, Chudziak(2026)。言語モデルが作った論証のグラフの検証は、まず機械による確実な検査から行うべきだと論じる。 https://arxiv.org/abs/2610.27361
+
+**(9) 論文を、別の見せ方に自動で作り替える。**
+- Paper2Poster(Pang ほか, 2025)、Paper2Web(Chen ほか, 2025)、PaperVoyager(2026)。論文からポスターや対話的なウェブページを作る。論証の構造を示すことは目的としていない。 https://arxiv.org/abs/2505.21497 、 https://arxiv.org/abs/2510.15842 、 https://arxiv.org/abs/2603.22999
+
+**(10) 人文学の読解と論証の可視化。**
+- Textarium(Proff, Dörk, 2025)。注釈・抽象化・論証を、1つの画面で結ぶ。 https://arxiv.org/abs/2509.13191
+
+### 11.3 本ソフトウェアの位置
+
+- **先行事例から受け継いでいること(結果として同じであること)。** 論文の論証を単位と関係に分けて図にすること(1、2、6、7)。言語モデルに論文から単位と関係を取り出させること(6)。引用を機械で照合し、意味の判断は人に残すこと(8)。
+- **調べた範囲で、ほかに見つからなかったこと。** 言語モデルが作った論証の地図について、単位の説明・引用・数値・文献・関係の引用のすべてを、AI を使わない仕組みで原稿と一字一句照合し、照合を通らなければ照合済みの地図を作れないようにしたこと。その全体を、接続なしで開くファイルと、指示書と論文の2点だけで、プログラムを書かない著者が使える形にしたこと。
+- **本ソフトウェアが劣ること。** 関係に種類(支える、反する)と向きを持たない。複数の論文をまたげない。言語モデルが作る関係の質は、道具では保証できず、著者の点検に頼る(「7. 限界」を参照)。利用者による評価の実験をしていない。
+
+先行する仕事への謝辞とエールは、本文書の末尾に記した。
+
+---
+
 ## 引用のしかた
 
 > Chitose, H. (2026). *Interactive Linked Map: A linked-map environment for the authoring, review, and dissemination of scholarly manuscripts* [Computer software]. Interscale Inc. https://github.com/wintermute-HC/interactive-linked-map
@@ -184,6 +257,18 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 - Toulmin, S. E. (1958). *The uses of argument*. Cambridge University Press.
 - Vogel, H. (1979). A better way to construct the sunflower head. *Mathematical Biosciences, 44*(3–4), 179–189.
 - Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., et al. (2016). The FAIR Guiding Principles for scientific data management and stewardship. *Scientific Data, 3*, 160018.
+
+---
+
+## 先行する仕事への謝辞とエール
+
+第11節に挙げた仕事は、どれも、論文という一続きの文章の奥にある論証の形を、人の目に見えるものにしようとする試みである。四半世紀前の ScholOnto から、この数か月のうちに現れた道具まで、その一つひとつに、問いの立て方と解き方の工夫がある。調べるほどに、教えられることばかりであった。
+
+本ソフトウェアは、これらを知らずに作られた。それでも同じ場所に行き着いたのは、この問いが、多くの人にとって解くに値するものだからだと考える。先に道をつけた方々に、心からの敬意を表する。
+
+そして、いま同じ問いに取り組んでいる方々へ。方法は違っても、目指すところは近い。互いの仕事が、互いを先へ進めることを願っている。本ソフトウェアから使えるものがあれば、利用の条件の範囲で、どうぞ使っていただきたい。
+
+千歳 浩
 
 ---
 

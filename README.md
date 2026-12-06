@@ -4,7 +4,7 @@
 
 © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
 
-[日本語](README.ja.md) · [Getting started](guide/GUIDE.md) · [Demo](demo/index.html) · [License](LICENSE.md) · [How to cite](#how-to-cite)
+[日本語](README.ja.md) · [Getting started](guide/GUIDE.md) · [Demo](demo/index.html) · [License](LICENSE.md) · [How to cite](#how-to-cite) · [Thanks and good wishes to the work that came before](#thanks-and-good-wishes-to-the-work-that-came-before)
 
 **Live demo:** https://wintermute-hc.github.io/interactive-linked-map/ (served from `docs/index.html`, a copy of `demo/index.html`)
 
@@ -168,6 +168,79 @@ What has and has not been verified is stated under “What has been verified” 
 
 ---
 
+## 11. Survey of prior work, made after the program was written (as a matter of scholarly courtesy)
+
+This software was designed and released (6 December 2026) without a survey of earlier research and tools. On the day after release (7 December 2026), earlier work with similar functions was surveyed. The result is recorded here, to pay due respect to what came first and to let readers judge the position of this software for themselves.
+
+**Method and limits.** This is a one-day survey by web search and by reading papers and public pages. It is not a systematic literature review, and omissions are possible. The latest features of commercial products, and tools in Japanese, were not adequately covered. This software therefore makes no claim to be the first. If you know of work that should be listed here, please write to contact@interscale-inc.com.
+
+### 11.1 What was compared
+
+The functions of this software were divided into five.
+
+- A: It renders the argument of a single paper as a map of nodes and links.
+- B: An AI makes the map from the paper.
+- C: Nodes and links carry quotations copied from the paper as they stand.
+- D: Those quotations are checked against the manuscript by a mechanism that uses no AI. A checked map cannot be made unless the check is passed.
+- E: The map is delivered as a single file that opens without a network connection. An author who does not write code can use it with only the instructions and the paper.
+
+Within the range surveyed, there is earlier work for each of A to E. Nothing was found that has all five.
+
+### 11.2 Earlier work
+
+**(1) Representing scholarly claims as a network.**
+- ScholOnto / ClaiMaker (Buckingham Shum, Motta, Domingue, and colleagues, The Open University, from 1999). Researchers state the claims of papers and connect claims by meaningful relations. This is the oldest direct ancestor of function A. https://research-archive.stem.open.ac.uk/scholonto
+- Micropublications (Clark, Ciccarese, & Goble, 2014). A data model for the claims, evidence, and arguments of scientific papers. https://doi.org/10.1186/2041-1480-5-28
+- The Open Research Knowledge Graph (Jaradeh et al., 2019) and SciKGTeX (Bless, Baimuratov, & Karras, 2023). They structure the contribution of a paper by properties such as research problem, method, and result. With SciKGTeX the author marks up his or her own manuscript. https://arxiv.org/abs/1901.10816 , https://arxiv.org/abs/2304.05327
+- Discourse graphs (Chan et al.). With questions, claims, and evidence as units, they synthesise findings across many papers. https://arxiv.org/abs/2407.20666
+
+**(2) Tools for drawing argument maps.**
+- Argdown, Rationale, Kialo, DebateGraph, OVA, and others. A person maps arguments in general by hand. https://github.com/argdown/argdown
+
+**(3) Research on extracting the argument of a paper by machine.**
+- An argument-annotated corpus of scientific publications (Lauscher, Glavaš, & Ponzetto, 2018). https://aclanthology.org/W18-5206/
+- Full-text argumentation mining on scientific publications (Binder, Verma, & Hennig, 2022). https://arxiv.org/abs/2210.13084
+- VIANA (Sperrle et al., 2019). Annotation of argumentation, moving between the text and a graph. https://arxiv.org/abs/1907.12413
+
+**(4) Augmenting the interface for reading papers.**
+- The Semantic Reader Project (Lo et al., 2023). Interactive reading aids laid over the PDF of a paper. https://arxiv.org/abs/2303.14334
+
+**(5) Turning the output of a language model, or source documents, into an interactive diagram.**
+- Graphologue (Jiang, Rayan, Dow, & Xia, 2023). It converts the answers of a language model into node-link diagrams. https://arxiv.org/abs/2305.11473
+- Mind Maps in NotebookLM (Google, 2025). The topics of the sources as a branching diagram. https://support.google.com/notebooklm/answer/16212283
+
+**(6) Making a graph of the argument of a single paper with a language model.** Closest to functions A, B, and C.
+- GraphMind (da Silva, Yan, Gui, & He). Claims, methods, and experiments are the units; selecting a node shows the passages taken from the paper. https://arxiv.org/abs/2510.15706
+- Paper Circle (Kumar, Chadha, Khan, Khan, & Cholakkal, 2026). It turns a single paper into a knowledge graph traceable to its source. Verification consists of an automatic measure of the coverage of figures, tables, and sections, and review by a person. https://arxiv.org/abs/2604.06170
+- Teo et al., “Beyond Imitation”. For assistance in peer review, it builds a graph in which units such as claims and evidence carry quotations from the paper. https://arxiv.org/abs/2610.11087
+- GroundWork (Vink, Kim, Behrisch, Coscia, & Chang). A person and a language model share an argument graph in Toulmin's form. The language model only proposes; a person decides. https://arxiv.org/abs/2611.09840
+
+**(7) A tool with which a person makes the argument map of a paper by hand.**
+- Article Constructor (Sam Tsinman; first commit 3 December 2026). It shows a single paper as a map of its claims, the evidence, which claims rest on which, and the gaps. A reader or a reviewer makes the cards and draws the arrows by hand. It was released three days before this software, and its purpose is the closest. https://github.com/optimist1938/article-constructor
+
+**(8) Checking quotations by machine.** Earlier work for function D.
+- Menick et al. (2022), “Teaching language models to support answers with verified quotes”. It set out a division of labour: a machine confirms that a quotation is verbatim from the source, and a person judges whether the quotation supports the answer. The division in this software — the builder checks, the author reviews — rests on the same idea. https://arxiv.org/abs/2203.11147
+- Deterministic Quoting (Yeung, 2024). A technique that shows sentences from the source as they stand, without passing them through a language model. https://mattyyeung.github.io/deterministic-quoting
+- LangExtract (Google, 2025). It ties each extracted item to its character position in the source and lets one review them in a single HTML file. https://github.com/google/langextract
+- Citations (Anthropic, 2025). The grounds of an answer are given as positions in the documents supplied. https://platform.claude.com/docs/en/build-with-claude/citations
+- Bąba & Chudziak (2026). They argue that the verification of argument graphs made by language models should begin with exact checks by machine. https://arxiv.org/abs/2610.27361
+
+**(9) Remaking a paper automatically into another form of presentation.**
+- Paper2Poster (Pang et al., 2025), Paper2Web (Chen et al., 2025), and PaperVoyager (2026). They make posters or interactive web pages from a paper. Showing the structure of the argument is not their aim. https://arxiv.org/abs/2505.21497 , https://arxiv.org/abs/2510.15842 , https://arxiv.org/abs/2603.22999
+
+**(10) Visualising reading and argument in the humanities.**
+- Textarium (Proff & Dörk, 2025). Annotation, abstraction, and argument joined in one interface. https://arxiv.org/abs/2509.13191
+
+### 11.3 The position of this software
+
+- **What it shares with earlier work (arrived at independently).** Dividing the argument of a paper into units and relations and drawing them (1, 2, 6, 7). Having a language model take units and relations out of a paper (6). Checking quotations by machine and leaving the judgement of meaning to a person (8).
+- **What was not found elsewhere, within the range surveyed.** For an argument map made by a language model, checking every description, quotation, number, reference, and relation quotation character for character against the manuscript by a mechanism that uses no AI, so that a checked map cannot be made unless the check is passed; and delivering the whole in a form that an author who does not write code can use with a file that opens offline and with only two things, the instructions and the paper.
+- **Where this software falls short.** Its relations have no type (supports, opposes) and no direction. It cannot span several papers. The quality of the relations a language model makes cannot be guaranteed by the tool and depends on the author's review (see “7. Limitations”). No user study has been carried out.
+
+Thanks and good wishes to the work that came before are recorded at the end of this document.
+
+---
+
 ## How to cite
 
 > Chitose, H. (2026). *Interactive Linked Map: A linked-map environment for the authoring, review, and dissemination of scholarly manuscripts* [Computer software]. Interscale Inc. https://github.com/wintermute-HC/interactive-linked-map
@@ -184,6 +257,18 @@ Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff)
 - Toulmin, S. E. (1958). *The uses of argument*. Cambridge University Press.
 - Vogel, H. (1979). A better way to construct the sunflower head. *Mathematical Biosciences, 44*(3–4), 179–189.
 - Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., et al. (2016). The FAIR Guiding Principles for scientific data management and stewardship. *Scientific Data, 3*, 160018.
+
+---
+
+## Thanks and good wishes to the work that came before
+
+Every piece of work listed in Section 11 is an attempt to make visible the shape of the argument that lies beneath the continuous text of a paper. From ScholOnto a quarter of a century ago to the tools that have appeared in the last few months, each has its own way of posing the question and its own ingenuity in answering it. The more I read, the more I learned.
+
+This software was made without knowing of them. That it arrived at the same place nonetheless is, I believe, because the question is one that many people find worth solving. To those who opened the way, I offer my sincere respect.
+
+And to those who are working on the same question now: our methods differ, but what we aim at is close. I hope that each other's work will carry each of us further. If anything in this software is of use to you, please use it, within the terms of its license.
+
+Hiroshi Chitose
 
 ---
 
