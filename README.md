@@ -4,9 +4,11 @@
 
 © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
 
-[日本語](README.ja.md) · [Demo](demo/index.html) · [License](LICENSE.md) · [How to cite](#how-to-cite)
+[日本語](README.ja.md) · [Getting started](guide/GUIDE.md) · [Demo](demo/index.html) · [License](LICENSE.md) · [How to cite](#how-to-cite)
 
 **Live demo:** https://wintermute-hc.github.io/interactive-linked-map/ (served from `docs/index.html`, a copy of `demo/index.html`)
+
+**To make a map of your own paper without writing code**, follow the [getting-started guide](guide/GUIDE.md). You give an AI two things, the [instructions](guide/AI_INSTRUCTIONS.md) and your paper. Under those instructions the AI writes out the map data and puts it into the template kept inside the instructions; the builder (`builder/builder.html`) then compares every quotation, reference, and number with the text of your manuscript and, when nothing is left to fix, builds the checked map. A map that has not passed this check says so in its left panel.
 
 ---
 
@@ -80,6 +82,8 @@ Node size is derived, not declared: a node's radius grows with its number of rel
 
 **Integrity rules.** Every relation must join two existing nodes; every section id must exist in `SECTIONS`; every reference number must exist in `BIB`. A node without relations is permitted but is a signal, during drafting, that a statement is not yet connected to the argument.
 
+**Map data as one object.** The template (`template/linked_map_template.html`) and the builder take the same model as a single JSON object with spelled-out names (`sections`, `nodes`, `links`, `references`), in which every node and every relation also carries a quotation from the manuscript. The format is described in `guide/AI_INSTRUCTIONS.md`.
+
 ---
 
 ## 4. Interaction design
@@ -119,7 +123,7 @@ Selecting a node glides the view to it and dims what lies beyond the chosen dept
 
 ## 7. Limitations
 
-The map represents the relations that its author asserts; it does not infer them, and it cannot by itself show that a relation is valid. Relations are undirected and untyped in the current version. The layout is tuned for maps of roughly twenty to a few hundred nodes. These limitations define the next steps: typed and directed relations (supports, contradicts, operationalises, qualifies), an export format for archiving alongside the manuscript, and validation tools that check the integrity rules of Section 3.
+The map represents the relations that its author asserts; it does not infer them, and it cannot by itself show that a relation is valid. Relations are undirected and untyped in the current version. The layout is tuned for maps of roughly twenty to a few hundred nodes. These limitations define the next steps: typed and directed relations (supports, contradicts, operationalises, qualifies) and an export format for archiving alongside the manuscript. The builder (`builder/builder.html`) checks the integrity rules of Section 3 and compares every quotation with the text of the manuscript, but it only compares characters: whether a quotation really states a relation remains for the author to confirm.
 
 ---
 
@@ -130,6 +134,12 @@ The map represents the relations that its author asserts; it does not infer them
 | `src/interactive-linked-map.js` | The engine (English comments) |
 | `src/interactive-linked-map.ja.js` | The same engine with Japanese comments |
 | `demo/index.html` | A demonstration with a fictional sample paper. A single, self-contained HTML file that opens in a browser without a network connection. All content and references in it are invented. |
+| `docs/index.html` | A copy of `demo/index.html`, published as the live demo |
+| `template/linked_map_template.html` | Template for the map of one paper: the engine and the page, with the data in a single marked block |
+| `builder/builder.html` | The builder: checks map data against the text of a manuscript and builds the map file. Runs in the browser; sends nothing and uses no AI |
+| `guide/GUIDE.md`, `guide/GUIDE.ja.md` | Getting-started guide for researchers who do not write programs |
+| `guide/AI_INSTRUCTIONS.md`, `guide/AI_INSTRUCTIONS.ja.md` | Instructions to give to an AI together with a manuscript. Each file also contains the format of the map data and, at its end, a copy of the template |
+| `sample/` | A fictional manuscript and its map data, in English and Japanese, for practice |
 | `LICENSE.md` | PolyForm Noncommercial License 1.0.0 |
 | `COPYRIGHT` | Copyright and licensing notice |
 | `CITATION.cff` | Citation metadata |
@@ -144,6 +154,17 @@ The map represents the relations that its author asserts; it does not infer them
 - **Commercial use** is not covered by that license and requires a separate, paid license. Contact: contact@interscale-inc.com
 
 See also [COPYRIGHT](COPYRIGHT).
+
+---
+
+## 10. How this software was made
+
+This software was written by AI to the design and under the direction of Hiroshi Chitose.
+
+- **Engine and demo.** The original version was written by Claude Opus 5.5 (Anthropic). Later changes (the label-clearance pass in the layout and the change for assistive technology) were written by Claude Fable 5.2 (Anthropic).
+- **Builder, map template, instructions for the AI, getting-started guide, and practice manuscripts and data.** Written by Claude Fable 5.2 (Anthropic).
+
+What has and has not been verified is stated under “What has been verified” in the [getting-started guide](guide/GUIDE.md).
 
 ---
 

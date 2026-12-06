@@ -1,0 +1,26 @@
+Morning Light in a Small Courtyard (a fictional sample paper)
+
+This paper is fictional. Every observation, number, and reference in it is invented, so that the tools of Interactive Linked Map can be tried without using a real manuscript.
+
+Abstract
+We ask whether morning sunlight decides where people sit in a small planted courtyard. Over fourteen weekday mornings we recorded where people sat and where the sun fell. On clear days people sat in sunlit cells 1.8 times more often than chance would predict. On overcast days the pattern disappeared. We conclude that people follow the light, not the bench.
+
+1 Introduction
+Small courtyards in collective housing are used every day, mostly for short stays [1]. Earlier studies explain where people sit by the position of benches and by the view [2]. They do not measure seating and sunlight together. We treat the patch of sunlight as a place that moves through the morning [3]. Our question is whether the movement of morning sunlight predicts where people choose to sit.
+
+2 Method
+The site is a planted courtyard of 12 m by 9 m, enclosed on three sides by four-storey housing and open to the east. It has two fixed benches and eight movable chairs. One observer recorded every seated person once an hour from 7:00 to 12:00 on fourteen weekday mornings. Ten mornings were clear and four were overcast. The floor was divided into a grid of 1 m cells, and each cell was marked as sunlit or shaded at each observation.
+
+3 Results
+On clear days the most-used cells moved with the light, from the west side at 8:00 to the centre at 11:00. People sat in sunlit cells 1.8 times more often than chance would predict. Movable chairs were carried into the light in 63 of 84 observations. On the four overcast days the pattern disappeared, and the fixed benches were used as often as the chairs.
+
+4 Discussion
+The results suggest that people read the courtyard by its light rather than by its furniture. A design should therefore follow the path of the morning sun before it fixes the position of seats. The study has clear limits: it covers one site, one season, and one observer.
+
+5 Conclusion
+In this courtyard, on clear mornings, people followed the light, not the bench. Movable seating let them do so.
+
+References
+[1] Example A. Courtyards in collective housing (fictional). Sample Journal of Places. 2019;3:1-12.
+[2] Example B, Example C. Bench use and view in small open spaces (fictional). Sample Review. 2017;8:20-31.
+[3] Example K. Places that change their offer through the day (fictional). Sample Theory Papers. 2014;2:9-21.

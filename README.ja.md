@@ -4,9 +4,11 @@
 
 © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
 
-[English](README.md) · [見本](demo/index.html) · [許諾書](LICENSE.md) · [引用のしかた](#引用のしかた)
+[English](README.md) · [導入の手引き](guide/GUIDE.ja.md) · [見本](demo/index.html) · [許諾書](LICENSE.md) · [引用のしかた](#引用のしかた)
 
 **動く見本:** https://wintermute-hc.github.io/interactive-linked-map/ (`docs/index.html` から公開。中身は `demo/index.html` と同じ)
+
+**プログラムを書かずに自分の論文の地図を作るには**、[導入の手引き](guide/GUIDE.ja.md)に従う。AI に渡すのは、[指示書](guide/AI_INSTRUCTIONS.ja.md)と自分の論文の2つだけである。AI はその指示書のもとで地図のデータを書き出し、指示書の中に収めてあるひな形に入れ、組み立ての道具(`builder/builder.html`)が引用・参考文献・数値を一つずつ原稿の本文と照合し、直す必要のあるものが0になると、照合済みの地図を作る。この照合を通っていない地図には、左の窓にその旨が表示される。
 
 ---
 
@@ -80,6 +82,8 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 
 **整合の規則。** すべての関係は、存在する二つの単位を結ぶこと。すべての節は `SECTIONS` に存在すること。すべての文献の番号は `BIB` に存在すること。関係を持たない単位も許されるが、執筆中には、その言明がまだ論証につながっていないことの合図になる。
 
+**一つにまとめたデータ。** ひな形(`template/linked_map_template.html`)と組み立ての道具は、同じ形式を、分かりやすい名前(`sections`、`nodes`、`links`、`references`)の付いた一つの JSON として受け取る。そこでは、すべての単位とすべての関係に、原稿からの引用が付く。形式は `guide/AI_INSTRUCTIONS.ja.md` に書いてある。
+
 ---
 
 ## 4. 操作の設計
@@ -119,7 +123,7 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 
 ## 7. 限界
 
-地図が表すのは、その著者が述べた関係である。関係を推論することはなく、関係が妥当であることを、地図だけで示すこともできない。現在の版では、関係に向きも種類もない。配置の計算は、二十からおよそ数百の単位の地図に合わせてある。これらの限界が次の段階を定める。種類と向きのある関係(支える・反する・具体化する・限定する)、論文と並べて保管するための書き出しの形式、そして第3節の整合の規則を点検する道具である。
+地図が表すのは、その著者が述べた関係である。関係を推論することはなく、関係が妥当であることを、地図だけで示すこともできない。現在の版では、関係に向きも種類もない。配置の計算は、二十からおよそ数百の単位の地図に合わせてある。これらの限界が次の段階を定める。種類と向きのある関係(支える・反する・具体化する・限定する)と、論文と並べて保管するための書き出しの形式である。組み立ての道具(`builder/builder.html`)は、第3節の整合の規則を点検し、すべての引用を原稿の本文と照合する。ただし照合するのは文字だけであり、引用がその関係を本当に述べているかどうかは、著者が確かめるほかない。
 
 ---
 
@@ -130,6 +134,12 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 | `src/interactive-linked-map.js` | 本体(英語の注記) |
 | `src/interactive-linked-map.ja.js` | 同じ本体(日本語の注記) |
 | `demo/index.html` | 架空の論文による見本。一つで完結した HTML ファイルで、インターネットに接続せずにブラウザで開ける。内容と参考文献はすべて架空 |
+| `docs/index.html` | `demo/index.html` の写し。動く見本として公開している |
+| `template/linked_map_template.html` | 論文1本の地図のひな形。本体と画面を収め、データは印を付けた1か所にまとめてある |
+| `builder/builder.html` | 組み立ての道具。地図のデータを原稿の本文と照合し、地図のファイルを作る。ブラウザの中だけで動き、何も送信せず、AI も使わない |
+| `guide/GUIDE.ja.md`、`guide/GUIDE.md` | プログラムを書かない研究者のための導入の手引き |
+| `guide/AI_INSTRUCTIONS.ja.md`、`guide/AI_INSTRUCTIONS.md` | 原稿と一緒に AI に渡す指示書。地図のデータの形式が書いてあり、末尾にはひな形の写しを収めてある |
+| `sample/` | 練習用の架空の原稿と、その地図のデータ(日本語・英語) |
 | `LICENSE.md` | PolyForm Noncommercial License 1.0.0 |
 | `COPYRIGHT` | 著作権と利用の条件 |
 | `CITATION.cff` | 引用のための情報 |
@@ -144,6 +154,17 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 - **営利の利用** — 上の許諾には含まれない。別途の有料契約が必要。申し込み先:contact@interscale-inc.com
 
 条件の正本は LICENSE.md の英文。[COPYRIGHT](COPYRIGHT) も参照。
+
+---
+
+## 10. 制作について
+
+このソフトウェアは、千歳 浩の設計と指示のもとで、AI が書いた。
+
+- **本体と見本。** 元の版は Claude Opus 5.5(Anthropic)が書いた。その後の修正(名前の重なりを避ける配置の計算、読み上げへの配慮)は Claude Fable 5.2(Anthropic)が書いた。
+- **組み立ての道具、地図のひな形、AI への指示書、導入の手引き、練習用の原稿とデータ。** Claude Fable 5.2(Anthropic)が書いた。
+
+何を確かめ、何を確かめていないかは、[導入の手引き](guide/GUIDE.ja.md)の「確かめた範囲」に書いてある。
 
 ---
 
