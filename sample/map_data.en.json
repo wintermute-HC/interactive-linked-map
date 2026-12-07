@@ -362,22 +362,6 @@
    }
   },
   {
-   "from": "grid",
-   "to": "r_light",
-   "quote": {
-    "section": "3",
-    "text": "People sat in sunlit cells 1.8 times more often than chance would predict."
-   }
-  },
-  {
-   "from": "proto",
-   "to": "r_move",
-   "quote": {
-    "section": "3",
-    "text": "On clear days the most-used cells moved with the light, from the west side at 8:00 to the centre at 11:00."
-   }
-  },
-  {
    "from": "r_move",
    "to": "r_chairs",
    "quote": {
@@ -391,22 +375,6 @@
    "quote": {
     "section": "2",
     "text": "Ten mornings were clear and four were overcast."
-   }
-  },
-  {
-   "from": "r_light",
-   "to": "d_read",
-   "quote": {
-    "section": "4",
-    "text": "The results suggest that people read the courtyard by its light rather than by its furniture."
-   }
-  },
-  {
-   "from": "r_cloud",
-   "to": "d_read",
-   "quote": {
-    "section": "4",
-    "text": "The results suggest that people read the courtyard by its light rather than by its furniture."
    }
   },
   {
@@ -444,10 +412,77 @@
   {
    "from": "q",
    "to": "concl",
-   "quote": {
-    "section": "5",
-    "text": "In this courtyard, on clear mornings, people followed the light, not the bench."
-   }
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "1",
+     "text": "Our question is whether the movement of morning sunlight predicts where people choose to sit."
+    },
+    {
+     "section": "5",
+     "text": "In this courtyard, on clear mornings, people followed the light, not the bench."
+    }
+   ]
+  },
+  {
+   "from": "grid",
+   "to": "r_light",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "2",
+     "text": "The floor was divided into a grid of 1 m cells, and each cell was marked as sunlit or shaded at each observation."
+    },
+    {
+     "section": "3",
+     "text": "People sat in sunlit cells 1.8 times more often than chance would predict."
+    }
+   ]
+  },
+  {
+   "from": "proto",
+   "to": "r_move",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "2",
+     "text": "One observer recorded every seated person once an hour from 7:00 to 12:00 on fourteen weekday mornings."
+    },
+    {
+     "section": "3",
+     "text": "On clear days the most-used cells moved with the light, from the west side at 8:00 to the centre at 11:00."
+    }
+   ]
+  },
+  {
+   "from": "r_light",
+   "to": "d_read",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "3",
+     "text": "People sat in sunlit cells 1.8 times more often than chance would predict."
+    },
+    {
+     "section": "4",
+     "text": "The results suggest that people read the courtyard by its light rather than by its furniture."
+    }
+   ]
+  },
+  {
+   "from": "r_cloud",
+   "to": "d_read",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "3",
+     "text": "On the four overcast days the pattern disappeared, and the fixed benches were used as often as the chairs."
+    },
+    {
+     "section": "4",
+     "text": "The results suggest that people read the courtyard by its light rather than by its furniture."
+    }
+   ]
   }
  ],
  "references": {

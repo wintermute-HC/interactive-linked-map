@@ -27,7 +27,7 @@ The user will then put the file you made through a separate tool (the builder), 
 5. **A label says briefly what the quotation says** (60 characters or fewer in English; 30 characters or fewer in Japanese). Do not add facts, numbers, judgements, or adjectives that are not in the quotation.
 6. **Numbers are copied as they are written in the paper.** Do not calculate, round, convert units, or add up.
 7. **References are copied from the reference list of the paper, number and text, as they are.** Do not supply authors, years, volumes, or DOIs. Do not correct the notation.
-8. **A relation is included only when the paper states the two units together in some passage.** Attach that passage as the quotation. Step 4 defines what counts as such a passage. Do not include a relation only because you think the two are probably related. A unit for which no such passage is found, even after the review in step 5, is left unconnected.
+8. **A relation is included only when the paper states the two units together in some passage.** Attach that passage as the quotation. Step 4 defines what counts as such a passage. Do not include a relation only because you think the two are probably related. A unit for which no such passage is found, even after the review in step 5, is left unconnected. The only exception is the “relations from the structure of the paper” of step 6. For a fixed set of pairs of categories only, such a relation joins two units by showing one sentence of each; on the map it is drawn dashed, to set it apart.
 9. **If you notice an error or a contradiction in the paper, do not correct it.** Write what you noticed under `remarks`.
 10. **When in doubt, leave it out.** List what you left out, with the reason, under `omitted`.
 11. **Write in the language of the paper.** Do not translate.
@@ -58,9 +58,20 @@ The user will then put the file you made through a separate tool (the builder), 
 
    In every case the quotation for a relation must contain a quoted sentence (`quotes`) of at least one of the two units. A relation whose quotation overlaps no quotation of either unit is an error in the check by the builder.
 5. **Review the relations.** Take, one at a time, each unit that has no relation or only one. For that unit, read the text of the paper again and look for a passage of kind (a), (b), or (c) in step 4. Look in particular at the sentence just before and the sentence just after the quotation of that unit. If you find one, add the relation with that passage as its quotation. If you do not, add nothing. Do not read a quotation broadly in order to add relations (rules 8 and 10).
-6. **Check** (see “Check” below).
-7. **Make the map file** (see “How to make the map file” below).
-8. **Report** (see “Report” below).
+6. **Write out the relations from the structure of the paper (the backbone).** A paper does not usually contain a sentence that states two distant passages together (the question is in the introduction, the conclusion at the end). For relations that follow the structure of the paper only, therefore, include a relation by the following rules even when no sentence states the two together. On the map such a relation is drawn dashed and labelled “relations from the structure of the paper”.
+   - Only the following pairs of categories are allowed.
+     - `question` and `method` (a question and the method that tests it)
+     - `method` and `result` (a method and the result obtained by it)
+     - `result` and `discussion` (a result and its interpretation)
+     - `result` and `question` (a result and the conclusion)
+     - `discussion` and `question` (an interpretation and the conclusion)
+     - `question` and `question` (a question and the conclusion that answers it)
+   - Join only the backbone of the paper. As a guide, for each question: one chain “question → main method → main result → main interpretation → conclusion”, and one relation joining the question and the conclusion. Do not join every method to every result. Do not add one to a pair that already has a relation from steps 4 and 5.
+   - Write `"kind": "structure"` and attach two quotations (`quotes`): one quoted sentence (`quotes`) of each of the two units, copied as it stands. There is no need to look for a new sentence.
+   - If the paper does not let you tell which method gave which result, or which result supports which conclusion, add nothing (rule 10).
+7. **Check** (see “Check” below).
+8. **Make the map file** (see “How to make the map file” below).
+9. **Report** (see “Report” below).
 
 ## Format of the map data
 
@@ -98,6 +109,15 @@ The user will then put the file you made through a separate tool (the builder), 
       "from": "gap",
       "to": "q",
       "quote": {"section": "1", "text": "They do not measure seating and sunlight together."}
+    },
+    {
+      "from": "q",
+      "to": "concl",
+      "kind": "structure",
+      "quotes": [
+        {"section": "1", "text": "Our question is whether the movement of morning sunlight predicts where people choose to sit."},
+        {"section": "5", "text": "In this courtyard, on clear mornings, people followed the light, not the bench."}
+      ]
     }
   ],
   "references": {
@@ -126,7 +146,9 @@ Rules for each item:
 | `nodes[].quotes` | Rule 4: one or more; `section` is the id of the section that contains the quotation |
 | `nodes[].refs` | Numbers of the references that the paper cites in the quotation; only numbers listed under `references` |
 | `nodes[].note` | Use it to show numbers on their own; the numbers of the paper as they are; may be left out |
-| `links[].quote` | Rule 8: the sentence of the paper on which the relation rests; required |
+| `links[].quote` | Rule 8: the sentence of the paper on which the relation rests; required for the relations of steps 4 and 5 |
+| `links[].kind` | Written only for a relation of step 6. The value is `"structure"`. Not written for the relations of steps 4 and 5 |
+| `links[].quotes` | Written only for a relation of step 6. Exactly two: one quoted sentence of each of the two units. `quote` is then not written |
 | `references` | Rule 7 |
 | `omitted` | Rule 10; an empty list `[]` if there is nothing |
 | `remarks` | Rule 9: only errors or contradictions you noticed in the paper; an empty list `[]` if there is nothing |
@@ -135,10 +157,11 @@ Rules for each item:
 
 Before you make the map file, confirm all of the following. Correct anything that fails, or remove it and list it under `omitted`.
 
-- Every `description`, every `quotes[].text`, and every `links[].quote.text` exists in the text of the manuscript, character for character.
+- Every `description`, every `quotes[].text`, every `links[].quote.text`, and every `links[].quotes[].text` exists in the text of the manuscript, character for character.
 - Every number in `label` and `note` exists in the text of the manuscript.
 - Every string under `references` is identical to the reference list of the paper.
 - Every `links[].quote.text` contains a `quotes[].text` of at least one of its two units (or is contained in one).
+- A relation with `"kind": "structure"` has exactly two `quotes`, one overlapping a `quotes[].text` of one unit and the other a `quotes[].text` of the other unit. Its pair of categories is one of the six pairs of step 6.
 - No `id` is used twice. Both `from` and `to` of every link are existing ids.
 - Every id and number written under `sections` and `refs` is defined.
 - You have added nothing that is not in the paper.
@@ -161,12 +184,22 @@ for n in data["nodes"]:
     if norm(n["description"]) not in ms and not all(norm(p) in ms for p in parts if norm(p)):
         missing.append(("description", n["id"], n["description"]))
 nq = {n["id"]: [norm(q["text"]) for q in n["quotes"]] for n in data["nodes"]}
+hit = lambda t, e: any(s in t or t in s for s in nq[e])
 for l in data["links"]:
+    name = l["from"] + "-" + l["to"]
+    if l.get("kind") == "structure":
+        ts = [norm(q["text"]) for q in l["quotes"]]
+        for q, t in zip(l["quotes"], ts):
+            if t not in ms:
+                missing.append(("link", name, q["text"]))
+        if len(ts) != 2 or not ((hit(ts[0], l["from"]) and hit(ts[1], l["to"])) or (hit(ts[0], l["to"]) and hit(ts[1], l["from"]))):
+            missing.append(("structure link: one sentence of each unit is needed", name, ""))
+        continue
     t = norm(l["quote"]["text"])
     if t not in ms:
-        missing.append(("link", l["from"] + "-" + l["to"], l["quote"]["text"]))
-    if not any(s in t or t in s for e in (l["from"], l["to"]) for s in nq[e]):
-        missing.append(("link without a unit's sentence", l["from"] + "-" + l["to"], l["quote"]["text"]))
+        missing.append(("link", name, l["quote"]["text"]))
+    if not (hit(t, l["from"]) or hit(t, l["to"])):
+        missing.append(("link without a unit's sentence", name, l["quote"]["text"]))
 for k, v in data["references"].items():
     if norm(v) not in ms:
         missing.append(("reference", k, v))
@@ -205,6 +238,7 @@ When you hand over the file, report briefly and only the following.
 
 - The number of units and the number of relations
 - The number of units that still have no relation after the review
+- The number of relations from the structure of the paper (`"kind": "structure"`)
 - The result of the check (whether you checked with code; how many items did not match and how you corrected them)
 - The number of items left out (`omitted`) and of errors or contradictions noticed (`remarks`)
 - Last, write this sentence as it is: “This file has not yet passed the check by the builder. Put it through the builder together with the manuscript.”
@@ -225,7 +259,7 @@ What follows is not text for you to read. It is the program of the map, to be ta
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Interactive Linked Map</title>
-<meta name="generator" content="Interactive Linked Map 1.0.2">
+<meta name="generator" content="Interactive Linked Map 1.1.0">
 <!-- Interactive Linked Map — template for one paper. A single file that opens without a network connection.
      Program © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
      Noncommercial use: PolyForm Noncommercial License 1.0.0. Commercial use: contact@interscale-inc.com
@@ -317,6 +351,9 @@ kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line2);border-
 #detail .rel{margin:0 0 10px}#detail .rel .chip{margin-bottom:5px}
 .bib.plain{list-style:none;padding-left:0}
 #checked{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:8px}
+.link.st{stroke-dasharray:6 5}
+.chip.st{border-style:dashed}
+#detail .stn{font-size:11.5px;line-height:1.6;color:var(--muted);margin:0 0 8px}
 #checked.un{font-family:var(--sans);font-size:12px;line-height:1.6;color:#0f1420;background:var(--focus);border-radius:6px;padding:6px 9px}
 </style>
 </head>
@@ -333,6 +370,7 @@ kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line2);border-
   <div class="hint"><kbd id="h_drag"></kbd><span id="t_drag"></span></div>
   <div class="hint"><kbd id="h_scroll"></kbd><span id="t_scroll"></span></div>
   <div class="hint"><kbd id="h_space"></kbd><span id="t_space"></span></div>
+  <div class="hint" id="l_st" hidden><svg style="width:34px;height:8px;flex:none;cursor:default" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4" class="link st on"/></svg><span id="t_st"></span></div>
   <div class="lbl" id="l_cats"></div>
   <div id="legend" role="group"></div>
   <div class="lbl" id="l_filt"></div>
@@ -727,22 +765,6 @@ const MAP_DATA = /*MAP_DATA_BEGIN*/{
    }
   },
   {
-   "from": "grid",
-   "to": "r_light",
-   "quote": {
-    "section": "3",
-    "text": "People sat in sunlit cells 1.8 times more often than chance would predict."
-   }
-  },
-  {
-   "from": "proto",
-   "to": "r_move",
-   "quote": {
-    "section": "3",
-    "text": "On clear days the most-used cells moved with the light, from the west side at 8:00 to the centre at 11:00."
-   }
-  },
-  {
    "from": "r_move",
    "to": "r_chairs",
    "quote": {
@@ -756,22 +778,6 @@ const MAP_DATA = /*MAP_DATA_BEGIN*/{
    "quote": {
     "section": "2",
     "text": "Ten mornings were clear and four were overcast."
-   }
-  },
-  {
-   "from": "r_light",
-   "to": "d_read",
-   "quote": {
-    "section": "4",
-    "text": "The results suggest that people read the courtyard by its light rather than by its furniture."
-   }
-  },
-  {
-   "from": "r_cloud",
-   "to": "d_read",
-   "quote": {
-    "section": "4",
-    "text": "The results suggest that people read the courtyard by its light rather than by its furniture."
    }
   },
   {
@@ -809,10 +815,77 @@ const MAP_DATA = /*MAP_DATA_BEGIN*/{
   {
    "from": "q",
    "to": "concl",
-   "quote": {
-    "section": "5",
-    "text": "In this courtyard, on clear mornings, people followed the light, not the bench."
-   }
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "1",
+     "text": "Our question is whether the movement of morning sunlight predicts where people choose to sit."
+    },
+    {
+     "section": "5",
+     "text": "In this courtyard, on clear mornings, people followed the light, not the bench."
+    }
+   ]
+  },
+  {
+   "from": "grid",
+   "to": "r_light",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "2",
+     "text": "The floor was divided into a grid of 1 m cells, and each cell was marked as sunlit or shaded at each observation."
+    },
+    {
+     "section": "3",
+     "text": "People sat in sunlit cells 1.8 times more often than chance would predict."
+    }
+   ]
+  },
+  {
+   "from": "proto",
+   "to": "r_move",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "2",
+     "text": "One observer recorded every seated person once an hour from 7:00 to 12:00 on fourteen weekday mornings."
+    },
+    {
+     "section": "3",
+     "text": "On clear days the most-used cells moved with the light, from the west side at 8:00 to the centre at 11:00."
+    }
+   ]
+  },
+  {
+   "from": "r_light",
+   "to": "d_read",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "3",
+     "text": "People sat in sunlit cells 1.8 times more often than chance would predict."
+    },
+    {
+     "section": "4",
+     "text": "The results suggest that people read the courtyard by its light rather than by its furniture."
+    }
+   ]
+  },
+  {
+   "from": "r_cloud",
+   "to": "d_read",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "3",
+     "text": "On the four overcast days the pattern disappeared, and the fixed benches were used as often as the chairs."
+    },
+    {
+     "section": "4",
+     "text": "The results suggest that people read the courtyard by its light rather than by its furniture."
+    }
+   ]
   }
  ],
  "references": {
@@ -824,7 +897,7 @@ const MAP_DATA = /*MAP_DATA_BEGIN*/{
  "remarks": [],
  "checked": {
   "on": "2026-12-06",
-  "quotes": 41,
+  "quotes": 46,
   "toConfirm": 0
  }
 }/*MAP_DATA_END*/;
@@ -836,7 +909,7 @@ const STRS = {
   en: {drag:"Drag", dragT:"Move a node / pan", scroll:"Scroll", scrollT:"Zoom", space:"Empty space", spaceT:"Clear selection and filter",
        cats:"CATEGORIES", filt:"FILTER BY SECTION", search:"Search (words, or “ref 2”)", searchAria:"Search items",
        none:"Select a node to see its description and related items here.", all:"All", clear:"Clear filter",
-       refs:"REFERENCES", src:"SOURCE TEXT", verbatim:"Taken from the paper as it stands", direct:"DIRECTLY CONNECTED", stated:"RELATIONS AS STATED IN THE TEXT", two:"TWO STEPS AWAY",
+       refs:"REFERENCES", src:"SOURCE TEXT", verbatim:"Taken from the paper as it stands", direct:"DIRECTLY CONNECTED", stated:"RELATIONS AS STATED IN THE TEXT", struct:"RELATIONS FROM THE STRUCTURE OF THE PAPER", stLegend:"Dashed line: a relation from the structure of the paper", structNote:"No sentence in the paper states these two together. The line follows the structure of the paper (question, method, result, discussion, conclusion). One sentence is shown for each end.", two:"TWO STEPS AWAY",
        depth:"Depth of related items", shallower:"Shallower", deeper:"Deeper", items:"items", links:"links", section:"Section",
        legendAria:"Toggle categories", secAria:"Filter by section", infoAria:"Legend and controls", mapAria:"Linked map",
        checked:c=>`Quotes checked against the manuscript: ${c.quotes} (${c.on})`, unchecked:"Not yet checked against the manuscript. Check this file with the builder (builder/builder.html).",
@@ -845,7 +918,7 @@ const STRS = {
   ja: {drag:"ドラッグ", dragT:"丸を動かす/地図を動かす", scroll:"スクロール", scrollT:"拡大・縮小", space:"何もない所", spaceT:"選択と絞り込みを解く",
        cats:"分類", filt:"節で絞り込む", search:"検索(語句、または「ref 2」)", searchAria:"項目を検索",
        none:"丸を選ぶと、ここに説明とつながる項目が出ます。", all:"すべて", clear:"絞り込みを解く",
-       refs:"参考文献", src:"原文", verbatim:"論文の文をそのまま写したもの", direct:"直接つながる項目", stated:"本文に述べられた関係", two:"二つ先の項目",
+       refs:"参考文献", src:"原文", verbatim:"論文の文をそのまま写したもの", direct:"直接つながる項目", stated:"本文に述べられた関係", struct:"論文の構成による関係", stLegend:"破線:論文の構成による関係", structNote:"この二つを結び付けて述べた文は、論文にありません。論文の構成(問い・方法・結果・考察・結論)に沿って引いた線です。両端の文を1つずつ示します。", two:"二つ先の項目",
        depth:"つながりをたどる深さ", shallower:"浅くする", deeper:"深くする", items:"項目", links:"本の線", section:"第",
        legendAria:"分類の表示を切り替える", secAria:"節で絞り込む", infoAria:"凡例と操作", mapAria:"紐付き図",
        checked:c=>`原文と照合した引用:${c.quotes}件(${c.on})`, unchecked:"まだ原稿と照合していません。組み立ての道具(builder/builder.html)で、このファイルを照合してください。",
@@ -904,8 +977,9 @@ const links = [];
 (MAP_DATA.links || []).forEach(l=>{
   const a = String(l.from), b = String(l.to);
   if (a===b || !byId.has(a) || !byId.has(b) || LQ.has(pairKey(a,b))) return;
-  LQ.set(pairKey(a,b), l.quote && l.quote.text ? l.quote : null);
-  links.push({source:a, target:b});
+  const st = l.kind==="structure";   /* a relation that follows the structure of the paper; drawn dashed */
+  LQ.set(pairKey(a,b), st ? {st:true, quotes:(l.quotes || []).filter(q=>q && q.text)} : (l.quote && l.quote.text ? l.quote : null));
+  links.push({source:a, target:b, st:st});
 });
 const adj = new Map(N.map(n=>[n.id,new Set()]));
 links.forEach(l=>{ adj.get(l.source).add(l.target); adj.get(l.target).add(l.source); });
@@ -920,6 +994,7 @@ if (Object.keys(GROUPS).every(k=>k in DEFAULT_ANCHORS)) MAP_OPTIONS.anchors = DE
   set("ptitle", PAPER.title); set("psub", PAPER.subtitle); set("plead", PAPER.lead);
   const bd = document.getElementById("pbadge"); bd.textContent = PAPER.badge || ""; bd.hidden = !PAPER.badge;
   set("h_drag", STR.drag); set("t_drag", STR.dragT); set("h_scroll", STR.scroll); set("t_scroll", STR.scrollT); set("h_space", STR.space); set("t_space", STR.spaceT);
+  set("t_st", STR.stLegend); document.getElementById("l_st").hidden = !links.some(l=>l.st);
   set("l_cats", STR.cats); set("l_filt", STR.filt);
   const se = document.getElementById("search"); se.placeholder = STR.search; se.setAttribute("aria-label", STR.searchAria);
   document.getElementById("legend").setAttribute("aria-label", STR.legendAria);
@@ -1181,6 +1256,7 @@ const toggle = (el, name, on)=>el.classList.toggle(name, !!on);
 </script>
 <script>
 /* Page behaviour: selection, filters, search, detail card. Do not edit. */
+linkEls.forEach(el=>{ if (el.__d.st) el.classList.add("st"); });   /* relations from the structure of the paper are drawn dashed */
 let selected=null, depth=1, section=null, query="";
 const hiddenGroups=new Set();
 
@@ -1233,7 +1309,8 @@ function renderDetail(dist){
   const neigh=[...adj.get(d.id)].map(i=>byId.get(i));
   const far = dist? [...dist.entries()].filter(([k,v])=>v===2).map(([k])=>byId.get(k)):[];
   const chip=n=>`<button class="chip" style="--cc:${esc(GROUPS[n.g].hex)}" data-id="${esc(n.id)}">${esc(n.l)}</button>`;
-  const rel=neigh.map(n=>({n, q:LQ.get(pairKey(d.id,n.id))})).filter(x=>x.q);
+  const allrel=neigh.map(n=>({n, q:LQ.get(pairKey(d.id,n.id))})).filter(x=>x.q);
+  const rel=allrel.filter(x=>!x.q.st), srel=allrel.filter(x=>x.q.st);
   el.innerHTML=`
     <h2>${esc(d.l)}</h2>
     ${d.e?`<div class="en">${esc(d.e)}</div>`:""}
@@ -1245,6 +1322,7 @@ function renderDetail(dist){
     <h3>${esc(STR.direct)} (${neigh.length})</h3>
     <div class="chips">${neigh.map(chip).join("")}</div>
     ${rel.length?`<h3>${esc(STR.stated)}</h3>${rel.map(x=>`<div class="rel"><button class="chip" style="--cc:${esc(GROUPS[x.n.g].hex)}" data-id="${esc(x.n.id)}">${esc(x.n.l)}</button>${quoteHtml(x.q)}</div>`).join("")}`:""}
+    ${srel.length?`<h3>${esc(STR.struct)}</h3><p class="stn">${esc(STR.structNote)}</p>${srel.map(x=>`<div class="rel"><button class="chip st" style="--cc:${esc(GROUPS[x.n.g].hex)}" data-id="${esc(x.n.id)}">${esc(x.n.l)}</button>${x.q.quotes.map(quoteHtml).join("")}</div>`).join("")}`:""}
     ${depth>=2&&far.length?`<h3>${esc(STR.two)} (${far.length})</h3><div class="chips">${far.map(chip).join("")}</div>`:""}
     <div class="step">${esc(STR.depth)}
       <button id="dm" aria-label="${esc(STR.shallower)}">−</button><b>${depth}</b><button id="dp" aria-label="${esc(STR.deeper)}">+</button>

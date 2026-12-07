@@ -2,6 +2,8 @@
 
 **A linked-map environment for the authoring, review, and dissemination of scholarly manuscripts**
 
+This software was developed as a work of art. It is a piece of interactive art whose material is the scholarly paper. Only when a reader touches a node and follows a line does the argument show its shape.
+
 © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
 
 [日本語](README.ja.md) · [Getting started](guide/GUIDE.md) · [Demo](demo/index.html) · [License](LICENSE.md) · [How to cite](#how-to-cite) · [Thanks and good wishes to the work that came before](#thanks-and-good-wishes-to-the-work-that-came-before)
@@ -84,13 +86,15 @@ Node size is derived, not declared: a node's radius grows with its number of rel
 
 **Map data as one object.** The template (`template/linked_map_template.html`) and the builder take the same model as a single JSON object with spelled-out names (`sections`, `nodes`, `links`, `references`), in which every node and every relation also carries a quotation from the manuscript. The format is described in `guide/AI_INSTRUCTIONS.md`.
 
+**Two kinds of relation (from version 1.1.0).** There are two kinds of relation. One is a relation that the paper states by naming the two nodes together; it carries that passage as its quotation and is drawn as a solid line. The other is a relation from the structure of the paper (`"kind": "structure"`), which may join two nodes even when no sentence states them together, but only for the pairs question–method, method–result, result–discussion, result–conclusion, discussion–conclusion, and question–conclusion. It carries one sentence of each of the two nodes, is drawn as a dashed line, and is shown apart from the stated relations in the interface.
+
 ---
 
 ## 4. Interaction design
 
 The interface consists of three layers over a full-screen map.
 
-1. **Map.** Nodes are coloured by category and labelled with their claim and role. Links are drawn as lines. The map can be panned by dragging the background, zoomed by scrolling or pinching, and rearranged by dragging nodes.
+1. **Map.** Nodes are coloured by category and labelled with their claim and role. Links are drawn as lines (solid for relations stated in the paper, dashed for relations from the structure of the paper). The map can be panned by dragging the background, zoomed by scrolling or pinching, and rearranged by dragging nodes.
 2. **Left panel: the paper and its order.** Title, subtitle, and a short reading guide; a legend that toggles categories on and off; a row of section buttons that filters the map to the units appearing in one section, restoring the manuscript's linear order on demand; and a full-text search across labels, descriptions, quantitative notes, and references (for example, `ref 4`).
 3. **Right panel: the unit and its relations.** Selecting a node opens its full description, category, section locations (each a filter in its own right), quantitative note, and the references it rests on, formatted as in the manuscript. Below these, the panel lists the nodes directly connected to it and, when the chosen depth is two or more, those two steps away. Every listed node is itself a link.
 
@@ -123,7 +127,7 @@ Selecting a node glides the view to it and dims what lies beyond the chosen dept
 
 ## 7. Limitations
 
-The map represents the relations that its author asserts; it does not infer them, and it cannot by itself show that a relation is valid. Relations are undirected and untyped in the current version. The layout is tuned for maps of roughly twenty to a few hundred nodes. These limitations define the next steps: typed and directed relations (supports, contradicts, operationalises, qualifies) and an export format for archiving alongside the manuscript. The builder (`builder/builder.html`) checks the integrity rules of Section 3 and compares every quotation with the text of the manuscript, but it only compares characters: whether a quotation really states a relation remains for the author to confirm.
+The map represents the relations that its author asserts; it does not infer them, and it cannot by itself show that a relation is valid. Relations are undirected in the current version, and there are only two kinds: relations stated in the paper and relations from the structure of the paper. Which nodes a structural relation joins is chosen by the AI or the author; the builder confirms only that the sentence at each end is in the manuscript and that the pair of categories is an allowed one. The layout is tuned for maps of roughly twenty to a few hundred nodes. These limitations define the next steps: typed and directed relations (supports, contradicts, operationalises, qualifies) and an export format for archiving alongside the manuscript. The builder (`builder/builder.html`) checks the integrity rules of Section 3 and compares every quotation with the text of the manuscript, but it only compares characters: whether a quotation really states a relation remains for the author to confirm.
 
 ---
 
@@ -158,6 +162,12 @@ See also [COPYRIGHT](COPYRIGHT).
 ---
 
 ## 10. How this software was made
+
+This software was developed as a work of art. Its author is a sculptor, and made it as a piece of interactive art.
+
+Interactive art begins to speak only when a viewer takes part. What the work leaves open, the viewer supplies and completes. In this software the “work” is a single paper. A paper appears closed, as a text of sections set in order. Yet its argument takes shape only when a reader traces it. Selecting a node, following a line, and returning to the original sentence were designed as acts of viewing.
+
+“Correctness” therefore has two meanings here. One is scholarly: the map must not depart from the sentences of the paper by a single character. The other belongs to the work: the layout appears in the same form every time, and sways quietly while it waits to be touched. The builder is responsible for the first, the layout computation for the second.
 
 This software was written by AI to the design and under the direction of Hiroshi Chitose.
 
