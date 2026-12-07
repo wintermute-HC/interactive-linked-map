@@ -182,7 +182,7 @@ What has and has not been verified is stated under “What has been verified” 
 
 This software was designed and released (6 December 2026) without a survey of earlier research and tools. On the day after release (7 December 2026), earlier work with similar functions was surveyed. The result is recorded here, to pay due respect to what came first and to let readers judge the position of this software for themselves.
 
-**Method and limits.** This is a one-day survey by web search and by reading papers and public pages. It is not a systematic literature review, and omissions are possible. The latest features of commercial products, and tools in Japanese, were not adequately covered. This software therefore makes no claim to be the first. If you know of work that should be listed here, please write to contact@interscale-inc.com.
+**Method and limits.** This is a one-day survey by web search and by reading papers and public pages. It is not a systematic literature review, and omissions are possible. The latest features of commercial products, and tools in Japanese, were not adequately covered. This software therefore makes no claim to be the first. All the links listed were confirmed to open on 7 December 2026. If you know of work that should be listed here, please write to contact@interscale-inc.com.
 
 ### 11.1 What was compared
 
@@ -220,10 +220,10 @@ Within the range surveyed, there is earlier work for each of A to E. Nothing was
 - Mind Maps in NotebookLM (Google, 2025). The topics of the sources as a branching diagram. https://support.google.com/notebooklm/answer/16212283
 
 **(6) Making a graph of the argument of a single paper with a language model.** Closest to functions A, B, and C.
-- GraphMind (da Silva, Yan, Gui, & He). Claims, methods, and experiments are the units; selecting a node shows the passages taken from the paper. https://arxiv.org/abs/2510.15706
+- GraphMind (da Silva, Yan, Gui, & He, 2025). Claims, methods, and experiments are the units; selecting a node shows the passages taken from the paper. https://arxiv.org/abs/2510.15706
 - Paper Circle (Kumar, Chadha, Khan, Khan, & Cholakkal, 2026). It turns a single paper into a knowledge graph traceable to its source. Verification consists of an automatic measure of the coverage of figures, tables, and sections, and review by a person. https://arxiv.org/abs/2604.06170
-- Teo et al., “Beyond Imitation”. For assistance in peer review, it builds a graph in which units such as claims and evidence carry quotations from the paper. https://arxiv.org/abs/2610.11087
-- GroundWork (Vink, Kim, Behrisch, Coscia, & Chang). A person and a language model share an argument graph in Toulmin's form. The language model only proposes; a person decides. https://arxiv.org/abs/2611.09840
+- Teo et al. (2026), “Beyond Imitation”. For assistance in peer review, it builds a graph in which units such as claims and evidence carry quotations from the paper. https://arxiv.org/abs/2610.11087
+- GroundWork (Vink, Kim, Behrisch, Coscia, & Chang, 2026). A person and a language model share an argument graph in Toulmin's form. The language model only proposes; a person decides. https://arxiv.org/abs/2611.09840
 
 **(7) A tool with which a person makes the argument map of a paper by hand.**
 - Article Constructor (Sam Tsinman; first commit 3 December 2026). It shows a single paper as a map of its claims, the evidence, which claims rest on which, and the gaps. A reader or a reviewer makes the cards and draws the arrows by hand. It was released three days before this software, and its purpose is the closest. https://github.com/optimist1938/article-constructor
