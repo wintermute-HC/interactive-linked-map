@@ -173,7 +173,7 @@ This software was written by AI to the design and under the direction of Hiroshi
 
 - **Engine and demo.** The original version was written by Claude Opus 5.5 (Anthropic). Later changes (the label-clearance pass in the layout and the change for assistive technology) were written by Claude Fable 5.2 (Anthropic).
 - **Builder, map template, instructions for the AI, getting-started guide, and practice manuscripts and data.** Written by Claude Fable 5.2 (Anthropic).
-- **Three-dimensional edition with piano sound (3D Edition).** The three-dimensional layout and the program of the piano sound were written by Claude Fable 5.2 (Anthropic). The piano sound is synthesized by calculation inside the browser. No recording and no third-party material is used.
+- **Three-dimensional edition with piano sound.** The three-dimensional layout and the program of the piano sound were written by Claude Fable 5.2 (Anthropic). The piano sound is synthesized by calculation inside the browser. No recording and no third-party material is used.
 
 What has and has not been verified is stated under “What has been verified” in the [getting-started guide](guide/GUIDE.md).
 
@@ -273,7 +273,7 @@ Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff)
 
 ## Addendum, 2026-12-08
 
-### A three-dimensional edition with piano sound (3D Edition) has been added
+### A three-dimensional edition with piano sound has been added
 - `demo/3D-edition.html` (English), `demo/3D-edition.ja.html` (Japanese).
 - The map is laid out in three-dimensional space. Dragging turns the space.
 - Touching a node plays a piano note. The sound is calculated inside the browser. No recording and no third-party material is used.
