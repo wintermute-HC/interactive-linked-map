@@ -274,7 +274,7 @@ Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff)
 ## Addendum, 2026-12-08
 
 ### A three-dimensional edition with piano sound has been added
-- `demo/3D-edition.html` (English), `demo/3D-edition.ja.html` (Japanese).
+- [English demo](demo/3D-edition.html), [Japanese demo](demo/3D-edition.ja.html).
 - The map is laid out in three-dimensional space. Dragging turns the space.
 - Touching a node plays a piano note. The sound is calculated inside the browser. No recording and no third-party material is used.
 - Pitch follows the order of the paper. The selected node sounds first; the nodes connected to it follow as an arpeggio.
