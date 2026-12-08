@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Linked Map — 3D Edition(日本語)</title>
+<meta name="author" content="Hiroshi Chitose">
+<meta name="copyright" content="© 2026 Hiroshi Chitose + Interscale Inc. All rights reserved">
+<meta name="description" content="Demo of Interactive Linked Map with a fictional sample paper. © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved">
+<!-- Interactive Linked Map — demo with a fictional sample paper.
+     © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
+     Noncommercial use: PolyForm Noncommercial License 1.0.0. Commercial use: contact@interscale-inc.com -->
+<style>
+/* Layout: full-screen map + legend/section card (top left) + detail card (bottom right) */
+:root{
+  color-scheme:dark;
+  --bg:#0f1420; --bg2:#141b2b; --panel:rgba(22,29,46,.92); --line:#2a3550; --line2:#3a4766;
+  --text:#e6eaf3; --muted:#93a0bb; --faint:#5d6a86; --focus:#facc15;
+  --sans:"Helvetica Neue",Helvetica,Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+  --serif:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;overflow:hidden}
+#stage{position:fixed;inset:0;background:var(--bg)}
+svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+svg:active{cursor:grabbing}
+.link{stroke:var(--line2);stroke-opacity:.32;stroke-width:1.1px;transition:stroke-opacity .25s,stroke-width .25s}
+.link.on{stroke:#e6eaf3;stroke-opacity:.9;stroke-width:2.2px}
+.link.off{stroke-opacity:.12}
+.node{cursor:pointer}
+.node circle{stroke:#fff;stroke-width:1.5px;transition:opacity .25s,stroke-width .25s}
+.node text{font-family:var(--sans);font-weight:700;fill:#fff;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px;stroke-linejoin:round}
+.node text.sec{font-family:var(--mono);font-weight:500;font-size:9px;fill:#0f1420;stroke:none}
+.node text.en{font-family:var(--mono);font-weight:400;font-size:9px;fill:#e8ecf5}
+.node.off{opacity:.42}
+.node.on circle{stroke-width:2.5px}
+.node.sel circle{stroke-width:3.2px}
+.node.hidden-group{opacity:.3}
+.card{position:fixed;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#info{left:16px;top:16px;width:318px;max-width:calc(100vw - 32px);padding:16px 18px;z-index:3;max-height:calc(100vh - 120px);overflow:auto;box-sizing:border-box}
+#info h1{font-family:var(--serif);font-weight:800;font-size:20px;letter-spacing:.02em;margin:0;color:#fff;line-height:1.35;text-wrap:balance}
+#info .sub{font-family:var(--serif);font-weight:600;font-size:12.5px;color:var(--muted);margin:2px 0 8px;line-height:1.5}
+#info p{margin:0 0 8px;color:var(--muted);font-size:12px}
+.hint{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--muted);margin:2px 0}
+kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line2);border-radius:4px;padding:1px 6px;color:var(--text);background:var(--bg2)}
+.lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--muted);margin:12px 0 5px;font-weight:500}
+#legend{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}
+.lg{display:flex;align-items:center;gap:7px;font-size:12px;cursor:pointer;user-select:none;padding:2px 4px;border-radius:5px;border:1px solid transparent;background:none;color:var(--text);font-family:var(--sans);text-align:left}
+.lg:hover{border-color:var(--line)}
+.lg.off{opacity:.35;text-decoration:line-through}
+.lg i{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 8px var(--c)}
+#secs{display:flex;flex-wrap:wrap;gap:4px}
+.sb{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:5px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);cursor:pointer}
+.sb:hover{border-color:var(--muted)}
+.sb.all{border-color:var(--muted)}
+.sb.act{background:var(--focus);border-color:var(--focus);color:#0f1420;font-weight:500}
+#secname{font-size:11.5px;color:var(--muted);margin-top:5px;min-height:1.6em}
+#search{width:100%;box-sizing:border-box;background:var(--bg2);border:1px solid var(--line);border-radius:6px;color:var(--text);font-family:var(--sans);font-size:13px;padding:7px 10px;margin-top:10px}
+#search:focus,.chip:focus-visible,.lg:focus-visible,.sb:focus-visible,.step button:focus-visible,.secchip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#detail{right:16px;bottom:16px;width:380px;max-width:calc(100vw - 32px);max-height:min(62vh,560px);overflow:auto;padding:16px 18px;z-index:3;box-sizing:border-box}
+#detail h2{font-family:var(--serif);font-weight:800;font-size:18px;margin:0;color:var(--c,#fff);line-height:1.4}
+#detail .en{font-family:var(--mono);font-size:11px;color:var(--muted);margin:2px 0 8px}
+#detail .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.04em;padding:2px 7px;border-radius:4px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
+.tag.g{color:#0f1420;background:var(--c);border-color:var(--c);font-weight:500}
+.secchip{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:4px;background:var(--bg2);border:1px solid var(--line2);color:var(--text);cursor:pointer}
+.secchip:hover{border-color:var(--focus)}
+#detail .desc{font-size:13.5px;line-height:1.8;margin:0 0 12px}
+#detail .num{font-family:var(--mono);font-size:12px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:0 0 12px;line-height:1.7;white-space:pre-wrap;font-variant-numeric:tabular-nums}
+#detail h3{font-size:11px;letter-spacing:.08em;color:var(--muted);margin:12px 0 6px;font-family:var(--mono);font-weight:500}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--cc);color:var(--text);background:transparent;cursor:pointer;font-family:var(--sans)}
+.chip:hover{background:var(--cc);color:#0f1420}
+.bib{padding-left:20px;font-size:11.5px;line-height:1.7;overflow-wrap:anywhere}.bib li{margin-bottom:7px}.bib a,.paperlink{color:#93c5fd}.step{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.step button{width:28px;height:28px;border-radius:6px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font-size:16px;cursor:pointer;font-family:var(--mono)}
+.step b{font-family:var(--mono);color:var(--text);min-width:1.2em;text-align:center}
+#detail .empty{color:var(--muted);font-size:13px;margin:0}
+#count{position:fixed;left:16px;bottom:34px;font-family:var(--mono);font-size:11px;color:var(--faint);z-index:2}
+#copyright{position:fixed;left:16px;bottom:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--muted);z-index:2;user-select:text}
+@media (max-width:640px){
+  #info{width:auto;right:16px;padding:12px 14px;max-height:34vh}
+  #info p.lead,#info .hint{display:none}
+  #secs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px}
+  .sb{flex:none}
+  #detail{left:16px;right:16px;width:auto;max-height:40vh}
+  #count{display:none}
+}
+@media (prefers-reduced-motion:reduce){.link,.node circle{transition:none}}
+
+#info .demo{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#0f1420;background:var(--focus);border-radius:4px;padding:1px 6px;margin-bottom:6px}
+</style>
+<style>
+/* Relations from the structure of the paper (question, method, result, discussion, conclusion) are drawn dashed */
+.link.st{stroke-dasharray:6 5}
+.chip.st{border-style:dashed}
+#detail .stn{font-size:11.5px;line-height:1.6;color:var(--muted);margin:6px 0 0}
+</style>
+</head>
+<body>
+
+<div id="stage"><svg id="svg" role="group" aria-label="架空の見本論文の紐付き図"></svg></div>
+
+<section id="info" class="card" aria-label="凡例と操作">
+  <div class="demo">3D EDITION · 架空の論文</div>
+  <h1 id="ptitle"></h1>
+  <div class="sub" id="psub"></div>
+  <p class="lead" id="plead"></p>
+  <div class="hint"><kbd>ドラッグ</kbd>空間を回す</div>
+  <div class="hint"><kbd>スクロール</kbd>拡大・縮小</div>
+  <div class="hint"><kbd>余白</kbd>選択と絞り込みを解除</div>
+  <div class="hint"><svg style="width:34px;height:8px;flex:none;cursor:default" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4" class="link st on"/></svg>破線:論文の構成による関係</div>
+  <div class="lbl">分類</div>
+  <div id="legend" role="group" aria-label="分類の表示を切り替える"></div>
+  <div class="lbl">節で絞り込む</div>
+  <div id="secs" role="group" aria-label="節で絞り込む"></div>
+  <div id="secname"></div>
+  <input id="search" type="search" placeholder="検索(例:光、椅子、風、ref 7)" aria-label="項目を検索">
+</section>
+
+<aside id="detail" class="card" aria-live="polite">
+  <p class="empty">丸を選ぶと、その説明と関連する項目がここに出る。</p>
+</aside>
+<div id="count"></div>
+<div id="copyright">© 2026 Hiroshi Chitose + Interscale Inc. All rights reserved</div>
+
+<script>
+/* Fictional sample paper. Every item, number, and reference below is invented for this demo. */
+const PAPER = {
+  title: "小さな中庭の朝の光",
+  sub: "植栽のある中庭で、人が座る場所はどう変わるか(架空の見本論文)",
+  lead: "これは架空の論文である。Interactive Linked Map が原稿をどう読むかを示すためだけに書いた。丸の一つひとつが、主張・方法・結果・出典のいずれか一つであり、丸の中の番号は、それが現れる節である。詳細カードの文献番号は、論文の参考文献一覧に従う。内容も参考文献も、すべて作りものである。"
+};
+const GROUPS = {
+  question: {name:"問いと結論", hex:"#facc15"},
+  background: {name:"背景", hex:"#fb923c"},
+  theory: {name:"概念", hex:"#e879f9"},
+  method: {name:"敷地と方法", hex:"#22d3ee"},
+  result: {name:"結果", hex:"#fb7185"},
+  discuss: {name:"考察", hex:"#4ade80"},
+};
+const SECTIONS = [
+  ["要旨","要旨とキーワード"],
+  ["1","はじめに"],["1.1","日常の場所としての中庭"],["1.2","研究の問い"],["1.3","論文の構成"],
+  ["2","関連研究"],["2.1","小さな屋外空間の使われ方"],["2.2","屋外の日照と快適さ"],["2.3","動かせる椅子"],
+  ["3","敷地と方法"],["3.1","中庭"],["3.2","観察の手順"],["3.3","光の測定"],["3.4","分析"],
+  ["4","結果"],["4.1","人が座った場所"],["4.2","光と着席"],["4.3","時刻と天候"],["4.4","誰がどこに座ったか"],
+  ["5","考察"],["5.1","光を追う"],["5.2","設計への示唆"],["5.3","限界"],
+  ["6","結論"],["注記","データと倫理についての注記"],
+];
+const N = [
+ {id:"q", g:"question", l:"問い:朝の光は、人が座る場所を決めるか", e:"研究の問い", s:["1.2","要旨"],
+  d:"この論文は、植栽のある小さな中庭を朝の日差しが移っていく動きが、ベンチの位置や眺めよりも強く、人が座る場所を言い当てるかどうかを問う。"},
+ {id:"concl", g:"question", l:"結論:人はベンチではなく光を追う", e:"主な結論", s:["6","要旨"],
+  d:"観察の期間を通じて、最もよく使われた席は、朝の直射光の当たる範囲とともに移った。日陰の固定ベンチは、光の中に置かれた動かせる椅子より使われなかった。"},
+ {id:"aims", g:"question", l:"目的:着席と光を1時間ごとに重ねる", e:"研究の目的", s:["1.2"],
+  d:"目的は、人がどこに座り、直射光がどこに落ちるかを1時間ごとに記録し、二つの図を比べることである。"},
+ {id:"court", g:"background", l:"日常の場所としての中庭", e:"背景", s:["1.1"], refs:["1"],
+  d:"集合住宅の小さな中庭は、毎日、短い滞在に使われる。コーヒー、電話、ひと休み。その設計はふつう平面図で評価され、一日を通じた使われ方では評価されない。"},
+ {id:"prev_bench", g:"background", l:"先行研究はベンチに注目した", e:"先行研究", s:["2.1"], refs:["2","3"],
+  d:"これまでの(架空の)研究は、固定ベンチの利用を数え、眺めと囲われ感で説明した。光は背景の条件として扱われた。"},
+ {id:"prev_light", g:"background", l:"光の研究は動かせる椅子を見ていない", e:"先行研究", s:["2.2"], refs:["4"],
+  d:"屋外空間の日照の研究は照度を測ったが、椅子を動かせるときに人がどこに座るかは記録しなかった。"},
+ {id:"gap", g:"background", l:"空白:光と選択を同時に測っていない", e:"研究の空白", s:["2","1.2"],
+  d:"同じ場所で、光と着席の選択を同時に記録した研究はない。この論文は、一つの中庭について、その空白を埋める。"},
+ {id:"choice", g:"theory", l:"席の選択は場所の読み取りである", e:"概念", s:["1.1","5.1"], refs:["5"],
+  d:"席を選ぶことを、人が場所を読み取る一つの方法として扱う。選択は、その時その場所が何を差し出しているかを示す。"},
+ {id:"comfort", g:"theory", l:"朝の温熱の快適さ", e:"概念", s:["2.2","5.1"], refs:["4"],
+  d:"涼しい朝には、直射日光が体感温度を上げる。この論文は、これを光を追う理由の候補の一つとする。"},
+ {id:"site", g:"method", l:"12 m × 9 m の植栽のある中庭", e:"調査地", s:["3.1","3"],
+  d:"(架空の)中庭は、三方を4階建ての住棟に囲まれ、東に開いている。固定ベンチが2基、動かせる椅子が8脚ある。"},
+ {id:"proto", g:"method", l:"1時間ごとの観察、7時から12時", e:"手順", s:["3.2"],
+  d:"観察者は、毎正時に、座っている人を全員、平面図に書き込み、同時に直射光の縁をなぞった。",
+  n:"観察日数:14\n観察回数:1日6回\n着席の記録の総数:412(作りもの)"},
+ {id:"grid", g:"method", l:"光と着席のための 1 m の格子", e:"分析", s:["3.4"],
+  d:"平面図を 1 m の格子に分けた。観察ごとに、各マスを、光か陰か、人がいるかいないかで記した。"},
+ {id:"r_move", g:"result", l:"よく使われるマスは光とともに動く", e:"結果", s:["4.1","4"],
+  d:"最もよく使われたマスは、8時の西側から11時の中央へと、直射光の範囲を追って移った。",
+  n:"光の中にあった着席の記録の割合:71%(作りもの)"},
+ {id:"r_bench", g:"result", l:"日陰のベンチは使われにくかった", e:"結果", s:["4.1"],
+  d:"2基の固定ベンチは、午前中ずっと南棟の陰にあった。晴れた日には、座った人は10人に1人に満たなかった。"},
+ {id:"r_chairs", g:"result", l:"椅子は光の中へ運ばれた", e:"結果", s:["4.2"],
+  d:"84回の観察のうち63回で、人は椅子を動かした(作りもの)。ほとんどの場合、直射光のほうへである。"},
+ {id:"r_cloud", g:"result", l:"曇りの日には、この傾向が消える", e:"結果", s:["4.3"],
+  d:"曇った4日間は、着席が均等に広がり、ベンチは椅子と同じくらい使われた。"},
+ {id:"d_design", g:"discuss", l:"平面図ではなく、光の通り道に沿って設計する", e:"示唆", s:["5.2"],
+  d:"人が光を追うなら、中庭は朝日の通り道に沿って設計するべきである。動かせる席と、早い時刻の光を遮らない植栽である。"},
+ {id:"d_limits", g:"discuss", l:"限界:一つの敷地、一つの季節", e:"限界", s:["5.3"],
+  d:"この研究が扱うのは、一つの季節の、一つの中庭である。日陰が求められる夏の朝には、傾向が逆になるかもしれない。"},
+ {id:"d_next", g:"discuss", l:"次へ:四つの季節を比べる", e:"今後の課題", s:["5.3","6"],
+  d:"次の段階は、各季節に、また別の方角に開いた中庭で、観察を繰り返すことである。"},
+ {id:"structure", g:"question", l:"論文の構成", e:"構成", s:["1.3","1"],
+  d:"第2節で関連研究を概観し、第3節で中庭と観察を説明し、第4節で結果を報告し、第5節で考察し、第6節で結論を述べる。"},
+ {id:"hyp", g:"question", l:"仮説:光はベンチの位置にまさる", e:"仮説", s:["1.2"],
+  d:"作業仮説は、涼しい朝には、直射光の有無が、ベンチの固定された位置や眺めの向きよりも、席の選択をよく言い当てる、というものである。"},
+ {id:"keywords", g:"question", l:"キーワード", e:"要旨", s:["要旨"],
+  d:"中庭、席の選択、朝の光、動かせる椅子、観察、集合住宅。"},
+ {id:"housing", g:"background", l:"中庭を共有する集合住宅", e:"文脈", s:["1.1"], refs:["1","6"],
+  d:"中層の集合住宅の多くは、40から80世帯で小さな中庭を共有している。ほとんどの住民にとって、中庭は最も近い屋外の場所である。"},
+ {id:"short_stay", g:"background", l:"短い滞在が日々の利用を形づくる", e:"文脈", s:["1.1","2.1"], refs:["1"],
+  d:"こうした中庭での滞在は、ほとんどが20分に満たない。短い滞在は、快適さの小さな違いに敏感である。"},
+ {id:"prev_view", g:"background", l:"眺めと囲われ感による説明", e:"先行研究", s:["2.1"], refs:["3"],
+  d:"これまでの(架空の)研究は、席の選択を、外への眺めと、席の背後の囲われ感で説明した。"},
+ {id:"prev_chairs", g:"background", l:"公園の動かせる椅子", e:"先行研究", s:["2.3"], refs:["7"],
+  d:"公園に動かせる椅子が置かれると、人は自由に並べ替える。引用した(架空の)研究は、同時に光を記録していなかった。"},
+ {id:"prev_microclimate", g:"background", l:"中庭の微気候の地図", e:"先行研究", s:["2.2"], refs:["8"],
+  d:"シミュレーションの研究は、中庭の日なたと日陰を一年を通じて地図にするが、人がそれにどう応じるかは述べていない。"},
+ {id:"affordance", g:"theory", l:"ある時刻に、席が差し出すもの", e:"概念", s:["2.3","5.1"], refs:["9"],
+  d:"席は、時刻によって違うものを差し出す。朝は暖かさ、正午は日陰。この論文はこれを、固定した性質ではなく、移り変わる申し出として扱う。"},
+ {id:"agency", g:"theory", l:"椅子を動かすことは小さな設計行為である", e:"概念", s:["2.3","5.1"], refs:["7"],
+  d:"人は椅子を動かすとき、場所を自分に合わせている。この論文は、動かされた椅子の一つひとつを、使う人による小さな設計行為として読む。"},
+ {id:"sunpatch", g:"theory", l:"日だまりは、動く場所である", e:"概念", s:["5.1"],
+  d:"直射光の当たる範囲を、それ自体が一つの場所であるものとして扱う。その場所は、午前のあいだに中庭を横切っていく。"},
+ {id:"orient", g:"method", l:"東に開き、三方が囲まれている", e:"敷地", s:["3.1"],
+  d:"開いた東側から、低い朝日が入る。11時ごろには光が中庭の中央に届き、12時30分には床のほとんどが日なたになる。"},
+ {id:"planting", g:"method", l:"植栽:2本の木と低い植え込み", e:"敷地", s:["3.1"],
+  d:"北東の隅に、小さな落葉樹が2本立つ。壁沿いに低い植え込みが並ぶ。調査した季節には、木は葉を落としていた。"},
+ {id:"seats", g:"method", l:"固定ベンチ2基、動かせる椅子8脚", e:"敷地", s:["3.1"],
+  d:"ベンチは南の壁際にある。椅子は軽い金属製で、自由に動かせる。毎夕、管理人が積み重ねて片づける。",
+  n:"固定ベンチ:2基(各4席)\n動かせる椅子:8脚"},
+ {id:"period", g:"method", l:"早春の平日の朝、14日間", e:"期間", s:["3.2"],
+  d:"観察は、早春の4週間にわたり、平日の朝14回行った。10日は晴れかおおむね晴れ、4日は曇りであった。"},
+ {id:"observer", g:"method", l:"観察者は1人、印刷した平面図に記入", e:"手順", s:["3.2"],
+  d:"1人の観察者が、2階の通路の決まった位置に立ち、座っている人を一人ずつ、印刷した平面図に書き込んだ。"},
+ {id:"lux", g:"method", l:"9か所の定点での照度", e:"測定", s:["3.3"], refs:["10"],
+  d:"観察のたびに、席の高さの定点9か所で照度を測った。この測定値は、なぞった直射光の縁を確かめるために使った。",
+  n:"測定点:9(3 × 3)\n高さ:0.45 m"},
+ {id:"temp", g:"method", l:"気温と風", e:"測定", s:["3.3"],
+  d:"観察のたびに、気温と、風のおおまかな見積もり(無風、弱い、やや強い)を記録した。"},
+ {id:"stats", g:"method", l:"人のいるマスと空いたマスを比べる", e:"分析", s:["3.4"], refs:["11"],
+  d:"観察ごとに、人のいるマスのうち光の中にある割合を、全部のマスのうち光の中にある割合と比べた。比が1を超えれば、人は偶然より多く光を選んだことになる。"},
+ {id:"ethics", g:"method", l:"顔も名前も記録しない", e:"倫理", s:["注記"],
+  d:"記録したのは位置だけである。写真も、名前も、顔も取っていない。住民には、入口の掲示で知らせた。"},
+ {id:"data", g:"method", l:"データは平面図として提供する", e:"データ", s:["注記"],
+  d:"14日分の平面図は、求めに応じて図面として提供する。これは見本のための架空の記述である。"},
+ {id:"r_ratio", g:"result", l:"人は偶然の1.8倍、光を選んだ", e:"結果", s:["4.2"],
+  d:"晴れた日には、人のいるマスのうち光の中にある割合は、平均して、全部のマスのうち光の中にある割合の1.8倍であった。",
+  n:"比(晴れた日):1.8(作りもの)\n比(曇りの日):1.0(作りもの)"},
+ {id:"r_hour", g:"result", l:"この傾向は10時より前に最も強い", e:"結果", s:["4.3"],
+  d:"光を好む傾向は、空気が最も冷たい8時と9時に最も強く、正午までに弱まった。"},
+ {id:"r_temp", g:"result", l:"12 °C 未満では、ほぼ全員が光の中に座った", e:"結果", s:["4.3"],
+  d:"気温が 12 °C 未満のとき、座っている人のほぼ全員が直射光の中にいた。16 °C を超えると、差は消えた。"},
+ {id:"r_wind", g:"result", l:"風は席を壁のほうへ押しやった", e:"結果", s:["4.3"],
+  d:"風のある朝には、椅子は光の中へ、ただし壁の近くへ運ばれた。光をいくらか手放して、風よけを取ったのである。"},
+ {id:"r_groups", g:"result", l:"2人連れは、1人の人より椅子を動かした", e:"結果", s:["4.4"],
+  d:"2人で来た人は、より頻繁に椅子を動かし、光の中で向かい合わせに置いた。"},
+ {id:"r_older", g:"result", l:"高齢の住民はベンチを離れなかった", e:"結果", s:["4.4"],
+  d:"高齢の住民は、日陰であっても固定ベンチに座ることが多く、寒い日には滞在が短かった。"},
+ {id:"r_return", g:"result", l:"椅子は正午までに置き場へ戻っていった", e:"結果", s:["4.1"],
+  d:"正午までに、多くの椅子が置き場の近くに戻されていた。人が椅子を共有のものとして扱い、使ったあとに片づけていることがうかがえる。"},
+ {id:"r_trees", g:"result", l:"葉のない木は、ほとんど陰を落とさなかった", e:"結果", s:["4.2"],
+  d:"早春には木に葉がなかったので、光の地図の上で、その陰は小さかった。木に葉があるときには、この結果は成り立たないかもしれない。"},
+ {id:"d_follow", g:"discuss", l:"人は中庭を、その光で読み取る", e:"解釈", s:["5.1","5"],
+  d:"結果は、住民が中庭をその光で読み取っていることを示唆する。人が選ぶ場所は、その時刻に太陽が差し出している場所である。"},
+ {id:"d_bench", g:"discuss", l:"固定ベンチが合う人もいる", e:"解釈", s:["5.2"],
+  d:"固定ベンチは、高齢の住民にとって今も大切である。設計では、固定の席をいくつか残し、朝日の当たる所に置くのがよい。"},
+ {id:"d_chairs", g:"discuss", l:"動かせる椅子と、その置き場を用意する", e:"示唆", s:["5.2"],
+  d:"動かせる椅子があれば、住民は光を追える。目に見える置き場があれば、戻しやすい。"},
+ {id:"d_planting", g:"discuss", l:"早い時刻の日差しを遮らないように植える", e:"示唆", s:["5.2"],
+  d:"東側の木は落葉樹とし、寒い季節に早い時刻の日差しが床に届くように配置するのがよい。"},
+ {id:"d_observer", g:"discuss", l:"観察者が1人では、短い滞在を見落とす", e:"限界", s:["5.3"],
+  d:"1時間ごとの記録では、観察と観察のあいだの、1時間に満たない滞在を見落とす。連続して記録すれば、より完全な像が得られる。"},
+ {id:"d_other", g:"discuss", l:"ほかの気候では違うかもしれない", e:"限界", s:["5.3"],
+  d:"暑い気候では、人は光ではなく日陰を追うかもしれない。効果の向きは、季節と気候による。"}
+];
+const L = [
+ ["q","aims"],["q","concl"],["q","gap"],["q","choice"],
+ ["court","q"],["court","choice"],["prev_bench","gap"],["prev_light","gap"],["prev_light","comfort"],
+ ["aims","proto"],["aims","grid"],["site","proto"],["proto","grid"],
+ ["grid","r_move"],["grid","r_bench"],["proto","r_chairs"],["proto","r_cloud"],
+ ["r_move","concl"],["r_bench","concl"],["r_chairs","concl"],["r_cloud","d_limits"],
+ ["comfort","r_move"],["comfort","r_cloud"],["choice","r_chairs"],["prev_bench","r_bench"],
+ ["concl","d_design"],["d_design","site"],["d_limits","d_next"],["concl","d_next"],
+ ["q","hyp"],["hyp","aims"],["q","structure"],["keywords","q"],["keywords","concl"],
+ ["housing","court"],["short_stay","court"],["short_stay","comfort"],["prev_view","prev_bench"],["prev_view","gap"],
+ ["prev_chairs","gap"],["prev_chairs","agency"],["prev_microclimate","prev_light"],["prev_microclimate","gap"],
+ ["affordance","choice"],["affordance","sunpatch"],["agency","r_chairs"],["sunpatch","r_move"],["sunpatch","d_follow"],
+ ["site","orient"],["site","planting"],["site","seats"],["orient","r_move"],["planting","r_trees"],["seats","r_bench"],["seats","r_chairs"],
+ ["proto","period"],["proto","observer"],["proto","lux"],["proto","temp"],["grid","stats"],["lux","grid"],["stats","r_ratio"],
+ ["ethics","observer"],["data","proto"],["period","r_cloud"],
+ ["r_ratio","concl"],["r_ratio","hyp"],["temp","r_temp"],["temp","r_wind"],["r_temp","comfort"],["r_hour","r_temp"],["r_hour","r_move"],
+ ["r_wind","r_chairs"],["r_groups","r_chairs"],["r_groups","agency"],["r_older","r_bench"],["r_older","d_bench"],["r_return","seats"],["r_return","d_chairs"],
+ ["r_trees","d_planting"],["r_trees","d_limits"],
+ ["d_follow","concl"],["d_follow","choice"],["d_bench","d_design"],["d_chairs","d_design"],["d_planting","d_design"],
+ ["d_observer","observer"],["d_observer","d_limits"],["d_other","d_limits"],["d_other","comfort"],["d_next","d_other"]
+];
+const BIB = {
+  "1": "1) 例示A. 集合住宅の中庭(架空). 見本場所学雑誌. 2019;3:1-12.",
+  "2": "2) 例示B, 例示C. 小さな屋外空間におけるベンチの利用と眺め(架空). 見本評論. 2017;8:20-31.",
+  "3": "3) 例示D. 囲われ感と滞在(架空). 見本論文集. 2020:44-51.",
+  "4": "4) 例示E. 屋外における朝の日照と体感温度(架空). 見本気候ノート. 2021;2:5-9.",
+  "5": "5) 例示F. 座る場所で場所を読む(架空). 見本書房; 2018.",
+  "6": "6) 例示G. 中層集合住宅の共用屋外空間(架空). 見本住宅研究. 2016;11:70-84.",
+  "7": "7) 例示H, 例示I. 動かせる椅子と公園の成り立ち(架空). 見本ランドスケープ評論. 2015;6:33-47.",
+  "8": "8) 例示J. 都市の中庭の日なたと日陰のシミュレーション(架空). 見本建築気候. 2022;14:101-118.",
+  "9": "9) 例示K. 一日のうちに申し出を変える場所(架空). 見本理論論集. 2014;2:9-21.",
+  "10": "10) 例示L. 日照の簡易な現地測定法(架空). 見本方法ノート. 2019;5:12-19.",
+  "11": "11) 例示M. 空間利用の観察値と期待値の比較(架空). 見本設計統計. 2020;3:40-52.",
+};
+const byId = new Map(N.map(n=>[n.id,n]));
+/* Relations that follow the structure of the paper (its backbone) rather than a single passage; drawn dashed. */
+const ST = new Set(["q|concl","aims|proto","grid|r_move","proto|r_chairs","r_move|concl","r_ratio|concl","r_older|d_bench","d_follow|concl"]);
+const isSt = (a,b)=>ST.has(a+"|"+b)||ST.has(b+"|"+a);
+const links = L.filter(([a,b])=>byId.has(a)&&byId.has(b)).map(([a,b])=>({source:a,target:b,st:isSt(a,b)}));
+const adj = new Map(N.map(n=>[n.id,new Set()]));
+links.forEach(l=>{adj.get(l.source).add(l.target);adj.get(l.target).add(l.source);});
+N.forEach(n=>{n.deg=adj.get(n.id).size;n.r=12+Math.min(n.deg,10)*1.9;});
+const MAP_OPTIONS = {
+  anchors: {question:[0,0], background:[-1.2,-.6], theory:[-.3,-1.1], method:[1.0,-.75], result:[1.2,.45], discuss:[-.9,.7]},
+  badge: d=>{ const s = d.s.find(x=>x!=="要旨")||d.s[0]; return s==="要旨"?"要":s; },
+  sep: "、"
+};
+document.getElementById("ptitle").textContent = PAPER.title;
+document.getElementById("psub").textContent = PAPER.sub;
+document.getElementById("plead").textContent = PAPER.lead;
+</script>
+<script>
+/* Interactive Linked Map engine (same as src/interactive-linked-map.js), embedded so that this demo is a single file that opens without a network connection. */
+/* Interactive Linked Map
+   Drawing and interaction for a linked map. Original implementation; uses no third-party code.
+   © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
+   Noncommercial use: PolyForm Noncommercial License 1.0.0 (see LICENSE.md).
+   Commercial use requires a separate paid license: contact@interscale-inc.com
+   SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+/* Options (optional): MAP_OPTIONS = {anchors:{group:[x,y]}, badge:d=>short text inside the circle, sep:separator}
+   Required globals: N (nodes), links ({source,target}), byId, GROUPS ({group:{hex}}), select, selected, section, render */
+const SVGNS = "http://www.w3.org/2000/svg";
+function mk(tag, attrs, parent){
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(el);
+  return el;
+}
+const svgEl = document.getElementById("svg");
+const gRoot = mk("g", {}, svgEl);
+const W = ()=>innerWidth, H = ()=>innerHeight;
+const OPT = (typeof MAP_OPTIONS!=="undefined" && MAP_OPTIONS) || {};
+const BADGE = OPT.badge || (d=>d.s && d.s.length ? d.s[0] : "");
+const SEP = OPT.sep || ", ";
+
+/* ---- View (pan and zoom) ---- */
+const K_MIN = .25, K_MAX = 3;
+const view = {x:0, y:0, k:1};
+const clampK = k=>Math.max(K_MIN, Math.min(K_MAX, k));
+function applyView(){ gRoot.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`); }
+let viewAnim = 0;
+function setView(x, y, k){ cancelAnimationFrame(viewAnim); view.x = x; view.y = y; view.k = clampK(k); applyView(); }
+function glideView(x, y, k, ms){
+  cancelAnimationFrame(viewAnim);
+  const from = {...view}, to = {x, y, k:clampK(k)}, t0 = performance.now();
+  const ease = t=>t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2, 3)/2;
+  const frame = now=>{
+    const t = Math.min(1, (now-t0)/ms), e = ease(t);
+    view.x = from.x+(to.x-from.x)*e; view.y = from.y+(to.y-from.y)*e; view.k = from.k+(to.k-from.k)*e;
+    applyView();
+    if (t < 1) viewAnim = requestAnimationFrame(frame);
+  };
+  viewAnim = requestAnimationFrame(frame);
+}
+function toWorld(cx, cy){
+  const r = svgEl.getBoundingClientRect();
+  return [(cx-r.left-view.x)/view.k, (cy-r.top-view.y)/view.k];
+}
+svgEl.addEventListener("wheel", e=>{
+  e.preventDefault(); cancelAnimationFrame(viewAnim);
+  const r = svgEl.getBoundingClientRect(), px = e.clientX-r.left, py = e.clientY-r.top;
+  const unit = e.deltaMode===1 ? 0.05 : e.deltaMode===2 ? 1 : 0.002;
+  const nk = clampK(view.k*Math.pow(2, -e.deltaY*unit));
+  view.x = px-(px-view.x)*nk/view.k; view.y = py-(py-view.y)*nk/view.k; view.k = nk; applyView();
+}, {passive:false});
+
+/* Drag the background to pan, pinch with two fingers to zoom. A click that ends a drag does not clear the selection */
+const pointers = new Map();
+let panFrom = null, pinchFrom = null, swallowClick = false;
+svgEl.addEventListener("pointerdown", e=>{
+  if (e.target.closest(".node")) return;
+  svgEl.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  cancelAnimationFrame(viewAnim);
+  if (pointers.size===1){ panFrom = {cx:e.clientX, cy:e.clientY, x:view.x, y:view.y, moved:false}; pinchFrom = null; }
+  if (pointers.size===2){
+    const [a, b] = [...pointers.values()];
+    pinchFrom = {d:Math.hypot(a[0]-b[0], a[1]-b[1]), mx:(a[0]+b[0])/2, my:(a[1]+b[1])/2, ...view}; panFrom = null;
+  }
+});
+svgEl.addEventListener("pointermove", e=>{
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (panFrom){
+    const dx = e.clientX-panFrom.cx, dy = e.clientY-panFrom.cy;
+    if (Math.abs(dx)+Math.abs(dy) > 3) panFrom.moved = true;
+    view.x = panFrom.x+dx; view.y = panFrom.y+dy; applyView();
+  } else if (pinchFrom && pointers.size===2){
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a[0]-b[0], a[1]-b[1]), mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2;
+    const r = svgEl.getBoundingClientRect(), nk = clampK(pinchFrom.k*d/Math.max(1, pinchFrom.d));
+    const wx = (pinchFrom.mx-r.left-pinchFrom.x)/pinchFrom.k, wy = (pinchFrom.my-r.top-pinchFrom.y)/pinchFrom.k;
+    view.k = nk; view.x = mx-r.left-wx*nk; view.y = my-r.top-wy*nk; applyView();
+    swallowClick = true;
+  }
+});
+function endPointer(e){
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (panFrom && panFrom.moved) swallowClick = true;
+  if (pointers.size===0){ panFrom = null; pinchFrom = null; }
+}
+svgEl.addEventListener("pointerup", endPointer);
+svgEl.addEventListener("pointercancel", endPointer);
+
+/* ---- Layout (link springs, repulsion, collision avoidance, label clearance, pull toward each group) ---- */
+const anchor = OPT.anchors || (()=>{ const ks = Object.keys(GROUPS), o = {};
+  ks.forEach((k, i)=>{ const a = i/ks.length*2*Math.PI; o[k] = ks.length>1 ? [Math.cos(a), Math.sin(a)] : [0, 0]; });
+  return o; })();
+const SP = ()=>Math.min(W(),H())*0.42;
+const goal = d=>[W()/2+anchor[d.g][0]*SP(), H()/2+anchor[d.g][1]*SP()];
+links.forEach(l=>{ l.source = byId.get(l.source); l.target = byId.get(l.target); });
+N.forEach(d=>{ if (d.r==null) d.r = 10; if (d.deg==null) d.deg = 0; });
+if (N.every(d=>!d.deg)) links.forEach(l=>{ l.source.deg++; l.target.deg++; });
+/* Initial positions: golden-angle spiral around each group anchor (same layout every time) */
+{
+  const count = {};
+  N.forEach(d=>{
+    const i = count[d.g] = (count[d.g]||0)+1, [gx, gy] = goal(d), a = i*2.39996, rr = 18*Math.sqrt(i);
+    d.x = gx+rr*Math.cos(a); d.y = gy+rr*Math.sin(a); d.vx = 0; d.vy = 0;
+  });
+}
+const LAYOUT = {link:.4, charge:-360, pad:16, gx:.06, gy:.07, friction:.6};
+const LABEL = {gap:8, band:30, push:.45};
+/* Label width, estimated from the text itself (not measured on screen), so that the layout does not depend on the fonts installed */
+const textWidth = (t, wide, narrow)=>{ let w = 0; for (const ch of String(t||"")) w += ch.codePointAt(0) > 0x2E7F ? wide : narrow; return w; };
+N.forEach(d=>{ const e = d.e ? (d.e.length>34 ? d.e.slice(0,33)+"…" : d.e) : ""; d.lw = Math.max(textWidth(d.l, 11.5, 6.2), textWidth(e, 9, 5.4)); });
+const linkLen = l=>60+(l.source.r+l.target.r)*1.05;
+const layout = {heat:1, target:0, cool:1-Math.pow(.001, 1/300), floor:.001, raf:0, onStep:null};
+function layoutStep(){
+  const h = layout.heat += (layout.target-layout.heat)*layout.cool;
+  for (const l of links){
+    const a = l.source, b = l.target;
+    let dx = (b.x+b.vx)-(a.x+a.vx), dy = (b.y+b.vy)-(a.y+a.vy);
+    const len = Math.hypot(dx, dy) || 1e-6, f = (len-linkLen(l))/len*h*LAYOUT.link;
+    const wb = a.deg/(a.deg+b.deg || 1);
+    dx *= f; dy *= f;
+    b.vx -= dx*wb; b.vy -= dy*wb; a.vx += dx*(1-wb); a.vy += dy*(1-wb);
+  }
+  for (let i=0; i<N.length; i++){
+    const a = N[i];
+    for (let j=i+1; j<N.length; j++){
+      const b = N[j];
+      let dx = b.x-a.x, dy = b.y-a.y, d2 = dx*dx+dy*dy;
+      if (d2 < 1){ dx = (i-j)*.01+.1; dy = (j%7-3)*.01+.1; d2 = dx*dx+dy*dy; }
+      const w = LAYOUT.charge*h/d2;
+      a.vx += dx*w; a.vy += dy*w; b.vx -= dx*w; b.vy -= dy*w;
+    }
+  }
+  for (let pass=0; pass<2; pass++){
+    for (let i=0; i<N.length; i++){
+      const a = N[i];
+      for (let j=i+1; j<N.length; j++){
+        const b = N[j], min = a.r+b.r+2*LAYOUT.pad;
+        let dx = (b.x+b.vx)-(a.x+a.vx), dy = (b.y+b.vy)-(a.y+a.vy);
+        const d = Math.hypot(dx, dy);
+        if (d >= min) continue;
+        const dd = d || 1e-6, push = (min-dd)/dd*.5;
+        if (!d){ dx = .1; dy = .05; }
+        const ra = b.r*b.r/(a.r*a.r+b.r*b.r);
+        a.vx -= dx*push*ra; a.vy -= dy*push*ra; b.vx += dx*push*(1-ra); b.vy += dy*push*(1-ra);
+      }
+    }
+  }
+  /* Label clearance: each node and its label are treated as one box; overlapping boxes are pushed apart along the shorter overlap */
+  for (let i=0; i<N.length; i++){
+    const a = N[i];
+    for (let j=i+1; j<N.length; j++){
+      const b = N[j];
+      const dx = (b.x+b.vx)-(a.x+a.vx), dy = (b.y+b.vy)-(a.y+a.vy);
+      const ox = Math.max(a.r, a.lw/2)+Math.max(b.r, b.lw/2)+LABEL.gap-Math.abs(dx), oy = a.r+b.r+LABEL.band-Math.abs(dy);
+      if (ox <= 0 || oy <= 0) continue;
+      if (ox < oy){ const p = (dx<0 ? -1 : 1)*ox*LABEL.push; a.vx -= p; b.vx += p; }
+      else { const p = (dy<0 ? -1 : 1)*oy*LABEL.push; a.vy -= p; b.vy += p; }
+    }
+  }
+  for (const d of N){
+    const [gx, gy] = goal(d);
+    d.vx += (gx-d.x)*LAYOUT.gx*h; d.vy += (gy-d.y)*LAYOUT.gy*h;
+    if (d.fx!=null){ d.x = d.fx; d.vx = 0; } else { d.vx *= 1-LAYOUT.friction; d.x += d.vx; }
+    if (d.fy!=null){ d.y = d.fy; d.vy = 0; } else { d.vy *= 1-LAYOUT.friction; d.y += d.vy; }
+  }
+}
+function layoutRun(){
+  cancelAnimationFrame(layout.raf);
+  const frame = ()=>{
+    layoutStep(); drawPositions();
+    if (layout.heat > layout.floor || layout.target > 0) layout.raf = requestAnimationFrame(frame);
+  };
+  layout.raf = requestAnimationFrame(frame);
+}
+
+/* ---- Draw links and nodes ---- */
+const gLinks = mk("g", {}, gRoot), gNodes = mk("g", {}, gRoot);
+const linkEls = links.map(l=>{ const el = mk("line", {class:"link"}, gLinks); el.__d = l; return el; });
+const nodeEls = N.map(d=>{
+  const g = mk("g", {class:"node", tabindex:0, role:"button", "aria-label":d.l}, gNodes); g.__d = d;
+  mk("circle", {r:d.r, fill:GROUPS[d.g].hex}, g);
+  const t1 = mk("text", {class:"sec", dy:3}, g);
+  t1.textContent = BADGE(d);
+  const t2 = mk("text", {dy:d.r+13, "font-size":11.5}, g); t2.textContent = d.l;
+  if (d.e){ const t3 = mk("text", {class:"en", dy:d.r+24}, g); t3.textContent = d.e.length>34 ? d.e.slice(0,33)+"…" : d.e; }
+  const tt = mk("title", {}, g); tt.textContent = d.s && d.s.length ? d.l+" — "+d.s.join(SEP) : d.l;
+  return g;
+});
+/* ---- Sway: while the screen is left untouched, the nodes drift slowly ---- */
+const SWAY = {idleMs:2000, ease:.03, blend:0, last:performance.now(),
+  off:matchMedia("(prefers-reduced-motion: reduce)").matches};
+["pointerdown","pointermove","wheel","keydown","touchstart"].forEach(t=>
+  addEventListener(t, ()=>{ SWAY.last = performance.now(); }, {passive:true, capture:true}));
+N.forEach((d, i)=>{ d.ph = i*2.39996; d.sp = .6+((i*37)%17)/28; d.amp = 8+(i%5)*1.6; });
+function swayOffset(d, t){
+  const b = SWAY.blend; if (!b) return [0, 0];
+  const a = b*d.amp;
+  return [a*(Math.sin(t*d.sp+d.ph)+.35*Math.sin(t*d.sp*2.3+d.ph*.7)),
+          a*(Math.cos(t*d.sp*.83+d.ph*1.3)+.35*Math.cos(t*d.sp*1.9+d.ph*.5))];
+}
+function drawPositions(){
+  const t = performance.now()/1000;
+  for (const d of N){ const [ox, oy] = swayOffset(d, t); d.dx = d.x+ox; d.dy = d.y+oy; }
+  for (const el of linkEls){ const l = el.__d;
+    el.setAttribute("x1", l.source.dx); el.setAttribute("y1", l.source.dy); el.setAttribute("x2", l.target.dx); el.setAttribute("y2", l.target.dy); }
+  for (const el of nodeEls){ const d = el.__d; el.setAttribute("transform", `translate(${d.dx},${d.dy})`); }
+}
+function swayLoop(now){
+  const idle = !SWAY.off && now-SWAY.last > SWAY.idleMs && layout.target===0 && pointers.size===0;
+  const before = SWAY.blend;
+  SWAY.blend += ((idle ? 1 : 0)-SWAY.blend)*SWAY.ease;
+  if (SWAY.blend < .002 && !idle) SWAY.blend = 0;
+  if (SWAY.blend || before) drawPositions();
+  requestAnimationFrame(swayLoop);
+}
+requestAnimationFrame(swayLoop);
+
+/* Node drag (a click that ends a drag does not select) */
+nodeEls.forEach(el=>{
+  const d = el.__d; let drag = null;
+  el.addEventListener("pointerdown", e=>{
+    e.stopPropagation(); el.setPointerCapture(e.pointerId);
+    drag = {cx:e.clientX, cy:e.clientY, moved:false};
+    layout.target = .25; if (layout.heat < .25) layout.heat = .25; layoutRun();
+    d.fx = d.x; d.fy = d.y;
+  });
+  el.addEventListener("pointermove", e=>{
+    if (!drag) return;
+    if (Math.abs(e.clientX-drag.cx)+Math.abs(e.clientY-drag.cy) > 3) drag.moved = true;
+    const [wx, wy] = toWorld(e.clientX, e.clientY); d.fx = wx; d.fy = wy;
+  });
+  const end = e=>{ if (!drag) return; el.__moved = drag.moved; drag = null; layout.target = 0; d.fx = null; d.fy = null; };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  el.addEventListener("click", e=>{ e.stopPropagation(); if (el.__moved){ el.__moved = false; return; } select(d.id); });
+  el.addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); select(d.id); } });
+});
+addEventListener("resize", ()=>{ layout.heat = Math.max(layout.heat, .2); layoutRun(); });
+svgEl.addEventListener("click", ()=>{
+  if (swallowClick){ swallowClick = false; return; }
+  if (selected) select(null); else if (section){ section = null; render(); }
+});
+const toggle = (el, name, on)=>el.classList.toggle(name, !!on);
+</script>
+<script>
+linkEls.forEach(el=>{ if (el.__d.st) el.classList.add("st"); });   /* dashed lines for relations from the structure of the paper */
+let selected=null, depth=1, section=null, query="";
+const hiddenGroups=new Set();
+
+function bfs(start,k){
+  const dist=new Map([[start,0]]); const q=[start];
+  while(q.length){const u=q.shift(); if(dist.get(u)>=k)continue;
+    adj.get(u).forEach(v=>{if(!dist.has(v)){dist.set(v,dist.get(u)+1);q.push(v);}});}
+  return dist;
+}
+function visible(n){
+  if(hiddenGroups.has(n.g))return false;
+  if(section && !n.s.includes(section))return false;
+  if(query && !(n.l+(n.e||"")+n.d+(n.n||"")+(n.refs||[]).map(i=>"ref "+i+" "+BIB[i]).join(" ")).toLowerCase().includes(query))return false;
+  return true;
+}
+function render(){
+  const dist = selected? bfs(selected,depth):null;
+  for (const el of nodeEls){ const d = el.__d;
+    toggle(el, "hidden-group", !visible(d)&&d.id!==selected);
+    toggle(el, "sel", d.id===selected);
+    toggle(el, "on", dist&&dist.has(d.id)&&d.id!==selected);
+    toggle(el, "off", dist&&!dist.has(d.id)); }
+  for (const el of linkEls){ const l = el.__d;
+    toggle(el, "on", dist&&dist.has(l.source.id)&&dist.has(l.target.id));
+    toggle(el, "off", (dist&&!(dist.has(l.source.id)&&dist.has(l.target.id)))||!visible(l.source)||!visible(l.target)); }
+  document.getElementById("count").textContent=`${N.filter(visible).length} / ${N.length} 項目 · 線 ${links.length} 本`;
+  document.querySelectorAll(".sb").forEach(b=>b.classList.toggle("act",b.dataset.s==="all"?!section:b.dataset.s===section));
+  const sn=SECTIONS.find(s=>s[0]===section);
+  document.getElementById("secname").textContent = sn? (!/^\d/.test(sn[0])? sn[1] : `第${sn[0]}節 ${sn[1]}`) : "";
+  renderDetail(dist);
+}
+function select(id){
+  selected=id; render();
+  if(id){const d=byId.get(id);
+    const wide=W()>900, cx=wide?(350+W()-410)/2:W()*0.5, cy=wide?H()*0.45:H()*0.47;
+    glideView(cx-d.x*view.k, cy-d.y*view.k, view.k, 500);}
+}
+function setSection(s){section = (s==="all"||section===s)? null : s; selected=null; render();}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function renderDetail(dist){
+  const el=document.getElementById("detail");
+  if(!selected){el.innerHTML='<p class="empty">丸を選ぶと、その説明と関連する項目がここに出る。</p>';el.style.removeProperty("--c");return;}
+  const d=byId.get(selected); const g=GROUPS[d.g];
+  el.style.setProperty("--c",g.hex);
+  const neigh=[...adj.get(d.id)].map(i=>byId.get(i));
+  const far = dist? [...dist.entries()].filter(([k,v])=>v===2).map(([k])=>byId.get(k)):[];
+  const chip=n=>`<button class="chip${isSt(d.id,n.id)?" st":""}" style="--cc:${GROUPS[n.g].hex}" data-id="${n.id}">${esc(n.l)}</button>`;
+  el.innerHTML=`
+    <h2>${esc(d.l)}</h2>
+    ${d.e?`<div class="en">${esc(d.e)}</div>`:""}
+    <div class="tags"><span class="tag g">${g.name}</span>${d.s.map(s=>`<button class="secchip" data-s="${s}">${!/^\d/.test(s)?s:"§"+s}</button>`).join("")}</div>
+    <p class="desc">${esc(d.d)}</p>
+    ${d.n?`<div class="num">${esc(d.n)}</div>`:""}
+    ${d.refs?.length?`<h3>参考文献</h3><ol class="bib">${d.refs.map(i=>`<li value="${i}">${esc(BIB[i].replace(/^\d+\) /,""))}</li>`).join("")}</ol>`:""}
+        <h3>直接つながる項目(${neigh.length})</h3>
+    <div class="chips">${neigh.map(chip).join("")}</div>
+    ${neigh.some(n=>isSt(d.id,n.id))?`<p class="stn">破線:論文の構成による関係(問い、方法、結果、考察、結論)。この二つを並べて述べた箇所は、論文の中にない。</p>`:""}
+    ${depth>=2&&far.length?`<h3>2つ先の項目(${far.length})</h3><div class="chips">${far.map(chip).join("")}</div>`:""}
+    <div class="step">関連をたどる深さ
+      <button id="dm" aria-label="浅く">−</button><b>${depth}</b><button id="dp" aria-label="深く">+</button>
+    </div>`;
+  el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>select(b.dataset.id));
+  el.querySelectorAll(".secchip").forEach(b=>b.onclick=()=>setSection(b.dataset.s));
+  el.querySelector("#dm").onclick=()=>{depth=Math.max(1,depth-1);render();};
+  el.querySelector("#dp").onclick=()=>{depth=Math.min(3,depth+1);render();};
+}
+
+const lg=document.getElementById("legend");
+Object.entries(GROUPS).forEach(([k,g])=>{
+  const b=document.createElement("button");b.className="lg";b.type="button";b.style.setProperty("--c",g.hex);
+  b.innerHTML=`<i></i>${g.name}`;b.setAttribute("aria-pressed","true");
+  b.onclick=()=>{hiddenGroups.has(k)?hiddenGroups.delete(k):hiddenGroups.add(k);b.classList.toggle("off");b.setAttribute("aria-pressed",String(!hiddenGroups.has(k)));render();};
+  lg.appendChild(b);
+});
+const sc=document.getElementById("secs");
+{const b=document.createElement("button");b.className="sb all";b.type="button";b.dataset.s="all";b.textContent="すべて";b.title="絞り込みを解除";b.onclick=()=>setSection("all");sc.appendChild(b);}
+SECTIONS.forEach(([k,name])=>{
+  const b=document.createElement("button");b.className="sb";b.type="button";b.dataset.s=k;b.textContent=k;b.title=name;
+  b.onclick=()=>setSection(k);sc.appendChild(b);
+});
+document.getElementById("search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();render();});
+
+for (let i=0; i<300; i++) layoutStep();
+drawPositions();
+(function fit(){
+  const xs=N.map(d=>d.x), ys=N.map(d=>d.y);
+  const x0=Math.min(...xs)-60, x1=Math.max(...xs)+60, y0=Math.min(...ys)-40, y1=Math.max(...ys)+50;
+  /* fit into the space left free by the two cards */
+  const wide=W()>900, L0=wide?350:0, R0=wide?W()-410:W(), T0=wide?0:H()*.34+16, B0=wide?H():H()*.6-16;
+  const k=Math.max(wide?.95:.45,Math.min(1.1,(R0-L0)/(x1-x0),(B0-T0)/(y1-y0)));  /* keep labels readable; the rest is reached by panning */
+  setView((L0+R0)/2-k*(x0+x1)/2, (T0+B0)/2-k*(y0+y1)/2, k);
+})();
+selected="q"; render();  /* start with the research question selected, without moving the view */
+
+</script>
+<!-- Interactive Linked Map — 3D Edition
+     © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
+     The piano sound is synthesized inside this file by calculation. No recording and no third-party material is used. -->
+<div id="sndBox" style="position:fixed;right:14px;top:14px;z-index:50;display:flex;align-items:center;gap:10px;font:12px/1 ui-monospace,Menlo,monospace;color:#e8ecf5">
+<label for="sndVol" style="display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;border:1px solid #3a4560;background:#161c2c">音量
+<input id="sndVol" type="range" min="0" max="150" step="5" value="100" title="音量" style="width:120px;accent-color:#facc15;cursor:pointer"><span id="sndVolN" style="min-width:3.2em;text-align:right">100%</span></label>
+<button id="sndBtn" type="button" aria-pressed="true" title="音の入/切"
+ style="font:inherit;padding:7px 11px;border-radius:999px;border:1px solid #3a4560;background:#161c2c;color:#e8ecf5;cursor:pointer">♪ 音: 入</button>
+</div>
+<script>
+/* Piano sound made by calculation (additive synthesis of a struck string). No recording is used; nothing is loaded from a network.
+   How each note is built:
+   - Partials of a stiff string: the n-th partial is slightly sharper than n times the fundamental (inharmonicity grows toward the treble).
+   - The hammer strikes near one eighth of the string, so every eighth partial is weak; a soft felt removes the highest partials.
+   - Two or three strings per note, tuned a fraction of a cent apart, give the slow beating of a real unison.
+   - Each partial dies in two stages (a quick first fall, then a long aftersound); high partials die faster than low ones.
+   - A short noise and a low knock at the start stand for the hammer and the soundboard.
+   How the map plays it:
+   - Pitch follows the order of the paper: early sections are low, the conclusion is high. The scale is pentatonic.
+   - Selecting a node plays its note, then its directly connected nodes as a soft arpeggio.
+   - Nodes joined by a dashed line (structure of the paper) answer one octave higher, more softly.
+   - A light hall reverb is generated here as well. */
+(()=>{
+  const WET=0.26, REV_SEC=2.6, T_ON="♪ 音: 入", T_OFF="♪ 音: 切", T_BLOCK="♪ 音: ブラウザが止めています", BASE=0.5;   /* BASE: loudness at 100% on the slider */
+  let ctx=null, on=true, dry=null; const buf=new Map();
+  const SCALE=[0,2,4,7,9];
+  const secKey=d=>{const s=(d.s&&d.s[0])||"0"; if(/^(Abstract|要旨)/i.test(s)) return 0; if(/^(Notes|注記)/i.test(s)) return 99;
+                   const p=s.split(".").map(Number); return (p[0]||0)+((p[1]||0)/10);};
+  const order=[...N].sort((a,b)=>secKey(a)-secKey(b)||N.indexOf(a)-N.indexOf(b));
+  const STEPS=15;
+  const midi=new Map(order.map((d,i)=>{const k=Math.round(i*(STEPS-1)/(order.length-1));
+                   return [d.id, 36+12*Math.floor(k/5)+SCALE[k%5]];}));   /* three octaves upward from C2 */
+  window.__midi=midi;
+
+  /* Repeatable pseudo-random numbers, so that every copy of this file sounds the same */
+  function rng(seed){ let s=seed>>>0; return ()=>{ s=(s+0x6D2B79F5)>>>0; let t=Math.imul(s^(s>>>15),1|s); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+
+  /* One piano note as two channels of samples. m: MIDI note number. sr: samples per second. */
+  function pianoNote(m, sr){
+    const f0=440*Math.pow(2,(m-69)/12), rnd=rng(1000+m);
+    const dur=Math.max(2.4, 6.5-(m-36)*0.07), n=Math.floor(sr*dur);
+    const L=new Float32Array(n), R=new Float32Array(n);
+    const B=0.00018*Math.pow(2,(m-36)/12*0.8);            /* stiffness of the string */
+    const nStr=m<40?1:(m<54?2:3);                         /* strings per note */
+    const t60=15*Math.pow(2,-(m-48)/12*0.55);             /* seconds for the fundamental to fall by 60 dB */
+    const cut=1500+3800*Math.pow(2,(m-60)/12*0.35);       /* felt hammer: partials above this fade */
+    const pan=Math.max(-0.35,Math.min(0.35,(m-66)/60));   /* bass a little to the left, treble to the right */
+    const TWO_PI=2*Math.PI, maxF=Math.min(sr*0.45,11000);
+    for(let k=1;k<=64;k++){
+      const fk=k*f0*Math.sqrt(1+B*k*k); if(fk>maxF) break;
+      let a=Math.abs(Math.sin(Math.PI*k*0.122))/Math.pow(k,0.95)*Math.exp(-fk/cut);
+      if(k===1) a*=1.15;
+      if(a<1e-5) continue;
+      const tk=Math.max(0.22, t60/(1+0.32*(k-1))/(1+Math.pow(fk/6000,2)));
+      const strings=k<=10?nStr:1, ph=TWO_PI*rnd();   /* the strings of one note start together, as one hammer strikes them */
+      for(let s=0;s<strings;s++){
+        const cents=strings===1?0:(s===0?0:(s===1?1:-1)*(0.35+0.55*rnd())*(1+0.03*k));
+        const w=TWO_PI*fk*Math.pow(2,cents/1200)/sr, c=Math.cos(w), sn=Math.sin(w);
+        let x=Math.cos(ph), y=Math.sin(ph);
+        const two=strings>1;
+        const d1=Math.exp(-6.908/((two?tk*0.5:tk)*sr)), d2=Math.exp(-6.908/(tk*1.9*sr));
+        let e1=(two?0.72:1)*a/strings, e2=(two?0.28:0)*a/strings;
+        const sp=strings===1?0:(s===0?0:(s===1?0.25:-0.25)), p=Math.max(-1,Math.min(1,pan+sp));
+        const gl=Math.cos((p+1)*Math.PI/4), gr=Math.sin((p+1)*Math.PI/4);
+        for(let i=0;i<n;i++){
+          const v=y*(e1+e2); L[i]+=v*gl; R[i]+=v*gr;
+          const nx=x*c-y*sn; y=x*sn+y*c; x=nx; e1*=d1; e2*=d2;
+        }
+      }
+    }
+    /* the hammer: a short band of noise, and a low knock from the soundboard */
+    const nn=Math.floor(sr*0.05), kf=TWO_PI*(85+(m-48)*0.9)/sr; let lp=0, bp=0;
+    for(let i=0;i<nn&&i<n;i++){
+      const t=i/sr, wn=rnd()*2-1; lp+=(wn-lp)*0.35; bp+=(lp-bp)*0.12;
+      const v=(lp-bp)*0.10*Math.exp(-t/0.006)+Math.sin(kf*i)*0.05*Math.exp(-t/0.028);
+      L[i]+=v; R[i]+=v;
+    }
+    /* soft start (2 ms), soft end (150 ms), and a common loudness */
+    const up=Math.floor(sr*0.002), down=Math.floor(sr*0.15); let peak=0;
+    for(let i=0;i<n;i++){
+      let g=1; if(i<up) g=i/up; if(i>n-down) g*=(n-i)/down;
+      L[i]*=g; R[i]*=g; const q=Math.max(Math.abs(L[i]),Math.abs(R[i])); if(q>peak) peak=q;
+    }
+    const norm=0.85/(peak||1); for(let i=0;i<n;i++){ L[i]*=norm; R[i]*=norm; }
+    return {L,R,n,dur};
+  }
+  window.__pianoNote=pianoNote;
+
+  function impulse(sec){
+    const n=Math.floor(ctx.sampleRate*sec), b=ctx.createBuffer(2,n,ctx.sampleRate), r=rng(77);
+    for(let c=0;c<2;c++){ const d=b.getChannelData(c); let lp=0;
+      for(let i=0;i<n;i++){ const t=i/n; lp+=((r()*2-1)-lp)*(0.55-0.4*t);
+        d[i]=lp*Math.pow(1-t,2.6)*(i<ctx.sampleRate*0.012? i/(ctx.sampleRate*0.012):1); } }
+    return b;
+  }
+  function setup(){
+    if(ctx) return;
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    ctx.onstatechange=()=>{ try{ label(); }catch(e){} };
+    master=ctx.createGain(); master.gain.value=BASE; master.connect(ctx.destination);
+    const comp=ctx.createDynamicsCompressor(); comp.connect(master);
+    dry=ctx.createGain(); dry.gain.value=1; dry.connect(comp);
+    const conv=ctx.createConvolver(); conv.buffer=impulse(REV_SEC);
+    const wet=ctx.createGain(); wet.gain.value=WET; dry.connect(conv); conv.connect(wet); wet.connect(comp);
+    /* make every note the map can play, a few at a time, so that the page stays responsive */
+    const need=[...new Set([...midi.values()].flatMap(v=>[v,v+12]))].sort((a,b)=>a-b);
+    let i=0; const step=()=>{ const t0=performance.now();
+      while(i<need.length && performance.now()-t0<24){ make(need[i++]); }
+      window.__made=buf.size; if(i<need.length) setTimeout(step,0); };
+    setTimeout(step,0);
+  }
+  function make(m){
+    if(buf.has(m)) return buf.get(m);
+    const {L,R,n}=pianoNote(m,ctx.sampleRate), b=ctx.createBuffer(2,n,ctx.sampleRate);
+    b.getChannelData(0).set(L); b.getChannelData(1).set(R); buf.set(m,b); return b;
+  }
+  function tone(m, when, vel){
+    const src=ctx.createBufferSource(); src.buffer=make(m);
+    const g=ctx.createGain(); g.gain.value=vel;
+    /* a softly played note is also duller: lower the brightness with the loudness */
+    const f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=1800+9000*vel*vel; f.Q.value=0.5;
+    src.connect(f); f.connect(g); g.connect(dry); src.start(ctx.currentTime+when);
+    window.__tones=(window.__tones||0)+1;
+  }
+  /* A browser keeps sound stopped until the reader has clicked or pressed a key. Ask it to start on every such act, and
+     schedule the notes only once it runs; if it stays stopped, say so on the button instead of failing silently. */
+  let master=null, warn=0;
+  const b=document.getElementById("sndBtn");
+  const label=()=>{ b.textContent=!on?T_OFF:(ctx&&ctx.state!=="running"&&warn?T_BLOCK:T_ON); };
+  function wake(){
+    setup(); if(ctx.state==="running") return Promise.resolve();
+    clearTimeout(warn); warn=setTimeout(()=>{ label(); },700);
+    let p; try{ p=ctx.resume(); }catch(e){ p=null; }
+    return (p&&p.then?p:Promise.resolve()).then(()=>{ if(ctx.state==="running"){ clearTimeout(warn); warn=0; label(); } });
+  }
+  let acted=false;   /* the reader has clicked or pressed a key at least once */
+  ["pointerdown","touchend","keydown","click"].forEach(t=>window.addEventListener(t,()=>{ acted=true; if(on) wake(); },true));
+  function play(id){
+    if(!on||!id||!midi.has(id)||!acted) return;      /* a unit chosen by the page itself, before any act of the reader, makes no sound */
+    wake().then(()=>{ if(ctx.state==="running"&&on) sound(id); });
+  }
+  function sound(id){
+    tone(midi.get(id),0,.95);
+    const k=x=>(x&&x.id)||x;
+    const nb=links.filter(l=>!l.hid&&(k(l.source)===id||k(l.target)===id)).map(l=>({id:k(l.source)===id?k(l.target):k(l.source),st:l.st}))
+                  .sort((a,b)=>midi.get(a.id)-midi.get(b.id));
+    /* a unit with very many lines would ring for a long time: spread at most twelve notes evenly over its neighbours */
+    const pick=nb.length>12?Array.from({length:12},(_,i)=>nb[Math.round(i*(nb.length-1)/11)]):nb;
+    pick.forEach((n,i)=>tone(midi.get(n.id)+(n.st?12:0), .24+i*.12, n.st?.30:.45));
+  }
+  /* The sound is switched on at the reader's first click or key, not when the page opens: a browser starts sound reliably
+     only inside such an act. */
+  const _select=select;
+  select=function(id){ _select(id); play(id); };
+  b.onclick=e=>{ e.stopPropagation(); on=!on; label(); b.setAttribute("aria-pressed",String(on));
+                 if(on) wake().then(()=>{ if(ctx.state==="running") tone(72,0,.6); }); };
+  const vol=document.getElementById("sndVol"), volN=document.getElementById("sndVolN");
+  vol.oninput=()=>{ const v=+vol.value/100; volN.textContent=vol.value+"%"; setup(); master.gain.value=v*BASE; };
+  ["pointerdown","click","wheel"].forEach(t=>document.getElementById("sndBox").addEventListener(t,e=>e.stopPropagation()));
+  window.__snd={get state(){return ctx&&ctx.state}, get volume(){return master&&master.gain.value}};
+})();
+</script>
+<style>
+/* Space: the map is a body in three dimensions. Far things are dimmer and thinner; names appear for what is touched. */
+.node{opacity:var(--dz,1)}
+.node.off{opacity:calc(var(--dz,1)*.82)}
+.node.hidden-group{opacity:calc(var(--dz,1)*.2)}
+.link.gone{stroke-opacity:.06}
+.node circle,.node.on circle,.node.sel circle{stroke:none}
+.node circle.sh{pointer-events:none}
+.link{stroke:#9aa7c7;stroke-opacity:calc(.8*var(--dz,1));stroke-width:calc(1.4px*var(--dw,1))}
+.link.rd{stroke:#c4b5fd}
+.link.on{stroke:#e6eaf3;stroke-opacity:.95;stroke-width:calc(2.4px*var(--dw,1))}
+.link.rd.on{stroke:#ddd6fe}
+.link.off{stroke-opacity:calc(.36*var(--dz,1))}
+.link.cx{stroke-opacity:calc(.1*var(--dz,1));stroke-width:calc(.9px*var(--dw,1))}
+.link.cx.on{stroke-opacity:.9;stroke-width:calc(1.8px*var(--dw,1))}
+.link.cx.off{stroke-opacity:calc(.05*var(--dz,1))}
+.node text.nm{transition:opacity .25s;font-weight:400;stroke-width:2.4px}
+.node text.nm{opacity:.8}
+.node.crowd:not(.sel):not(.on):not(.hov):not(.flt) text.nm{opacity:.22}
+.node.sel text.nm,.node.on text.nm,.node.hov text.nm,.node.flt text.nm{opacity:1}
+.node:not(.sel) text.en{display:none}
+.node.hidden-group:not(.hov) text.nm{opacity:0}
+</style>
+<script>
+/* Space: a three-dimensional arrangement of the same nodes and links, drawn by this file's own calculation (no library).
+   - Drag turns the whole body. The wheel (or two fingers) changes the distance. Arrow keys turn it as well.
+   - Left alone, it turns slowly.
+   - Selecting a node turns the body so that the node comes to the front.
+   - The whole body is in view from the start. Names are shown, large enough to read, for the selected node, the nodes
+     connected to it, and the node under the pointer; the other names appear when the view is close enough to read them. */
+(()=>{
+  const K=x=>(x&&x.id)||x;
+  /* ---- arrangement in three dimensions (the same result every time) ---- */
+  const gkeys=Object.keys(GROUPS);
+  const A3={}; gkeys.forEach((k,i)=>{ const a=anchor[k]||[0,0], flat=Math.hypot(a[0],a[1])<.05;
+    A3[k]=[a[0], a[1], flat?0:(i%2?0.85:-0.85)]; });
+  const GROW=Math.max(1,Math.pow(N.length/54,.75)), SPREAD=250*GROW, LIM=300*GROW;   /* more units need more room, or the spheres hide the lines */
+  const cx0=N.reduce((s,d)=>s+d.x,0)/N.length, cy0=N.reduce((s,d)=>s+d.y,0)/N.length;
+  N.forEach((d,i)=>{ const a=A3[d.g];
+    d.X=(d.x-cx0)*0.85; d.Y=(d.y-cy0)*0.85; d.Z=a[2]*SPREAD+(((i*37)%17)/17-.5)*120;
+    d.VX=0; d.VY=0; d.VZ=0; });
+  const CORE=N.filter(d=>d.layer===0), LAYERED=N.some(d=>d.layer!==undefined);
+  const L3=links.map(l=>[byId.get(K(l.source)), byId.get(K(l.target))]);
+  for(let it=0; it<320; it++){
+    const h=Math.pow(1-it/320,1.5)*0.9+0.02;
+    for(const [a,b] of L3){
+      let dx=b.X-a.X, dy=b.Y-a.Y, dz=b.Z-a.Z; const len=Math.hypot(dx,dy,dz)||1e-6;
+      const f=(len-(96*GROW+(a.r+b.r)))/len*h*0.38, wb=a.deg/((a.deg+b.deg)||1);
+      dx*=f; dy*=f; dz*=f; b.VX-=dx*wb; b.VY-=dy*wb; b.VZ-=dz*wb; a.VX+=dx*(1-wb); a.VY+=dy*(1-wb); a.VZ+=dz*(1-wb);
+    }
+    for(let i=0;i<N.length;i++){ const a=N[i];
+      for(let j=i+1;j<N.length;j++){ const b=N[j];
+        let dx=b.X-a.X, dy=b.Y-a.Y, dz=b.Z-a.Z, d2=dx*dx+dy*dy+dz*dz;
+        if(d2<1){ dx=.1+(i-j)*.01; dy=.1; dz=.1+(j%5)*.01; d2=dx*dx+dy*dy+dz*dz; }
+        const w=-7000*GROW*GROW*h/(d2*Math.sqrt(d2)); a.VX+=dx*w; a.VY+=dy*w; a.VZ+=dz*w; b.VX-=dx*w; b.VY-=dy*w; b.VZ-=dz*w;
+        const min=a.r+b.r+30*GROW, d=Math.sqrt(d2);
+        if(d<min){ const p=(min-d)/d*.5; a.VX-=dx*p; a.VY-=dy*p; a.VZ-=dz*p; b.VX+=dx*p; b.VY+=dy*p; b.VZ+=dz*p; }
+      }
+    }
+    for(const d of N){ const a=A3[d.g];
+      const aw=(d.layer===undefined?.05:d.layer===2?.02:0)*h;
+      d.VX+=(a[0]*SPREAD-d.X)*aw; d.VY+=(a[1]*SPREAD-d.Y)*aw; d.VZ+=(a[2]*SPREAD-d.Z)*aw;
+      if(d.layer!==undefined){ const q=Math.hypot(d.X,d.Y,d.Z)||1e-6;        /* built from the top: core at the centre, the words around it, the units outside */
+        const hh=Math.max(h,.25);
+        if(d.layer===0){ d.VX-=d.X*.6*hh; d.VY-=d.Y*.6*hh; d.VZ-=d.Z*.6*hh; }
+        else { const T=d.layer===1?LIM*.48:LIM*.9, p=(q-T)/q*(d.layer===1?.4:(q<T?.35:0))*hh; d.VX-=d.X*p; d.VY-=d.Y*p; d.VZ-=d.Z*p; } }
+      { const q=Math.hypot(d.X,d.Y,d.Z); if(q>LIM){ const p=(q-LIM)/q*.5; d.VX-=d.X*p; d.VY-=d.Y*p; d.VZ-=d.Z*p; } }
+      d.VX*=.55; d.VY*=.55; d.VZ*=.55; d.X+=d.VX; d.Y+=d.VY; d.Z+=d.VZ;
+      if(d.layer!==undefined){ const q=Math.hypot(d.X,d.Y,d.Z)||1e-6;          /* the layers are kept exactly: this is the shape of the paper */
+        if(d.layer===0){ const k0=CORE.indexOf(d), n0=CORE.length, off=n0>1?(k0-(n0-1)/2)*70:0; d.X=off; d.Y=0; d.Z=0; }
+        else if(d.layer===1){ const f=LIM*.5/q; d.X*=f; d.Y*=f; d.Z*=f; }
+        else if(q<LIM*.82){ const f=LIM*.82/q; d.X*=f; d.Y*=f; d.Z*=f; } } }
+  }
+  if(!LAYERED){ const mx=N.reduce((s,d)=>s+d.X,0)/N.length, my=N.reduce((s,d)=>s+d.Y,0)/N.length, mz=N.reduce((s,d)=>s+d.Z,0)/N.length;
+    N.forEach(d=>{ d.X-=mx; d.Y-=my; d.Z-=mz; }); }
+  const RAD=Math.max(...N.map(d=>Math.hypot(d.X,d.Y,d.Z)+d.r))+20, CAM=RAD*2.7;
+
+  /* ---- spheres: each circle is lit from the upper left ---- */
+  const defs=mk("defs",{},svgEl);
+  let hovEl=null;
+  const SZ_SEL=16, SZ_ON=14, SZ_MIN=11.5, SZ_MAX=13;      /* sizes of the names on the screen, in px */
+  const mix=(hex,t,to)=>{ const n=parseInt(hex.slice(1),16), c=[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v+(to-v)*t)); return `rgb(${c[0]},${c[1]},${c[2]})`; };
+  gkeys.forEach((k,i)=>{ const g=mk("radialGradient",{id:"sph"+i,cx:.34,cy:.3,r:.78,fx:.3,fy:.26},defs), hex=GROUPS[k].hex;
+    mk("stop",{offset:0,"stop-color":mix(hex,.78,255)},g); mk("stop",{offset:.22,"stop-color":mix(hex,.3,255)},g); mk("stop",{offset:.55,"stop-color":hex},g); mk("stop",{offset:.86,"stop-color":mix(hex,.5,0)},g); mk("stop",{offset:1,"stop-color":mix(hex,.72,0)},g); });
+  { const g=mk("radialGradient",{id:"sphsh",cx:.5,cy:.5,r:.5},defs);
+    mk("stop",{offset:.55,"stop-color":"#000","stop-opacity":.34},g); mk("stop",{offset:1,"stop-color":"#000","stop-opacity":0},g); }
+  nodeEls.forEach(el=>{ const d=el.__d, c0=el.querySelector("circle"); c0.setAttribute("fill","url(#sph"+gkeys.indexOf(d.g)+")");
+    const sh=mk("circle",{class:"sh",r:(d.r*1.22).toFixed(1),cx:(d.r*.1).toFixed(1),cy:(d.r*.2).toFixed(1),fill:"url(#sphsh)"},el); el.insertBefore(sh,c0);
+    el.querySelectorAll("text").forEach(t=>{ if(!t.classList.contains("sec")) t.classList.add("nm"); });
+    el.__ln=1;
+    { const t=el.querySelector("text.nm:not(.en)"), L=t?t.textContent:"";            /* a long name is set in two lines */
+      const wide=[...L].reduce((a,ch)=>a+(ch.charCodeAt(0)>255?1:.55),0);
+      if(t && wide>15){
+        const ch=[...L], mid=ch.length/2; let cut=-1, best=1e9;
+        ch.forEach((x,i)=>{ if(i<3||i>ch.length-4) return; const brk=("、。,;:・ ".includes(x))?i+1:(x===" "?i:-1); if(brk>0){ const sc=Math.abs(brk-mid); if(sc<best){ best=sc; cut=brk; } } });
+        if(cut<0||best>ch.length*.28){ cut=Math.round(mid); if(!/[^\x00-\xff]/.test(L)){ const sp=L.lastIndexOf(" ",cut+4); if(sp>3) cut=sp+1; } }
+        t.textContent=""; const a=mk("tspan",{x:0},t), b=mk("tspan",{x:0,dy:"1.22em"},t);
+        a.textContent=ch.slice(0,cut).join("").trim(); b.textContent=ch.slice(cut).join("").trim(); el.__ln=2;
+        const en=el.querySelector("text.en"); if(en) en.setAttribute("dy",(+en.getAttribute("dy")+14).toFixed(1));
+      } }
+    el.addEventListener("pointerenter",()=>{ if(hovEl&&hovEl!==el) hovEl.classList.remove("hov"); hovEl=el; el.classList.add("hov"); dirty=true; });
+    el.addEventListener("pointerleave",()=>{ el.classList.remove("hov"); if(hovEl===el) hovEl=null; dirty=true; }); });
+
+  /* ---- view ---- */
+  let yaw=.55, pitch=.22, dirty=true, goalRot=null, spinV=0, last=performance.now();
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function fit3(){
+    const wide=W()>900, L0=wide?350:0, R0=wide?W()-410:W(), T0=wide?0:H()*.34+16, B0=wide?H():H()*.6-16;
+    const ext=RAD*CAM/Math.sqrt(CAM*CAM-RAD*RAD)*1.03, k=Math.max(.3,Math.min(1.4,(R0-L0)/(2*ext),(B0-T0)/(2*ext)));
+    setView((L0+R0)/2,(T0+B0)/2,k); dirty=true;
+  }
+  glideView=function(){};                       /* the flat map slid sideways to a selected node; the space turns instead */
+  const pts=new Map(); let drag=null, pinch=null, swallow=false;
+  let order=nodeEls.slice();
+  const setTr=(el,tr)=>{ if(el.__tr!==tr){ el.__tr=tr; el.querySelectorAll("text.nm").forEach(t=>tr?t.setAttribute("transform",tr):t.removeAttribute("transform")); } };
+  drawPositions=function(){
+    if(hovEl && !hovEl.matches(":hover")){ hovEl.classList.remove("hov"); hovEl=null; }   /* the body turned away from under the pointer */
+    const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+    const tS=performance.now()/1000*0.6, bS=SWAY.blend;             /* sway: left untouched, each node drifts slowly, now in depth as well */
+    for(const d of N){
+      let X=d.X, Y=d.Y, Z=d.Z;
+      if(bS){ const o=swayOffset(d,tS); X+=o[0]; Y+=o[1]; Z+=bS*d.amp*(Math.sin(tS*d.sp*.71+d.ph*2.1)+.35*Math.sin(tS*d.sp*1.7+d.ph*.9)); }
+      const x1=X*cy+Z*sy, z1=-X*sy+Z*cy, y1=Y*cp-z1*sp, z2=Y*sp+z1*cp, s=CAM/(CAM-z2);
+      d.px=x1*s; d.py=y1*s; d.ps=s; d.pz=z2; d.dx=d.px; d.dy=d.py;
+    }
+    const depth=z=>Math.max(.55,Math.min(1,.58+.42*(z+RAD)/(2*RAD)));
+    for(const el of linkEls){ const l=el.__d, a=l.source, b=l.target;
+      el.setAttribute("x1",a.px); el.setAttribute("y1",a.py); el.setAttribute("x2",b.px); el.setAttribute("y2",b.py);
+      el.style.setProperty("--dz",depth((a.pz+b.pz)/2).toFixed(3)); el.style.setProperty("--dw",((a.ps+b.ps)/2).toFixed(3)); }
+    for(const el of nodeEls){ const d=el.__d, hi=el.classList.contains("sel")||el.classList.contains("on")||el.classList.contains("hov")||(el.classList.contains("flt")&&!el.classList.contains("off"));
+      el.setAttribute("transform",`translate(${d.px.toFixed(2)},${d.py.toFixed(2)}) scale(${d.ps.toFixed(4)})`);
+      el.style.setProperty("--dz",(hi?1:depth(d.pz)).toFixed(3));
+      const px=11.5*d.ps*view.k, c=(hi?(el.classList.contains("sel")?SZ_SEL:SZ_ON):Math.max(SZ_MIN,Math.min(SZ_MAX,px)))/px;
+      el.__c=c; el.__hi=hi;
+      d.pk=d.pz+(el.classList.contains("sel")?3e6:hi?2e6:0)-(el.classList.contains("hidden-group")?1e6:0);
+    }
+    /* names: large enough to read, and kept from lying on top of one another. What is touched is placed first, then the
+       nearer spheres. A name that finds no free place close to its sphere stays where it is and is drawn faintly. */
+    const placed=[], rank=el=>el.classList.contains("sel")?3:el.__hi?2:el.classList.contains("hidden-group")?0:1;
+    for(const el of nodeEls.slice().sort((a,b)=>(rank(b)-rank(a))||(b.__d.pz-a.__d.pz))){
+      const d=el.__d, c=el.__c, s=d.ps, rk=rank(el);
+      if(!el.__w){ const t=el.querySelector("text.nm"); el.__w=t.getBBox().width; }
+      const w=el.__w*s*c+10, hgt=el.__ln*11.5*s*c*1.28+(rk===3?9*s*c*1.4:0), top0=d.py+d.r*s+2*s*c;
+      let top=top0, moved=true, n=0;
+      if(rk>0){ while(moved && n++<24){ moved=false;
+        for(const b of placed){ if(Math.abs(b.x-d.px)<(b.w+w)/2 && top<b.t+b.h && top+hgt>b.t){ top=b.t+b.h; moved=true; } } } }
+      const far=rk<2 && (rk===0 || top-top0>hgt*1.6);
+      if(far) top=top0; else placed.push({x:d.px,w,t:top,h:hgt});
+      el.classList.toggle("crowd",far&&rk===1);
+      const o=(top-top0)/s;
+      setTr(el,(Math.abs(c-1)<.004&&o<.5)?"":`translate(0,${(d.r*(1-c)+o).toFixed(2)}) scale(${c.toFixed(3)})`);
+    }
+    const sorted=nodeEls.slice().sort((a,b)=>a.__d.pk-b.__d.pk);      /* far first, near last; what is touched stays on top */
+    if(!(pts.size&&!(drag&&drag.moved)) && sorted.some((el,i)=>el!==order[i])){ order=sorted; const p=order[0].parentNode; order.forEach(el=>p.appendChild(el)); }
+  };
+
+  /* ---- turning ---- */
+  const idle=()=>performance.now()-SWAY.last>2500;
+  function frame(now){
+    const dt=Math.min(50,now-last); last=now;
+    if(goalRot){ const t=Math.min(1,(now-goalRot.t0)/1100), e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+      yaw=goalRot.y0+goalRot.dy*e; pitch=goalRot.p0+goalRot.dp*e; dirty=true; if(t>=1) goalRot=null; }
+    else if(!drag && Math.abs(spinV)>1e-5){ yaw+=spinV*dt; spinV*=Math.pow(.94,dt/16); dirty=true; }
+    else if(!drag && !still && idle()){ yaw+=0.00006*dt; dirty=true; }
+    if(dirty){ dirty=false; drawPositions(); }
+    requestAnimationFrame(frame);
+  }
+  /* a section includes its subsections: choosing 1 shows 1, 1.1, 1.2, 1.3 */
+  { const _visible=visible;
+    visible=function(n){
+      if(!section) return _visible(n);
+      const keep=section, pre=keep+".";
+      if(!n.s.some(x=>x===keep||String(x).startsWith(pre))) return false;
+      section=null; try{ return _visible(n); } finally{ section=keep; }
+    }; }
+  /* a filter (section, search, kind) is on: what passes it is shown like a touched node, and the body turns to face it */
+  let fsig="";
+  const turnTo=(X,Y,Z)=>{ if(Math.hypot(X,Y,Z)<1) return;
+    const ty=Math.atan2(-X,Z), tp=Math.max(-1.1,Math.min(1.1,Math.atan2(Y,Math.hypot(X,Z))))*.8;
+    let dy=(ty-yaw)%(2*Math.PI); if(dy>Math.PI) dy-=2*Math.PI; if(dy<-Math.PI) dy+=2*Math.PI;
+    goalRot={t0:performance.now(), y0:yaw, p0:pitch, dy, dp:tp-pitch}; spinV=0; };
+  const _render=render; render=function(){ _render(); dirty=true;
+    const gone=nodeEls.filter(el=>el.classList.contains("hidden-group")), any=gone.length>0, keep=[];
+    for(const el of nodeEls){ const f=any&&!el.classList.contains("hidden-group"); el.classList.toggle("flt",f); if(f) keep.push(el.__d); }
+    const out=new Set(gone.map(el=>el.__d));
+    for(const el of linkEls){ const l=el.__d; el.classList.toggle("gone",out.has(l.source)||out.has(l.target)); }
+    const sig=any?keep.map(d=>d.id).join(","):"";
+    if(sig!==fsig){ fsig=sig; if(any&&keep.length&&!selected){ const n=keep.length; turnTo(keep.reduce((a,d)=>a+d.X,0)/n,keep.reduce((a,d)=>a+d.Y,0)/n,keep.reduce((a,d)=>a+d.Z,0)/n); } }
+  };
+  const _select=select;
+  select=function(id){
+    _select(id); dirty=true;
+    const d=id&&byId.get(id); if(!d) return;
+    turnTo(d.X,d.Y,d.Z);
+  };
+
+  /* ---- pointer: drag turns; two fingers change the distance ---- */
+  const inMap=e=>svgEl.contains(e.target);
+  document.addEventListener("pointerdown",e=>{
+    if(!inMap(e)) return; e.stopPropagation();
+    pts.set(e.pointerId,[e.clientX,e.clientY]); goalRot=null; spinV=0; swallow=false;
+    if(pts.size===1) drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,moved:false,lx:e.clientX,lt:performance.now(),v:0};
+    if(pts.size===2){ const [a,b]=[...pts.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),k:view.k}; drag=null; }
+  },true);
+  document.addEventListener("pointermove",e=>{
+    if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(drag && e.pointerId===drag.id){
+      const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>3) drag.moved=true;
+      if(drag.moved){ yaw=drag.yaw+dx*.0065; pitch=Math.max(-1.25,Math.min(1.25,drag.pitch+dy*.0065)); dirty=true;
+        const now=performance.now(); drag.v=(e.clientX-drag.lx)*.0065/Math.max(1,now-drag.lt); drag.lx=e.clientX; drag.lt=now; }
+    } else if(pinch && pts.size===2){
+      const [a,b]=[...pts.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); setView(view.x,view.y,pinch.k*d/Math.max(1,pinch.d)); dirty=true; swallow=true;
+    }
+  },true);
+  const up=e=>{ if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+    if(drag && e.pointerId===drag.id){ if(drag.moved){ swallow=true; if(performance.now()-drag.lt<80) spinV=Math.max(-.0015,Math.min(.0015,drag.v)); } drag=null; }
+    if(pts.size<2) pinch=null; };
+  document.addEventListener("pointerup",up,true); document.addEventListener("pointercancel",up,true);
+  document.addEventListener("click",e=>{ if(swallow && inMap(e)){ swallow=false; e.stopPropagation(); e.preventDefault(); } },true);
+  svgEl.addEventListener("wheel",()=>{ dirty=true; },{passive:true});
+  addEventListener("keydown",e=>{ if(/^(INPUT|TEXTAREA)$/.test((e.target.tagName||""))) return;
+    const s=.14; if(e.key==="ArrowLeft") yaw-=s; else if(e.key==="ArrowRight") yaw+=s; else if(e.key==="ArrowUp") pitch=Math.max(-1.25,pitch-s); else if(e.key==="ArrowDown") pitch=Math.min(1.25,pitch+s); else return;
+    e.preventDefault(); goalRot=null; dirty=true; });
+  addEventListener("resize",fit3);
+  window.__space={get yaw(){return yaw}, get pitch(){return pitch}, RAD, CAM};
+  fit3(); drawPositions(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

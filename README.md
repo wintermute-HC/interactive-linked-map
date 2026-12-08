@@ -270,6 +270,23 @@ Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff)
 
 ---
 
+## Addendum, 2026-12-08
+
+### A three-dimensional edition with piano sound (3D Edition) has been added
+- `demo/3D-edition.html` (English), `demo/3D-edition.ja.html` (Japanese).
+- The map is laid out in three-dimensional space. Dragging turns the space.
+- Touching a node plays a piano note. The sound is calculated inside the browser. No recording and no third-party material is used.
+- Pitch follows the order of the paper. The selected node sounds first; the nodes connected to it follow as an arpeggio.
+- There is a volume slider and a sound on/off button.
+- Each file is self-contained and runs offline.
+
+### Confirmed in a prototype (not yet included in this version)
+The following two points were confirmed by making a map of one paper by the author. They are planned for the next version.
+- **The unit of analysis changes from the sentence to the concept.** When every sentence became a node, there were too many nodes (111) for either the presenter or the reader to grasp. When concepts became the nodes, with every sentence of the text kept inside a node, there were 51.
+- **An approval button for the check against the manuscript.** A button is added to the notice "Not yet checked against the manuscript", so that the presenter can approve it.
+
+---
+
 ## Thanks and good wishes to the work that came before
 
 Every piece of work listed in Section 11 is an attempt to make visible the shape of the argument that lies beneath the continuous text of a paper. From ScholOnto a quarter of a century ago to the tools that have appeared in the last few months, each has its own way of posing the question and its own ingenuity in answering it. The more I read, the more I learned.
