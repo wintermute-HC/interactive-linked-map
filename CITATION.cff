@@ -19,8 +19,9 @@ keywords:
   - graph visualisation
   - force-directed layout
   - research transparency
+  - 2D Knowledge Graph Visualization
 abstract: >-
-  Interactive Linked Map renders a scholarly manuscript as a typed graph in
+  Interactive Linked Map renders a scholarly manuscript as a 2D Knowledge Graph Visualization in
   which every node is a unit of argument (a question, background, concept, method,
   result, or discussion), anchored to the manuscript's sections and numbered
   references, and every edge is a relation asserted by the author. It is a

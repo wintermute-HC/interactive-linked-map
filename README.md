@@ -2,7 +2,9 @@
 
 **A linked-map environment for the authoring, review, and dissemination of scholarly manuscripts**
 
-This software was developed as a work of art. It is a piece of interactive art whose material is the scholarly paper. Only when a reader touches a node and follows a line does the argument show its shape.
+This software was developed as an interactive artwork. It places a paper’s argument in two-dimensional space. As the reader touches a node and follows a line, the shape of the argument emerges as a 2D Knowledge Graph Visualization.
+
+This repository includes a planar demo and a three-dimensional demo with piano sound. In the three-dimensional demo, selecting a sphere plays a piano note, and the reader can follow its direct connections by ear.
 
 © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
 
@@ -18,7 +20,7 @@ This software was developed as a work of art. It is a piece of interactive art w
 
 A scholarly manuscript is written and read as a linear sequence of sections, yet its argument is not linear. A research question is supported by prior work, operationalised by a method, answered by results, qualified by limitations, and returned to in the conclusion; each of these relations crosses the section boundaries of the text. Interactive Linked Map makes that structure explicit. It renders a manuscript as a typed, undirected graph in which every node is a unit of argument (a question, background, a concept, a method, a result, a point of discussion) and every edge records a relation between two such units asserted by the author. Each node carries its section locations, a prose description, optional quantitative notes, and numbered references resolved against the manuscript's own bibliography. The reader navigates the argument rather than the page: selecting a node reveals its direct and second-order neighbours, filters by section reproduce the manuscript's linear order on demand, and a full-text search spans descriptions and references. The software is a dependency-free, deterministic, single-file web application that runs offline in any modern browser. It is intended to serve three moments in the life of a paper: drafting, when the author tests whether every claim is connected to its evidence; review, when an editor or referee traces a conclusion back to its method; and dissemination, when it helps a reader who will never read the full text to grasp the shape of its argument.
 
-**Keywords:** argument mapping; scholarly communication; manuscript authoring; peer review; graph visualisation; force-directed layout; research transparency
+**Keywords:** argument mapping; scholarly communication; manuscript authoring; peer review; graph visualisation; force-directed layout; research transparency; 2D Knowledge Graph Visualization
 
 ---
 
@@ -165,7 +167,7 @@ See also [COPYRIGHT](COPYRIGHT).
 
 This software was developed as a work of art. Its author is a sculptor, and made it as a piece of interactive art.
 
-Interactive art begins to speak only when a viewer takes part. What the work leaves open, the viewer supplies and completes. In this software the “work” is a single paper. A paper appears closed, as a text of sections set in order. Yet its argument takes shape only when a reader traces it. Selecting a node, following a line, and returning to the original sentence were designed as acts of viewing.
+Interactive art begins to speak only when a viewer takes part. What the work leaves open, the viewer supplies and completes. In this software the “work” is a 2D Knowledge Graph Visualization. A paper appears closed, as a text of sections set in order. Yet its argument takes shape only when a reader traces it. Selecting a node, following a line, and returning to the original sentence were designed as acts of viewing.
 
 “Correctness” therefore has two meanings here. One is scholarly: the map must not depart from the sentences of the paper by a single character. The other belongs to the work: the layout appears in the same form every time, and sways quietly while it waits to be touched. The builder is responsible for the first, the layout computation for the second.
 
@@ -244,7 +246,7 @@ Within the range surveyed, there is earlier work for each of A to E. Nothing was
 
 ### 11.3 The position of this software
 
-- **What it shares with earlier work (arrived at independently).** Dividing the argument of a paper into units and relations and drawing them (1, 2, 6, 7). Having a language model take units and relations out of a paper (6). Checking quotations by machine and leaving the judgement of meaning to a person (8).
+- **What it has in common with its predecessors (continuities with earlier work).** Dividing the argument of a paper into units and relations and drawing them (1, 2, 6, 7). Having a language model take units and relations out of a paper (6). Checking quotations by machine and leaving the judgement of meaning to a person (8).
 - **What was not found elsewhere, within the range surveyed.** For an argument map made by a language model, checking every description, quotation, number, reference, and relation quotation character for character against the manuscript by a mechanism that uses no AI, so that a checked map cannot be made unless the check is passed; and delivering the whole in a form that an author who does not write code can use with a file that opens offline and with only two things, the instructions and the paper.
 - **Where this software falls short.** Its relations have no type (supports, opposes) and no direction. It cannot span several papers. The quality of the relations a language model makes cannot be guaranteed by the tool and depends on the author's review (see “7. Limitations”). No user study has been carried out.
 

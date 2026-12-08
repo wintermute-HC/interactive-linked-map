@@ -4,7 +4,7 @@
 
 [日本語](GUIDE.ja.md) · [Instructions for the AI](AI_INSTRUCTIONS.md) · [README](../README.md)
 
-This guide is for researchers who do not write programs. It shows how to turn your own paper into a map with Interactive Linked Map.
+This guide is for researchers who do not write programs. It shows how to use Interactive Linked Map to create a 2D Knowledge Graph Visualization of your own paper.
 
 ---
 

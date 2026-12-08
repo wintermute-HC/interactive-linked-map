@@ -4,7 +4,7 @@
 
 [English](GUIDE.md) · [AI への指示書](AI_INSTRUCTIONS.ja.md) · [説明書](../README.ja.md)
 
-この手引きは、プログラムを書かない研究者のためのものです。自分の論文を、Interactive Linked Map の地図にするまでの手順を示します。
+この手引きは、プログラムを書かない研究者のためのものです。Interactive Linked Map を使って、自分の論文の論証を2次元の地図（2D Knowledge Graph Visualization）にする手順を示します。
 
 ---
 
