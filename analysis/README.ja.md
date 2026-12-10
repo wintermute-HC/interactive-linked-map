@@ -4,14 +4,14 @@ Python 3.10以降と標準ライブラリで動作します。論述の読み取
 
 ## 架空論文で再現する
 
-[v1.2.0の見本ZIP](https://github.com/wintermute-HC/interactive-linked-map/releases/download/v1.2.0/Interactive_Linked_Map_v1.2.0.zip) をダウンロードし、展開せずに `analysis/` フォルダに置きます。そのフォルダから次を実行します。
+`analysis/` フォルダから次を実行します。ひな形はリポジトリ内の2D・3D見本を使います。
 
 ```sh
 mkdir -p build
 python3 step1_group_units_20261209.py --data example/sentence_units.json --concepts example/concepts.json --manuscript example/manuscript.txt --out build/concepts.json --sentences build/sentences.json
 python3 step2_assign_sentences_20261209.py --data build/concepts.json --sentences build/sentences.json --assign example/assign.json --manuscript example/manuscript.txt --out build/source_map.json --context-input-out build/context_evidence.json --coverage-out build/coverage.json --read-out build/read.json --uncovered-out build/uncovered.json
 python3 analyze_context_20261209.py --data build/source_map.json --evidence build/context_evidence.json --out build/context_map.json
-python3 render_views.py --data build/context_map.json --templates Interactive_Linked_Map_v1.2.0.zip --out build/linked_map.zip
+python3 render_views.py --data build/context_map.json --out build/linked_map.zip
 ```
 
 `build/linked_map.zip` を展開し、どちらかのHTMLをブラウザで開きます。見本は24の概念と36本の線を生成します。そのうち3件の論述のつながりは、順序・役割・根拠の原文行を共通JSONに記録します。

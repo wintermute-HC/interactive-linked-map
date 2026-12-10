@@ -10,11 +10,13 @@
 
 © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
 
-[English](README.md) · [導入の手引き](guide/GUIDE.ja.md) · [旧2D見本のHTML](demo/index.html) · [許諾書](LICENSE.md) · [引用のしかた](#引用のしかた) · [先行する仕事への謝辞とエール](#先行する仕事への謝辞とエール)
+[English](README.md) · [導入の手引き](guide/GUIDE.ja.md) · [旧2D見本のHTML](demo/legacy-2d.html) · [許諾書](LICENSE.md) · [引用のしかた](#引用のしかた) · [先行する仕事への謝辞とエール](#先行する仕事への謝辞とエール)
 
-**旧2D見本（ブラウザで開く）**　[GitHub Pages](https://wintermute-hc.github.io/interactive-linked-map/)
+**新版の見本をブラウザで開く**　[2D見本](https://wintermute-hc.github.io/interactive-linked-map/2D.html) · [3D見本](https://wintermute-hc.github.io/interactive-linked-map/3D.html)
 
-**従来の手順で、プログラムを書かずに自分の論文の地図を作るには**、[導入の手引き](guide/GUIDE.ja.md)に従う。AI に渡すのは、[指示書](guide/AI_INSTRUCTIONS.ja.md)と自分の論文の2つだけである。AI はその指示書のもとで地図のデータを書き出し、指示書の中に収めてあるひな形に入れ、組み立ての道具(`builder/builder.html`)が引用・参考文献・数値を一つずつ原稿の本文と照合し、直す必要のあるものが0になると、照合済みの地図を作る。この照合を通っていない地図には、左の窓にその旨が表示される。
+**プログラムを書かずに自分の論文を2D・3Dにするには**、[組み立ての道具](https://wintermute-hc.github.io/interactive-linked-map/builder/builder.html) と[導入の手引き](guide/GUIDE.ja.md#新版の2d3dを使う)を参照してください。
+
+**従来の単一ファイル2Dを作るには**、[従来版の手順](guide/GUIDE.ja.md#従来の単一ファイル2dの手順)に従う。AI に渡すのは、[従来2Dの指示書](guide/AI_INSTRUCTIONS.ja.md#従来の単一ファイル2d用)と自分の論文の2つだけである。AI はその指示書のもとで地図のデータを書き出し、指示書の中に収めてあるひな形に入れ、組み立ての道具(`builder/builder.html`)が引用・参考文献・数値を一つずつ原稿の本文と照合し、直す必要のあるものが0になると、照合済みの地図を作る。この照合を通っていない地図には、左の窓にその旨が表示される。
 
 **新しい原稿を共通の文脈解析に通すには**、[解析エンジンの使い方と架空論文での再現手順](analysis/README.ja.md)を参照してください。読解で示した根拠を原文と照合し、共通の解析データから、独立した2D・3DのHTMLを一つのZIPにまとめられます。
 
@@ -94,7 +96,7 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 
 **旧版 v1.1.0 以降の関係の分類。** 関係には二つの種類がある。一つは、論文が二つの単位を結び付けて述べた関係で、その箇所を引用として持ち、実線で描かれる。もう一つは、論文の構成による関係(`"kind": "structure"`)で、問いと方法、方法と結果、結果と考察、結果と結論、考察と結論、問いと結論の組に限って、二つを結び付けて述べた文がなくても結ぶことができる。こちらは両端の単位の文を1つずつ持ち、破線で描かれ、画面の上でも実線の関係と区別して示される。
 
-**新配布版の共通データ。** 二次元版と三次元版は同じ解析JSONを使う。確認した関係には、論述の方向、役割、根拠の箇所を追加できる。独立した[文脈解析エンジン](analysis/README.ja.md)で共通の地図を作る。従来の組み立ての道具と手引きは旧版の入力形式を説明している。
+**新配布版の共通データ。** 二次元版と三次元版は同じ解析JSONを使う。確認した関係には、論述の方向、役割、根拠の箇所を追加できる。独立した[文脈解析エンジン](analysis/README.ja.md)で共通の地図を作る。組み立ての道具と手引きは、新旧両方の形式に対応する。
 
 ---
 
@@ -136,7 +138,7 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 | 見本 | 版の識別 | 内容 |
 |---|---|---|
 | 旧2D見本 | [v1.1.2（2026年12月7日）](https://github.com/wintermute-HC/interactive-linked-map/blob/v1.1.2/docs/index.html) | 平面の地図。ピアノ音と論述の向きの表示はありません。 |
-| 旧3D見本 | [2026年12月8日追記の3D Edition](https://github.com/wintermute-HC/Interactive-Linked-Map_3D-Edition/blob/8960ab7c940a3f0cf20de0c3a8733baecc94aef4/3D-edition.ja.html) | 回転できる立体の地図にピアノ音を加えた版です。論述の向きの表示はありません。 |
+| 旧3D見本 | [2026年12月8日追記の3D Edition](https://wintermute-hc.github.io/interactive-linked-map/3D-edition.ja.html) | 回転できる立体の地図にピアノ音を加えた版です。論述の向きの表示はありません。 |
 | 新配布版 | [`v1.2.0`](https://github.com/wintermute-HC/interactive-linked-map/releases/tag/v1.2.0) | 同じ解析データから、個別に開ける2D・3Dの2本を生成。両版にピアノ音があり、確認した論述の方向と根拠を詳細欄に表示します。 |
 
 各HTMLの著作権表記の先頭に、版名と2D・3Dの区別を表示します。公開版のHTMLとZIP名には同じGitHubリリースタグを入れます。
@@ -161,7 +163,7 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 
 根拠とともに論述の方向を示せる箇所では、詳細欄にその関係を記します。たとえば、実験条件が要旨の主張の範囲を限定するのは本文の論述です。要旨の主張から実験条件へ移動するのは、読者が根拠を確かめる順序です。
 
-組み立ての道具（`builder/builder.html`）は、従来の形式の整合性と、引用の文字列が原稿にあるかを点検します。関係の読み取りが妥当かどうかは、引用箇所とその前後の本文に戻って確かめます。配置の計算は、二十からおよそ数百の単位の地図を想定しています。
+組み立ての道具（`builder/builder.html`）は、引用の文字列を原稿と照合し、新版では論述の根拠の原稿行と両端の概念も確認します。関係の読み取りが妥当かどうかは、引用箇所とその前後の本文に戻って確かめます。配置の計算は、二十からおよそ数百の単位の地図を想定しています。
 
 ---
 
@@ -171,11 +173,11 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 |---|---|
 | [見本のZIP](https://github.com/wintermute-HC/interactive-linked-map/releases/download/v1.2.0/Interactive_Linked_Map_v1.2.0.zip) | 同じ架空論文を表示する独立した `2D.html` と `3D.html` の2本 |
 | [`analysis/`](analysis/README.ja.md) | 2D・3D共通の文脈解析、根拠照合、HTMLの一括出力、架空論文の再現例 |
-| `src/interactive-linked-map.js` | 本体(英語の注記) |
-| `src/interactive-linked-map.ja.js` | 同じ本体(日本語の注記) |
-| `demo/index.html` | 架空の論文による見本。一つで完結した HTML ファイルで、インターネットに接続せずにブラウザで開ける。内容と参考文献はすべて架空 |
-| `docs/index.html` | `demo/index.html` の写し。動く見本として公開している |
-| `template/linked_map_template.html` | 論文1本の地図のひな形。本体と画面を収め、データは印を付けた1か所にまとめてある |
+| `src/interactive-linked-map.js` | 従来版の描画コード（英語の注記） |
+| `src/interactive-linked-map.ja.js` | 従来版の描画コード（日本語の注記） |
+| `demo/index.html`, `demo/2D.html`, `demo/3D.html` | 新版の入口と、架空論文の2D・3D見本 |
+| `docs/` | 新版の見本とブラウザ用ビルダーのGitHub Pages公開版 |
+| [`template/`](template/README.md) | 新旧のひな形の案内 |
 | `builder/builder.html` | 組み立ての道具。地図のデータを原稿の本文と照合し、地図のファイルを作る。ブラウザの中だけで動き、何も送信せず、AI も使わない |
 | `guide/GUIDE.ja.md`、`guide/GUIDE.md` | プログラムを書かない研究者のための導入の手引き |
 | `guide/AI_INSTRUCTIONS.ja.md`、`guide/AI_INSTRUCTIONS.md` | 原稿と一緒に AI に渡す指示書。地図のデータの形式が書いてあり、末尾にはひな形の写しを収めてある |
@@ -184,7 +186,7 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 | `COPYRIGHT` | 著作権と利用の条件 |
 | `CITATION.cff` | 引用のための情報 |
 
-**本体の使い方。** 本体を読み込む前に、ページで `GROUPS`、`N`、`links`(`{source, target}` の id)、`byId`、任意の `MAP_OPTIONS` を用意し、最初の操作までに `select(id)`、`selected`、`section`、`render()` を用意する。本体は `nodeEls`、`linkEls`、`layoutStep()`、`drawPositions()`、`setView()`、`glideView()`、`view`、`toggle()` を用意する。完全な例は `demo/index.html` を参照。
+**本体の使い方。** 本体を読み込む前に、ページで `GROUPS`、`N`、`links`(`{source, target}` の id)、`byId`、任意の `MAP_OPTIONS` を用意し、最初の操作までに `select(id)`、`selected`、`section`、`render()` を用意する。本体は `nodeEls`、`linkEls`、`layoutStep()`、`drawPositions()`、`setView()`、`glideView()`、`view`、`toggle()` を用意する。従来版の実装例は `demo/legacy-2d.html` を参照。
 
 ---
 

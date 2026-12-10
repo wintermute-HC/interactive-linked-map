@@ -10,11 +10,13 @@ A paper’s questions, claims, and evidence are arranged in two or three dimensi
 
 © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
 
-[日本語](README.ja.md) · [Getting started](guide/GUIDE.md) · [Earlier 2D demo HTML](demo/index.html) · [License](LICENSE.md) · [How to cite](#how-to-cite) · [Thanks and good wishes to the work that came before](#thanks-and-good-wishes-to-the-work-that-came-before)
+[日本語](README.ja.md) · [Getting started](guide/GUIDE.md) · [Earlier 2D demo HTML](demo/legacy-2d.html) · [License](LICENSE.md) · [How to cite](#how-to-cite) · [Thanks and good wishes to the work that came before](#thanks-and-good-wishes-to-the-work-that-came-before)
 
-**Earlier 2D demo in the browser** [GitHub Pages](https://wintermute-hc.github.io/interactive-linked-map/)
+**Open the current demos in your browser** [2D demo](https://wintermute-hc.github.io/interactive-linked-map/2D.html) · [3D demo](https://wintermute-hc.github.io/interactive-linked-map/3D.html)
 
-**To make a map of your own paper using the earlier no-code workflow**, follow the [getting-started guide](guide/GUIDE.md). You give an AI two things, the [instructions](guide/AI_INSTRUCTIONS.md) and your paper. Under those instructions the AI writes out the map data and puts it into the template kept inside the instructions; the builder (`builder/builder.html`) then compares every quotation, reference, and number with the text of your manuscript and, when nothing is left to fix, builds the checked map. A map that has not passed this check says so in its left panel.
+**To make 2D and 3D maps of your own paper without writing code**, use the [browser builder](https://wintermute-hc.github.io/interactive-linked-map/builder/builder.html) and [getting-started guide](guide/GUIDE.md#start-with-the-current-2d-and-3d-edition).
+
+**For the earlier single-file 2D workflow**, follow the [earlier 2D section](guide/GUIDE.md#earlier-single-file-2d-workflow). You give an AI two things, the [earlier 2D instructions](guide/AI_INSTRUCTIONS.md#earlier-single-file-2d-edition) and your paper. Under those instructions the AI writes out the map data and puts it into the template kept inside the instructions; the builder (`builder/builder.html`) then compares every quotation, reference, and number with the text of your manuscript and, when nothing is left to fix, builds the checked map. A map that has not passed this check says so in its left panel.
 
 **To use the shared analysis with a new manuscript**, follow the [analysis engine and reproducible example](analysis/README.md). The engine checks the reading annotations against the source text, creates one shared map, and lets you export standalone 2D and 3D views in one ZIP.
 
@@ -94,7 +96,7 @@ Node size is derived, not declared: a node's radius grows with its number of rel
 
 **Relation categories in the earlier format, from v1.1.0.** There are two kinds of relation. One is a relation that the paper states by naming the two nodes together; it carries that passage as its quotation and is drawn as a solid line. The other is a relation from the structure of the paper (`"kind": "structure"`), which may join two nodes even when no sentence states them together, but only for the pairs question–method, method–result, result–discussion, result–conclusion, discussion–conclusion, and question–conclusion. It carries one sentence of each of the two nodes, is drawn as a dashed line, and is shown apart from the stated relations in the interface.
 
-**Shared data in the new distribution.** Both editions use one analysis JSON. A reviewed relation can record the direction and role of an argument and the relevant source passage. The existing builder and getting-started guide document the earlier input format.
+**Shared data in the new distribution.** Both editions use one analysis JSON. A reviewed relation can record the direction and role of an argument and the relevant source passage. The browser builder and getting-started guide support both workflows.
 
 ---
 
@@ -136,7 +138,7 @@ The demo uses a fictional research paper in Japanese, *Morning Light in a Small 
 | Demo | Version | What it includes |
 |---|---|---|
 | Earlier 2D demo | [v1.1.2, 7 December 2026](https://github.com/wintermute-HC/interactive-linked-map/blob/v1.1.2/docs/index.html) | A planar map, without piano sound or argument directions. |
-| Earlier 3D demo | [3D Edition announced on 8 December 2026](https://github.com/wintermute-HC/Interactive-Linked-Map_3D-Edition/blob/8960ab7c940a3f0cf20de0c3a8733baecc94aef4/3D-edition.html) | A rotatable map with piano sound. It does not display the direction of the argument. |
+| Earlier 3D demo | [3D Edition announced on 8 December 2026](https://wintermute-hc.github.io/interactive-linked-map/3D-edition.html) | A rotatable map with piano sound. It does not display the direction of the argument. |
 | New distribution | [`v1.2.0`](https://github.com/wintermute-HC/interactive-linked-map/releases/tag/v1.2.0) | Standalone 2D and 3D editions built from the same analysis. Both include piano sound and show the direction and evidence behind reviewed connections in the detail panel. |
 
 The copyright line in each HTML identifies its version and edition. Published builds use the same GitHub release tag in both HTML files and in the ZIP filename.
@@ -161,7 +163,7 @@ The lines on the map show connections between points in the paper. Solid lines m
 
 Where the direction of the argument can be grounded in the text, the detail panel explains it. For example, an experimental condition can qualify a claim made in the abstract. A reader may move from the abstract to that condition to check the evidence.
 
-The builder (`builder/builder.html`) checks the earlier input format and whether its quotations occur in the manuscript. To assess an interpretation, return to the passage and its context. The layout was designed for maps ranging from around twenty units to a few hundred.
+The builder (`builder/builder.html`) checks quotations against the manuscript. For a context map it also checks the cited line ranges and the endpoint concepts. To assess an interpretation, return to the passage and its context. The layout was designed for maps ranging from around twenty units to a few hundred.
 
 ---
 
@@ -171,11 +173,11 @@ The builder (`builder/builder.html`) checks the earlier input format and whether
 |---|---|
 | [Demo ZIP](https://github.com/wintermute-HC/interactive-linked-map/releases/download/v1.2.0/Interactive_Linked_Map_v1.2.0.zip) | Standalone `2D.html` and `3D.html` files for the same fictional paper |
 | [`analysis/`](analysis/README.md) | Shared context analysis, evidence checks, offline 2D/3D exporter, and fictional example |
-| `src/interactive-linked-map.js` | The engine (English comments) |
-| `src/interactive-linked-map.ja.js` | The same engine with Japanese comments |
-| `demo/index.html` | A demonstration with a fictional sample paper. A single, self-contained HTML file that opens in a browser without a network connection. All content and references in it are invented. |
-| `docs/index.html` | A copy of `demo/index.html`, published as the live demo |
-| `template/linked_map_template.html` | Template for the map of one paper: the engine and the page, with the data in a single marked block |
+| `src/interactive-linked-map.js` | Earlier layout engine (English comments) |
+| `src/interactive-linked-map.ja.js` | Earlier layout engine (Japanese comments) |
+| `demo/index.html`, `demo/2D.html`, `demo/3D.html` | Demo landing page and standalone 2D and 3D maps of a fictional paper |
+| `docs/` | GitHub Pages copies of the current demos and browser builder |
+| [`template/`](template/README.md) | Current and earlier HTML templates |
 | `builder/builder.html` | The builder: checks map data against the text of a manuscript and builds the map file. Runs in the browser; sends nothing and uses no AI |
 | `guide/GUIDE.md`, `guide/GUIDE.ja.md` | Getting-started guide for researchers who do not write programs |
 | `guide/AI_INSTRUCTIONS.md`, `guide/AI_INSTRUCTIONS.ja.md` | Instructions to give to an AI together with a manuscript. Each file also contains the format of the map data and, at its end, a copy of the template |
@@ -184,7 +186,7 @@ The builder (`builder/builder.html`) checks the earlier input format and whether
 | `COPYRIGHT` | Copyright and licensing notice |
 | `CITATION.cff` | Citation metadata |
 
-**Using the engine.** The page defines `GROUPS`, `N`, `links` (`{source, target}` ids), `byId`, and the optional `MAP_OPTIONS` before loading the engine, and `select(id)`, `selected`, `section`, and `render()` before the first user event. The engine provides `nodeEls`, `linkEls`, `layoutStep()`, `drawPositions()`, `setView()`, `glideView()`, `view`, and `toggle()`. See `demo/index.html` for a complete example.
+**Using the engine.** The page defines `GROUPS`, `N`, `links` (`{source, target}` ids), `byId`, and the optional `MAP_OPTIONS` before loading the engine, and `select(id)`, `selected`, `section`, and `render()` before the first user event. The engine provides `nodeEls`, `linkEls`, `layoutStep()`, `drawPositions()`, `setView()`, `glideView()`, `view`, and `toggle()`. See `demo/legacy-2d.html` for an example of the earlier layout.
 
 ---
 

@@ -37,12 +37,15 @@ def view_html(template, document, payload):
     if len(blocks) != 1:
         raise ValueError("expected one map data block in each HTML template")
     demo = json.loads(blocks[0].group())
-    if demo.get("paper", {}).get("badge") not in DEMO_BADGE:
+    if (demo.get("paper", {}).get("badge") not in DEMO_BADGE
+            and demo.get("paper", {}).get("badge") != "架空論文・解析試作"):
         raise ValueError("use the unmodified public v1.2.0 sample ZIP as the template")
     html, count = DATA_BLOCK.subn(lambda _: payload, template)
     if count != 1 or json.loads(DATA_BLOCK.search(html).group()) != document:
         raise ValueError("could not verify the embedded map")
     controls = Path(__file__).with_name("view_analysis_controls.js").read_text(encoding="utf-8")
+    if controls in html:
+        return html
     html, count = re.subn(r"<script>\s*\(\(\) => \{\s*const box=document\.createElement\('section'\);"
                           r"\s*box\.id='analysis-controls';.*?</script>",
                           lambda _: "<script>\n" + controls + "\n</script>", html, flags=re.DOTALL)
@@ -52,15 +55,23 @@ def view_html(template, document, payload):
 
 
 def build_views(source, template_zip, output):
-    if output.resolve() in {source.resolve(), template_zip.resolve()}:
+    inputs = {source.resolve()}
+    if template_zip is not None:
+        inputs.add(template_zip.resolve())
+    if output.resolve() in inputs:
         raise ValueError("choose an output path separate from the input files")
     document = load_map(source)
     payload = json.dumps(document, ensure_ascii=False, separators=(",", ":"))
     payload = payload.replace("<", r"\u003c").replace("\u2028", r"\u2028").replace("\u2029", r"\u2029")
-    with ZipFile(template_zip) as templates:
-        if sorted(templates.namelist()) != sorted(VIEWS):
-            raise ValueError("the template ZIP must contain exactly 2D.html and 3D.html at its root")
-        pages = {name: view_html(templates.read(name).decode("utf-8"), document, payload) for name in VIEWS}
+    if template_zip is None:
+        directory = Path(__file__).resolve().parent.parent / "demo"
+        templates = {name: (directory / name).read_text(encoding="utf-8") for name in VIEWS}
+    else:
+        with ZipFile(template_zip) as archive:
+            if sorted(archive.namelist()) != sorted(VIEWS):
+                raise ValueError("the template ZIP must contain exactly 2D.html and 3D.html at its root")
+            templates = {name: archive.read(name).decode("utf-8") for name in VIEWS}
+    pages = {name: view_html(template, document, payload) for name, template in templates.items()}
 
     with NamedTemporaryFile(dir=output.parent, prefix=".ilm-", suffix=".zip", delete=False) as temporary:
         temporary_path = Path(temporary.name)
@@ -80,7 +91,7 @@ def build_views(source, template_zip, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True, help="context map from analyze_context_20261209.py")
-    parser.add_argument("--templates", type=Path, required=True, help="unmodified public v1.2.0 sample ZIP")
+    parser.add_argument("--templates", type=Path, help="optional public v1.2.0 sample ZIP; defaults to the current demos in the repository")
     parser.add_argument("--out", type=Path, required=True, help="output ZIP containing 2D.html and 3D.html")
     args = parser.parse_args()
     try:

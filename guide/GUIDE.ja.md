@@ -4,6 +4,21 @@
 
 [English](GUIDE.md) · [AI への指示書](AI_INSTRUCTIONS.ja.md) · [説明書](../README.ja.md)
 
+## 新版の2D・3Dを使う
+
+1. [2D見本](https://wintermute-hc.github.io/interactive-linked-map/2D.html)または[3D見本](https://wintermute-hc.github.io/interactive-linked-map/3D.html)を開きます。丸を選ぶと、つながる論点と根拠の原文が読めます。両方にピアノ音と音量調整があります。
+2. 自分の論文を使うには、UTF-8の原稿本文と文脈地図のJSONを用意します。[AIへの指示書](AI_INSTRUCTIONS.ja.md#新版の2d3d用)にJSONの作り方があります。原稿を外部のAIに渡すのは、そのサービスへの共有を許可できる場合に限ります。
+3. [ブラウザの組み立ての道具](https://wintermute-hc.github.io/interactive-linked-map/builder/builder.html)を開き、原稿とJSONを読み込んで「照合する」を押します。赤の項目を直し、黄の項目と関係の解釈を原文で確認します。
+4. 「2D・3DのZIPを保存」を押して展開します。中の `2D.html` と `3D.html` をそれぞれブラウザで開けます。HTMLには原稿の引用が入るため、公開範囲を確認してから共有します。
+
+オフラインで使う場合は[ソース一式のZIP](https://github.com/wintermute-HC/interactive-linked-map/archive/refs/heads/main.zip)を展開し、同じフォルダにある補助ファイルと一緒に `builder/builder.html` を開きます。照合はお使いのブラウザ内で行います。[Pythonの解析手順](../analysis/README.ja.md)では、原稿中の文の収録状況も点検し、注記した入力から共通JSONを作成できます。
+
+**先に動作を試す場合**は、[架空論文の本文](../analysis/example/manuscript.txt)と[文脈地図JSON](../sample/context_map.ja.json)を使ってください。
+
+## 従来の単一ファイル2Dの手順
+
+以下は従来版の手順です。同じ組み立ての道具に従来形式の地図を入れると、単一の2D HTMLを出力できます。
+
 この手引きは、プログラムを書かない研究者のためのものです。Interactive Linked Map を使って、自分の論文の論証を2次元の地図（2D Knowledge Graph Visualization）にする手順を示します。
 
 ---

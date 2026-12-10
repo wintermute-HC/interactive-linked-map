@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Linked Map — 3D</title>
+<meta name="generator" content="Interactive Linked Map 1.1.0">
+<!-- Interactive Linked Map — template for one paper. A single file that opens without a network connection.
+     Program © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
+     Noncommercial use: PolyForm Noncommercial License 1.0.0. Commercial use: contact@interscale-inc.com
+     The data of the map (the block marked EDIT ONLY THIS BLOCK) belongs to the author of the paper. -->
+<style>
+/* Layout: full-screen map + legend/section card (top left) + detail card (bottom right) */
+:root{
+  color-scheme:dark;
+  --bg:#0f1420; --bg2:#141b2b; --panel:rgba(22,29,46,.92); --line:#2a3550; --line2:#3a4766;
+  --text:#e6eaf3; --muted:#93a0bb; --faint:#5d6a86; --focus:#facc15;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --serif:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.6;overflow:hidden}
+#stage{position:fixed;inset:0;background:var(--bg)}
+svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+svg:active{cursor:grabbing}
+.link{stroke:var(--line2);stroke-opacity:.32;stroke-width:1.1px;transition:stroke-opacity .25s,stroke-width .25s}
+.link.on{stroke:#e6eaf3;stroke-opacity:.9;stroke-width:2.2px}
+.link.off{stroke-opacity:.12}
+.node{cursor:pointer}
+.node circle{stroke:#fff;stroke-width:1.5px;transition:opacity .25s,stroke-width .25s}
+.node text{font-family:var(--sans);font-weight:700;fill:#fff;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px;stroke-linejoin:round}
+.node text.sec{font-family:var(--mono);font-weight:500;font-size:9px;fill:#0f1420;stroke:none}
+.node text.en{font-family:var(--mono);font-weight:400;font-size:9px;fill:#e8ecf5}
+.node.off{opacity:.42}
+.node.on circle{stroke-width:2.5px}
+.node.sel circle{stroke-width:3.2px}
+.node.hidden-group{opacity:.3}
+.card{position:fixed;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#info{left:16px;top:16px;width:318px;max-width:calc(100vw - 32px);padding:16px 18px;z-index:3;max-height:calc(100vh - 120px);overflow:auto;box-sizing:border-box}
+#info h1{font-family:var(--serif);font-weight:800;font-size:20px;letter-spacing:.02em;margin:0;color:#fff;line-height:1.35;text-wrap:balance}
+#info .sub{font-family:var(--serif);font-weight:600;font-size:12.5px;color:var(--muted);margin:2px 0 8px;line-height:1.5}
+#info p{margin:0 0 8px;color:var(--muted);font-size:12px}
+.hint{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--muted);margin:2px 0}
+kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--line2);border-radius:4px;padding:1px 6px;color:var(--text);background:var(--bg2)}
+.lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--muted);margin:12px 0 5px;font-weight:500}
+#legend{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}
+.lg{display:flex;align-items:center;gap:7px;font-size:12px;cursor:pointer;user-select:none;padding:2px 4px;border-radius:5px;border:1px solid transparent;background:none;color:var(--text);font-family:var(--sans);text-align:left}
+.lg:hover{border-color:var(--line)}
+.lg.off{opacity:.35;text-decoration:line-through}
+.lg i{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 8px var(--c)}
+#secs{display:flex;flex-wrap:wrap;gap:4px}
+.sb{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:5px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);cursor:pointer}
+.sb:hover{border-color:var(--muted)}
+.sb.all{border-color:var(--muted)}
+.sb.act{background:var(--focus);border-color:var(--focus);color:#0f1420;font-weight:500}
+#secname{font-size:11.5px;color:var(--muted);margin-top:5px;min-height:1.6em}
+#search{width:100%;box-sizing:border-box;background:var(--bg2);border:1px solid var(--line);border-radius:6px;color:var(--text);font-family:var(--sans);font-size:13px;padding:7px 10px;margin-top:10px}
+#search:focus,.chip:focus-visible,.lg:focus-visible,.sb:focus-visible,.step button:focus-visible,.secchip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#detail{right:16px;bottom:16px;width:380px;max-width:calc(100vw - 32px);max-height:min(62vh,560px);overflow:auto;padding:16px 18px;z-index:3;box-sizing:border-box}
+#detail h2{font-family:var(--serif);font-weight:800;font-size:18px;margin:0;color:var(--c,#fff);line-height:1.4}
+#detail .en{font-family:var(--mono);font-size:11px;color:var(--muted);margin:2px 0 8px}
+#detail .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.04em;padding:2px 7px;border-radius:4px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
+.tag.g{color:#0f1420;background:var(--c);border-color:var(--c);font-weight:500}
+.secchip{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:4px;background:var(--bg2);border:1px solid var(--line2);color:var(--text);cursor:pointer}
+.secchip:hover{border-color:var(--focus)}
+#detail .desc{font-size:13.5px;line-height:1.8;margin:0 0 12px}
+#detail .num{font-family:var(--mono);font-size:12px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:0 0 12px;line-height:1.7;white-space:pre-wrap;font-variant-numeric:tabular-nums}
+#detail h3{font-size:11px;letter-spacing:.08em;color:var(--muted);margin:12px 0 6px;font-family:var(--mono);font-weight:500}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--cc);color:var(--text);background:transparent;cursor:pointer;font-family:var(--sans)}
+.chip:hover{background:var(--cc);color:#0f1420}
+.bib{padding-left:20px;font-size:11.5px;line-height:1.7;overflow-wrap:anywhere}.bib li{margin-bottom:7px}.bib a,.paperlink{color:#93c5fd}.step{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.step button{width:28px;height:28px;border-radius:6px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font-size:16px;cursor:pointer;font-family:var(--mono)}
+.step b{font-family:var(--mono);color:var(--text);min-width:1.2em;text-align:center}
+#detail .empty{color:var(--muted);font-size:13px;margin:0}
+#count{position:fixed;left:16px;bottom:34px;font-family:var(--mono);font-size:11px;color:var(--faint);z-index:2}
+#copyright{position:fixed;left:16px;bottom:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;color:var(--muted);z-index:2;user-select:text}
+@media (max-width:640px){
+  #info{width:auto;right:16px;padding:12px 14px;max-height:34vh}
+  #info p.lead,#info .hint{display:none}
+  #secs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:4px}
+  .sb{flex:none}
+  #detail{left:16px;right:16px;width:auto;max-height:40vh}
+  #count{display:none}
+}
+@media (prefers-reduced-motion:reduce){.link,.node circle{transition:none}}
+
+#info .demo{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:#0f1420;background:var(--focus);border-radius:4px;padding:1px 6px;margin-bottom:6px}
+#fatal{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 48px));background:#1f2937;color:#fff;border:1px solid #f87171;border-radius:10px;padding:18px 20px;font-size:14px;line-height:1.7;box-shadow:0 10px 30px rgba(0,0,0,.5);overflow-wrap:anywhere}
+#fatal p{margin:8px 0 0}#fatal .help{color:#cbd5e1;font-size:12.5px}
+#detail blockquote.src{margin:0 0 8px;padding:2px 0 2px 10px;border-left:2px solid var(--c,#64748b);font-size:12px;line-height:1.7;color:var(--text);opacity:.9;overflow-wrap:anywhere}
+#detail blockquote.src small{color:var(--muted);font-family:var(--mono);font-size:10.5px;white-space:nowrap}
+#detail .vb{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin:-6px 0 12px}
+#detail .rel{margin:0 0 10px}#detail .rel .chip{margin-bottom:5px}
+.bib.plain{list-style:none;padding-left:0}
+#checked{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:8px}
+.link.st{stroke-dasharray:6 5}
+.chip.st{border-style:dashed}
+#detail .stn{font-size:11.5px;line-height:1.6;color:var(--muted);margin:0 0 8px}
+#checked.un{font-family:var(--sans);font-size:12px;line-height:1.6;color:#0f1420;background:var(--focus);border-radius:6px;padding:6px 9px}
+#checked .apv{display:block;margin-top:6px;font-family:var(--sans);font-size:12px;font-weight:600;color:#0f1420;background:#fff;border:1px solid #0f1420;border-radius:5px;padding:4px 10px;cursor:pointer}
+#checked .apv:hover,#checked .apv:focus-visible{background:#0f1420;color:#fff}
+#checked .undo{margin-left:8px;font:inherit;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+</style>
+
+<style>
+#spatial-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.spatial-view #svg{position:absolute;inset:0}
+.spatial-view #svg .node.off{opacity:.82}
+.spatial-gl #svg .link{stroke-opacity:0}
+.spatial-gl #svg .node circle{fill:transparent;stroke:transparent;pointer-events:all}
+.spatial-gl #svg .node.sel circle{stroke:#fff;stroke-width:1.7;fill:none}
+.spatial-view #svg .node text.sec{fill:#fff;stroke:#182239;stroke-width:1.7px;font-weight:700}
+#orbit-controls{position:fixed;right:16px;top:64px;z-index:5;display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);font:12px var(--sans)}
+#orbit-controls strong{padding-right:4px;color:#facc15}
+#orbit-controls button{min-width:25px;padding:4px;color:var(--text);border-radius:4px;border:1px solid var(--line2);background:var(--bg2);cursor:pointer}
+@media(max-width:680px){.spatial-view #info{top:105px;max-height:26vh}}
+</style>
+</head>
+
+<body>
+
+<div id="fatal" role="alert" hidden></div>
+<div id="stage"><svg id="svg" role="group" aria-label="Linked map"></svg></div>
+
+<section id="info" class="card" aria-label="Legend and controls">
+  <div class="demo" id="pbadge" hidden></div>
+  <h1 id="ptitle"></h1>
+  <div class="sub" id="psub"></div>
+  <p class="lead" id="plead"></p>
+  <div class="hint"><kbd id="h_drag"></kbd><span id="t_drag"></span></div>
+  <div class="hint"><kbd id="h_scroll"></kbd><span id="t_scroll"></span></div>
+  <div class="hint"><kbd id="h_space"></kbd><span id="t_space"></span></div>
+  <div class="hint" id="l_st" hidden><svg style="width:34px;height:8px;flex:none;cursor:default" aria-hidden="true"><line x1="1" y1="4" x2="33" y2="4" class="link st on"/></svg><span id="t_st"></span></div>
+  <div class="lbl" id="l_cats"></div>
+  <div id="legend" role="group"></div>
+  <div class="lbl" id="l_filt"></div>
+  <div id="secs" role="group"></div>
+  <div id="secname"></div>
+  <input id="search" type="search">
+  <div id="checked"></div>
+</section>
+
+<aside id="detail" class="card" aria-live="polite"></aside>
+<div id="count"></div>
+<div id="copyright">Interactive Linked Map v1.2.0 (3D) · © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved</div>
+
+<script>
+/* Shows a readable message instead of a blank screen when the data has a mistake. Do not edit. */
+window.addEventListener("error", function(e){
+  if (window.__fatalShown) return;
+  var b = document.getElementById("fatal"); if (!b) return;
+  var ja = (navigator.language || "").indexOf("ja")===0;
+  b.textContent = (ja ? "データに誤りがあるため、地図を表示できません。「EDIT ONLY THIS BLOCK」と書かれた範囲に、かっこ・引用符・カンマの抜けがないか確かめてください。組み立ての道具(builder/builder.html)を使うと、この誤りは起きません。 [" : "This map cannot be shown because its data has a mistake. Check the block marked EDIT ONLY THIS BLOCK for a missing bracket, quotation mark, or comma. The builder (builder/builder.html) avoids this kind of mistake. [") + (e.message || "error") + "]";
+  b.hidden = false; window.__fatalShown = true;
+});
+</script>
+<script>
+/* ======================= EDIT ONLY THIS BLOCK =======================
+   The data of the map. Replace everything between MAP_DATA_BEGIN and MAP_DATA_END with your own data.
+   The builder (builder/builder.html) does this for you after checking the data against your manuscript.
+   The format is described in guide/AI_INSTRUCTIONS.md. Do not change anything outside this block.
+   地図のデータ。MAP_DATA_BEGIN と MAP_DATA_END のあいだを、自分のデータに置き換える。
+   組み立ての道具(builder/builder.html)を使うと、原稿と照合したうえで自動で入る。この範囲の外は変えない。 */
+const MAP_DATA = /*MAP_DATA_BEGIN*/{"format":"interactive-linked-map/1","lang":"ja","paper":{"title":"小さな中庭の朝の光","subtitle":"架空論文から組み立てた2D・3D共通の論証地図","badge":"架空論文・解析試作","lead":"ノードを選ぶと、その根拠の文と、直接つながるノードが右欄に表示されます。"},"sections":[{"id":"前書き","title":"見本の位置づけ"},{"id":"要旨","title":"要旨"},{"id":"1","title":"はじめに"},{"id":"2","title":"方法"},{"id":"3","title":"結果"},{"id":"4","title":"考察"},{"id":"5","title":"結論"}],"references":{"1":"[1] 例示A. 集合住宅の中庭(架空). 場所の見本誌. 2019;3:1-12.","2":"[2] 例示B, 例示C. 小さな外部空間におけるベンチの利用と眺め(架空). 見本評論. 2017;8:20-31.","3":"[3] 例示K. 一日のうちに姿を変える場所(架空). 見本理論論集. 2014;2:9-21."},"nodes":[{"id":"question","group":"question","label":"光の動きで着席を予測できるか","role":"","sections":["1","要旨"],"description":"小さな植栽の中庭で、朝の日ざしが人の座る場所を決めるのかを問う。","quotes":[{"section":"要旨","text":"小さな植栽の中庭で、朝の日ざしが人の座る場所を決めるのかを問う。"},{"section":"1","text":"本稿は、日だまりを、朝のあいだに動いていく一つの場所として扱う[3]。"},{"section":"1","text":"本稿の問いは、朝の日ざしの動きが、人の座る場所を予測するかどうかである。"}],"refs":["3"],"note":""},{"id":"measured","group":"method","label":"着席と日照を同時に記録","role":"","sections":["要旨","1","2"],"description":"平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。","quotes":[{"section":"要旨","text":"平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。"},{"section":"1","text":"しかし、座る場所と日ざしを同時に測ってはいない。"},{"section":"2","text":"観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。"},{"section":"2","text":"床を1 m角の区画に分け、観察のたびに、各区画が日なたか日陰かを記した。"}],"refs":[],"note":""},{"id":"frequency","group":"result","label":"日なたで着席が1.8倍","role":"","sections":["3","要旨"],"description":"晴れた日には、人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。","quotes":[{"section":"要旨","text":"晴れた日には、人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。"},{"section":"3","text":"人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。"}],"refs":[],"note":""},{"id":"overcast","group":"result","label":"曇天では傾向が消える","role":"","sections":["3","要旨"],"description":"曇りの日には、この傾向は消えた。","quotes":[{"section":"要旨","text":"曇りの日には、この傾向は消えた。"},{"section":"3","text":"曇りの4日間にはこの傾向は消え、固定のベンチは椅子と同じ程度に使われた。"}],"refs":[],"note":""},{"id":"conclusion","group":"question","label":"晴れた朝は光に従う","role":"","sections":["5","要旨"],"description":"この中庭では、晴れた朝、人はベンチではなく光に従った。","quotes":[{"section":"要旨","text":"人はベンチではなく光に従う、と結論する。"},{"section":"5","text":"この中庭では、晴れた朝、人はベンチではなく光に従った。"},{"section":"5","text":"動かせる座席がそれを可能にした。"}],"refs":[],"note":""},{"id":"shortuses","group":"background","label":"中庭での短い滞在","role":"","sections":["1"],"description":"集合住宅の小さな中庭は毎日使われており、その多くは短い滞在である[1]。","quotes":[{"section":"1","text":"集合住宅の小さな中庭は毎日使われており、その多くは短い滞在である[1]。"}],"refs":["1"],"note":""},{"id":"prior","group":"background","label":"ベンチと眺めによる説明","role":"","sections":["1"],"description":"先行研究は、人の座る場所をベンチの位置と眺めによって説明してきた[2]。","quotes":[{"section":"1","text":"先行研究は、人の座る場所をベンチの位置と眺めによって説明してきた[2]。"},{"section":"1","text":"しかし、座る場所と日ざしを同時に測ってはいない。"}],"refs":["2"],"note":""},{"id":"gap","group":"method","label":"日照と着席の同時測定がない","role":"","sections":["1"],"description":"しかし、座る場所と日ざしを同時に測ってはいない。","quotes":[{"section":"1","text":"しかし、座る場所と日ざしを同時に測ってはいない。"}],"refs":[],"note":""},{"id":"sunpatch","group":"concept","label":"日だまりを動く場所とみなす","role":"","sections":["1","3"],"description":"本稿は、日だまりを、朝のあいだに動いていく一つの場所として扱う[3]。","quotes":[{"section":"1","text":"本稿は、日だまりを、朝のあいだに動いていく一つの場所として扱う[3]。"},{"section":"3","text":"晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"}],"refs":["3"],"note":""},{"id":"site","group":"method","label":"東に開く植栽の中庭","role":"","sections":["2","1"],"description":"対象は、間口12 m、奥行9 mの植栽の中庭で、三方を4階建ての住棟に囲まれ、東に開いている。","quotes":[{"section":"1","text":"集合住宅の小さな中庭は毎日使われており、その多くは短い滞在である[1]。"},{"section":"2","text":"対象は、間口12 m、奥行9 mの植栽の中庭で、三方を4階建ての住棟に囲まれ、東に開いている。"}],"refs":["1"],"note":""},{"id":"seating","group":"method","label":"固定席と可動席の構成","role":"","sections":["2"],"description":"固定のベンチが2基、動かせる椅子が8脚ある。","quotes":[{"section":"2","text":"固定のベンチが2基、動かせる椅子が8脚ある。"}],"refs":[],"note":""},{"id":"bench","group":"method","label":"2基の固定ベンチ","role":"","sections":["2","1","3"],"description":"固定のベンチが2基、動かせる椅子が8脚ある。","quotes":[{"section":"1","text":"先行研究は、人の座る場所をベンチの位置と眺めによって説明してきた[2]。"},{"section":"2","text":"固定のベンチが2基、動かせる椅子が8脚ある。"},{"section":"3","text":"曇りの4日間にはこの傾向は消え、固定のベンチは椅子と同じ程度に使われた。"}],"refs":["2"],"note":""},{"id":"observer","group":"method","label":"1名で14日間観察","role":"","sections":["2","要旨","4"],"description":"観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。","quotes":[{"section":"要旨","text":"平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。"},{"section":"2","text":"観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。"},{"section":"2","text":"14日のうち10日は晴れ、4日は曇りであった。"},{"section":"4","text":"対象は一つの場所、一つの季節、一人の観察者に限られる。"}],"refs":[],"note":""},{"id":"interval","group":"method","label":"7時から12時まで毎時観察","role":"","sections":["2"],"description":"観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。","quotes":[{"section":"2","text":"観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。"}],"refs":[],"note":""},{"id":"weather","group":"method","label":"晴れ10日・曇り4日","role":"","sections":["2"],"description":"14日のうち10日は晴れ、4日は曇りであった。","quotes":[{"section":"2","text":"14日のうち10日は晴れ、4日は曇りであった。"}],"refs":[],"note":""},{"id":"grid","group":"method","label":"1 m角の区画で日照を判定","role":"","sections":["2"],"description":"床を1 m角の区画に分け、観察のたびに、各区画が日なたか日陰かを記した。","quotes":[{"section":"2","text":"床を1 m角の区画に分け、観察のたびに、各区画が日なたか日陰かを記した。"}],"refs":[],"note":""},{"id":"shift","group":"result","label":"晴天のよく使われる区画が移動","role":"","sections":["3"],"description":"晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。","quotes":[{"section":"3","text":"晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"}],"refs":[],"note":""},{"id":"chairs","group":"result","label":"椅子を日なたへ移動","role":"","sections":["3"],"description":"動かせる椅子は、84回の観察のうち63回で日なたへ運ばれていた。","quotes":[{"section":"3","text":"動かせる椅子は、84回の観察のうち63回で日なたへ運ばれていた。"}],"refs":[],"note":""},{"id":"parity","group":"result","label":"曇天でのベンチと椅子の利用","role":"","sections":["3","要旨"],"description":"曇りの4日間にはこの傾向は消え、固定のベンチは椅子と同じ程度に使われた。","quotes":[{"section":"要旨","text":"曇りの日には、この傾向は消えた。"},{"section":"3","text":"曇りの4日間にはこの傾向は消え、固定のベンチは椅子と同じ程度に使われた。"}],"refs":[],"note":""},{"id":"interpret","group":"discussion","label":"家具より光に基づく場所の読み","role":"","sections":["4"],"description":"この結果は、人が中庭を家具によってではなく光によって読んでいることを示唆する。","quotes":[{"section":"4","text":"この結果は、人が中庭を家具によってではなく光によって読んでいることを示唆する。"},{"section":"4","text":"したがって設計は、座席の位置を決める前に、朝の日ざしの通り道に従うべきである。"}],"refs":[],"note":""},{"id":"design","group":"discussion","label":"日ざしの通り道から座席を考える","role":"","sections":["4"],"description":"したがって設計は、座席の位置を決める前に、朝の日ざしの通り道に従うべきである。","quotes":[{"section":"4","text":"したがって設計は、座席の位置を決める前に、朝の日ざしの通り道に従うべきである。"}],"refs":[],"note":""},{"id":"limits","group":"discussion","label":"一地点・一季節・観察者1名","role":"","sections":["4"],"description":"本研究には明らかな限界がある。","quotes":[{"section":"4","text":"本研究には明らかな限界がある。"},{"section":"4","text":"対象は一つの場所、一つの季節、一人の観察者に限られる。"}],"refs":[],"note":""},{"id":"mobility","group":"concept","label":"可動席が選択を可能にする","role":"","sections":["5","2","3"],"description":"動かせる座席がそれを可能にした。","quotes":[{"section":"2","text":"固定のベンチが2基、動かせる椅子が8脚ある。"},{"section":"3","text":"動かせる椅子は、84回の観察のうち63回で日なたへ運ばれていた。"},{"section":"5","text":"動かせる座席がそれを可能にした。"}],"refs":[],"note":""},{"id":"sample","group":"background","label":"架空論文の位置づけ","role":"","sections":["前書き","要旨"],"description":"この論文は架空のものである。","quotes":[{"section":"前書き","text":"この論文は架空のものである。"},{"section":"前書き","text":"観察・数値・参考文献はすべて作りものであり、実在の原稿を使わずに Interactive Linked Map の道具を試すために用意した。"},{"section":"要旨","text":"平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。"}],"refs":[],"note":""}],"links":[{"from":"question","to":"measured","kind":"structure","quotes":[{"section":"1","text":"本稿の問いは、朝の日ざしの動きが、人の座る場所を予測するかどうかである。"},{"section":"要旨","text":"平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。"}]},{"from":"question","to":"gap","kind":"structure","quotes":[{"section":"要旨","text":"小さな植栽の中庭で、朝の日ざしが人の座る場所を決めるのかを問う。"},{"section":"1","text":"しかし、座る場所と日ざしを同時に測ってはいない。"}]},{"from":"weather","to":"overcast","kind":"structure","quotes":[{"section":"2","text":"14日のうち10日は晴れ、4日は曇りであった。"},{"section":"要旨","text":"曇りの日には、この傾向は消えた。"}]},{"from":"grid","to":"shift","kind":"structure","quotes":[{"section":"2","text":"床を1 m角の区画に分け、観察のたびに、各区画が日なたか日陰かを記した。"},{"section":"3","text":"晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"}]},{"from":"grid","to":"frequency","kind":"structure","quotes":[{"section":"2","text":"床を1 m角の区画に分け、観察のたびに、各区画が日なたか日陰かを記した。"},{"section":"3","text":"人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。"}]},{"from":"interval","to":"shift","kind":"structure","quotes":[{"section":"2","text":"観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。"},{"section":"3","text":"晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"}]},{"from":"frequency","to":"conclusion","kind":"structure","quotes":[{"section":"要旨","text":"晴れた日には、人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。"},{"section":"5","text":"この中庭では、晴れた朝、人はベンチではなく光に従った。"}]},{"from":"overcast","to":"conclusion","kind":"structure","quotes":[{"section":"要旨","text":"曇りの日には、この傾向は消えた。"},{"section":"5","text":"この中庭では、晴れた朝、人はベンチではなく光に従った。"}]},{"from":"shift","to":"conclusion","kind":"structure","quotes":[{"section":"3","text":"晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"},{"section":"5","text":"この中庭では、晴れた朝、人はベンチではなく光に従った。"}]},{"from":"shift","to":"interpret","kind":"structure","quotes":[{"section":"3","text":"晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"},{"section":"4","text":"この結果は、人が中庭を家具によってではなく光によって読んでいることを示唆する。"}]},{"from":"frequency","to":"limits","kind":"structure","quotes":[{"section":"要旨","text":"晴れた日には、人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。"},{"section":"4","text":"本研究には明らかな限界がある。"}]},{"from":"design","to":"conclusion","kind":"structure","quotes":[{"section":"4","text":"したがって設計は、座席の位置を決める前に、朝の日ざしの通り道に従うべきである。"},{"section":"要旨","text":"人はベンチではなく光に従う、と結論する。"}]},{"from":"chairs","to":"conclusion","kind":"structure","quotes":[{"section":"3","text":"動かせる椅子は、84回の観察のうち63回で日なたへ運ばれていた。"},{"section":"5","text":"この中庭では、晴れた朝、人はベンチではなく光に従った。"}]},{"from":"seating","to":"bench","quote":{"section":"2","text":"固定のベンチが2基、動かせる椅子が8脚ある。"}},{"from":"observer","to":"interval","quote":{"section":"2","text":"観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。"}},{"from":"measured","to":"sample","quote":{"section":"要旨","text":"平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。"}},{"from":"measured","to":"observer","quote":{"section":"要旨","text":"平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。"},"minor":true},{"from":"overcast","to":"parity","quote":{"section":"要旨","text":"曇りの日には、この傾向は消えた。"}},{"from":"shortuses","to":"site","quote":{"section":"1","text":"集合住宅の小さな中庭は毎日使われており、その多くは短い滞在である[1]。"}},{"from":"prior","to":"bench","quote":{"section":"1","text":"先行研究は、人の座る場所をベンチの位置と眺めによって説明してきた[2]。"}},{"from":"gap","to":"prior","quote":{"section":"1","text":"しかし、座る場所と日ざしを同時に測ってはいない。"},"minor":true},{"from":"gap","to":"measured","quote":{"section":"1","text":"しかし、座る場所と日ざしを同時に測ってはいない。"},"minor":true},{"from":"sunpatch","to":"question","quote":{"section":"1","text":"本稿は、日だまりを、朝のあいだに動いていく一つの場所として扱う[3]。"}},{"from":"seating","to":"mobility","quote":{"section":"2","text":"固定のベンチが2基、動かせる椅子が8脚ある。"}},{"from":"bench","to":"mobility","quote":{"section":"2","text":"固定のベンチが2基、動かせる椅子が8脚ある。"},"minor":true},{"from":"interval","to":"measured","quote":{"section":"2","text":"観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。"},"minor":true},{"from":"weather","to":"observer","quote":{"section":"2","text":"14日のうち10日は晴れ、4日は曇りであった。"},"minor":true},{"from":"grid","to":"measured","quote":{"section":"2","text":"床を1 m角の区画に分け、観察のたびに、各区画が日なたか日陰かを記した。"},"minor":true},{"from":"shift","to":"sunpatch","quote":{"section":"3","text":"晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"},"minor":true},{"from":"chairs","to":"mobility","quote":{"section":"3","text":"動かせる椅子は、84回の観察のうち63回で日なたへ運ばれていた。"},"minor":true},{"from":"parity","to":"bench","quote":{"section":"3","text":"曇りの4日間にはこの傾向は消え、固定のベンチは椅子と同じ程度に使われた。"},"minor":true},{"from":"design","to":"interpret","quote":{"section":"4","text":"したがって設計は、座席の位置を決める前に、朝の日ざしの通り道に従うべきである。"},"minor":true,"reading_flow":{"function":"transition","direction":["interpret","design"],"why":"考察で示された光の役割を、座席配置の設計上の提案へつなぐ。","quotes":[{"section":"4","text":"この結果は、人が中庭を家具によってではなく光によって読んでいることを示唆する。","first_line":18,"last_line":18},{"section":"4","text":"したがって設計は、座席の位置を決める前に、朝の日ざしの通り道に従うべきである。","first_line":18,"last_line":18}],"support":"explicit","cue":{"text":"したがって設計は","first_line":18,"last_line":18}}},{"from":"limits","to":"observer","quote":{"section":"4","text":"対象は一つの場所、一つの季節、一人の観察者に限られる。"},"minor":true},{"from":"mobility","to":"conclusion","quote":{"section":"5","text":"動かせる座席がそれを可能にした。"},"minor":true},{"from":"question","to":"conclusion","kind":"structure","quotes":[{"section":"1","text":"本稿の問いは、朝の日ざしの動きが、人の座る場所を予測するかどうかである。","first_line":9,"last_line":9},{"section":"5","text":"この中庭では、晴れた朝、人はベンチではなく光に従った。","first_line":21,"last_line":21}],"contextual":true,"minor":true,"reading_flow":{"function":"response","direction":["question","conclusion"],"why":"序論の問いに、結論が晴れた朝の条件を付けて答える。","quotes":[{"section":"1","text":"本稿の問いは、朝の日ざしの動きが、人の座る場所を予測するかどうかである。","first_line":9,"last_line":9},{"section":"5","text":"この中庭では、晴れた朝、人はベンチではなく光に従った。","first_line":21,"last_line":21}],"support":"inferred"}},{"from":"frequency","to":"interpret","kind":"structure","quotes":[{"section":"3","text":"人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。","first_line":15,"last_line":15},{"section":"4","text":"この結果は、人が中庭を家具によってではなく光によって読んでいることを示唆する。","first_line":18,"last_line":18}],"contextual":true,"minor":true,"reading_flow":{"function":"transition","direction":["frequency","interpret"],"why":"日なたへの着席頻度の観察から、光を手がかりとする場所の読みへ進む。","quotes":[{"section":"3","text":"人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。","first_line":15,"last_line":15},{"section":"4","text":"この結果は、人が中庭を家具によってではなく光によって読んでいることを示唆する。","first_line":18,"last_line":18}],"support":"inferred"}}],"analysis":{"base":[["question","measured"],["question","gap"],["weather","overcast"],["grid","shift"],["grid","frequency"],["interval","shift"],["frequency","conclusion"],["overcast","conclusion"],["shift","conclusion"],["shift","interpret"],["frequency","limits"],["design","conclusion"],["chairs","conclusion"],["seating","bench"],["observer","interval"]],"units":27},"context_analysis":{"format":"ilm-context-analysis/1","source_map_sha256":"438564f12293030f2c41bbb921aa6d25f88605b291cade77342c0be54d17b9f5","source_units":27,"reviewed_connections":3}}/*MAP_DATA_END*/;
+/* ======================= END OF THE BLOCK ======================= */
+</script>
+<script>
+/* Reads MAP_DATA (above) and prepares what the engine and the page need. Do not edit. */
+const STRS = {
+  en: {drag:"Drag", dragT:"Move a node / pan", scroll:"Scroll", scrollT:"Zoom", space:"Empty space", spaceT:"Clear selection and filter",
+       cats:"CATEGORIES", filt:"FILTER BY SECTION", search:"Search (words, or “ref 2”)", searchAria:"Search items",
+       none:"Select a node to see its description and related items here.", all:"All", clear:"Clear filter",
+       refs:"REFERENCES", src:"SOURCE TEXT", verbatim:"Taken from the paper as it stands", direct:"DIRECTLY CONNECTED", stated:"RELATIONS AS STATED IN THE TEXT", struct:"RELATIONS FROM THE STRUCTURE OF THE PAPER", stLegend:"Dashed line: a relation from the structure of the paper", structNote:"No sentence in the paper states these two together. The line follows the structure of the paper (question, method, result, discussion, conclusion). One sentence is shown for each end.", two:"TWO STEPS AWAY",
+       depth:"Depth of related items", shallower:"Shallower", deeper:"Deeper", items:"items", links:"links", section:"Section",
+       legendAria:"Toggle categories", secAria:"Filter by section", infoAria:"Legend and controls", mapAria:"Linked map",
+       checked:c=>`Quotes checked against the manuscript: ${c.quotes} (${c.on})`, unchecked:"Not yet checked against the manuscript. Check this file with the builder (builder/builder.html).", approve:"Approve the check (presenter)", approved:d=>`The presenter approved the check in this browser (${d}). The file itself is unchanged; to record the check in the file, use the builder.`, undo:"Undo",
+       errTitle:"This map cannot be shown because its data has a problem.", errHelp:"Check the data with the builder (builder/builder.html), or compare the block marked EDIT ONLY THIS BLOCK with the sample.",
+       eNoNodes:"There are no nodes.", eDup:id=>`The node id “${id}” is used more than once.`, eGroup:(id,g)=>`The node “${id}” uses the category “${g}”, which is not defined.`, eNoId:"A node has no id."},
+  ja: {drag:"ドラッグ", dragT:"丸を動かす/地図を動かす", scroll:"スクロール", scrollT:"拡大・縮小", space:"何もない所", spaceT:"選択と絞り込みを解く",
+       cats:"分類", filt:"節で絞り込む", search:"検索(語句、または「ref 2」)", searchAria:"項目を検索",
+       none:"丸を選ぶと、ここに説明とつながる項目が出ます。", all:"すべて", clear:"絞り込みを解く",
+       refs:"参考文献", src:"原文", verbatim:"論文の文をそのまま写したもの", direct:"直接つながる項目", stated:"本文に述べられた関係", struct:"論文の構成による関係", stLegend:"実線:本文の明示的な接続、破線:文脈からの解釈", structNote:"この二つを結び付けて述べた文は、論文にありません。論文の構成(問い・方法・結果・考察・結論)に沿って引いた線です。両端の文を1つずつ示します。", two:"二つ先の項目",
+       depth:"つながりをたどる深さ", shallower:"浅くする", deeper:"深くする", items:"項目", links:"本の線", section:"第",
+       legendAria:"分類の表示を切り替える", secAria:"節で絞り込む", infoAria:"凡例と操作", mapAria:"紐付き図",
+       checked:c=>`原文と照合した引用:${c.quotes}件(${c.on})`, unchecked:"まだ原稿と照合していません。組み立ての道具(builder/builder.html)で、このファイルを照合してください。", approve:"照合を承認する(発表者)", approved:d=>`発表者が、このブラウザで照合を承認しました(${d})。ファイルそのものは変わりません。ファイルに照合を記録するには、組み立ての道具を使ってください。`, undo:"取り消す",
+       errTitle:"データに誤りがあるため、地図を表示できません。", errHelp:"組み立ての道具(builder/builder.html)で照合するか、「EDIT ONLY THIS BLOCK」と書かれた範囲を見本と見比べてください。",
+       eNoNodes:"単位(nodes)が1つもありません。", eDup:id=>`単位の id「${id}」が重複しています。`, eGroup:(id,g)=>`単位「${id}」の分類「${g}」が定義されていません。`, eNoId:"id のない単位があります。"}
+};
+const LANG = (typeof MAP_DATA!=="undefined" && MAP_DATA && MAP_DATA.lang==="ja") ? "ja" : "en";
+const STR = STRS[LANG];
+document.documentElement.lang = LANG;
+function fatal(lines){
+  const b = document.getElementById("fatal");
+  b.innerHTML = "";
+  const h = document.createElement("b"); h.textContent = STR.errTitle; b.appendChild(h);
+  lines.forEach(t=>{ const p = document.createElement("p"); p.textContent = t; b.appendChild(p); });
+  const p = document.createElement("p"); p.className = "help"; p.textContent = STR.errHelp; b.appendChild(p);
+  b.hidden = false; window.__fatalShown = true;
+  throw new Error("Interactive Linked Map: invalid data");
+}
+const DEFAULT_GROUPS = [
+  {key:"question",   name:{en:"Question & conclusions", ja:"問いと結論"}, color:"#facc15"},
+  {key:"background", name:{en:"Background",             ja:"背景"},       color:"#fb923c"},
+  {key:"concept",    name:{en:"Concepts",               ja:"概念"},       color:"#e879f9"},
+  {key:"method",     name:{en:"Method",                 ja:"方法"},       color:"#22d3ee"},
+  {key:"result",     name:{en:"Results",                ja:"結果"},       color:"#fb7185"},
+  {key:"discussion", name:{en:"Discussion",             ja:"考察"},       color:"#4ade80"}
+];
+const DEFAULT_ANCHORS = {question:[0,0], background:[-1.2,-.6], concept:[-.3,-1.1], method:[1.0,-.75], result:[1.2,.45], discussion:[-.9,.7]};
+const PALETTE = DEFAULT_GROUPS.map(g=>g.color);
+const PAPER = MAP_DATA.paper || {};
+const GROUPS = {};
+(Array.isArray(MAP_DATA.groups) && MAP_DATA.groups.length ? MAP_DATA.groups : DEFAULT_GROUPS.map(g=>({key:g.key, name:g.name[LANG], color:g.color})))
+  .forEach((g,i)=>{ GROUPS[String(g.key)] = {name:g.name || String(g.key), hex:g.color || PALETTE[i%PALETTE.length]}; });
+const SECTIONS = (MAP_DATA.sections || []).map(s=>[String(s.id), s.title || ""]);
+const BIB = {};
+Object.entries(MAP_DATA.references || {}).forEach(([k,v])=>{ BIB[String(k)] = String(v); });
+const N = (MAP_DATA.nodes || []).map(n=>({
+  id: n.id==null ? "" : String(n.id), g: String(n.group), l: n.label || "", e: n.role || "",
+  s: (n.sections || []).map(String).filter(x=>SECTIONS.some(s=>s[0]===x)),
+  d: n.description || "", n: n.note || "",
+  refs: (n.refs || []).map(String).filter(x=>x in BIB),
+  q: (n.quotes || []).filter(q=>q && q.text)
+}));
+{ const errs = [], seen = new Set();
+  if (!N.length) errs.push(STR.eNoNodes);
+  N.forEach(n=>{
+    if (!n.id) errs.push(STR.eNoId);
+    else if (seen.has(n.id)) errs.push(STR.eDup(n.id));
+    seen.add(n.id);
+    if (!GROUPS[n.g]) errs.push(STR.eGroup(n.id, n.g));
+  });
+  if (errs.length) fatal([...new Set(errs)]); }
+const byId = new Map(N.map(n=>[n.id,n]));
+const LQ = new Map();   /* the quote on which each relation rests */
+const pairKey = (a,b)=>a<b ? a+"\u0000"+b : b+"\u0000"+a;
+const links = [];
+(MAP_DATA.links || []).forEach(l=>{
+  const a = String(l.from), b = String(l.to);
+  if (a===b || !byId.has(a) || !byId.has(b) || LQ.has(pairKey(a,b))) return;
+  const st = l.kind==="structure" && l.reading_flow?.support!=="explicit";   /* a relation that follows the structure of the paper; drawn dashed */
+  const evidence = l.kind==="structure" ? (l.quotes || []) : (l.evidence || (l.quote ? [l.quote] : []));
+  const flow = l.reading_flow;
+  const contextualOnly = l.contextual && flow;
+  LQ.set(pairKey(a,b), evidence.length || flow ? {
+    st, quotes:contextualOnly ? [] : evidence, relation:l.relation, direction:l.direction, flow
+  } : null);
+  links.push({source:a, target:b, st:st});
+});
+const adj = new Map(N.map(n=>[n.id,new Set()]));
+links.forEach(l=>{ adj.get(l.source).add(l.target); adj.get(l.target).add(l.source); });
+N.forEach(n=>{ n.deg = adj.get(n.id).size; n.r = 12+Math.min(n.deg,10)*1.9; });
+const ABSTRACT = new Set(["Abstract","abstract","ABSTRACT","要旨","概要","抄録"]);
+const MAP_OPTIONS = {
+  badge: d=>{ const s = d.s.find(x=>!ABSTRACT.has(x)) || d.s[0] || ""; const roman = s.match(/^([IVXLCDM]+)(?=\s|$)/); return roman ? roman[1] : /^\d/.test(s) ? s : [...s].slice(0,2).join(""); },
+  sep: LANG==="ja" ? "・" : ", "
+};
+if (Object.keys(GROUPS).every(k=>k in DEFAULT_ANCHORS)) MAP_OPTIONS.anchors = DEFAULT_ANCHORS;
+{ const set = (id,t)=>{ document.getElementById(id).textContent = t || ""; };
+  set("ptitle", PAPER.title); set("psub", PAPER.subtitle); set("plead", PAPER.lead);
+  const bd = document.getElementById("pbadge"); bd.textContent = PAPER.badge || ""; bd.hidden = !PAPER.badge;
+  set("h_drag", STR.drag); set("t_drag", LANG==="ja"?"ドラッグで地図を回転":"Drag to rotate the map"); set("h_scroll", STR.scroll); set("t_scroll", STR.scrollT); set("h_space", STR.space); set("t_space", STR.spaceT);
+  set("t_st", STR.stLegend); document.getElementById("l_st").hidden = !links.some(l=>l.st);
+  set("l_cats", STR.cats); set("l_filt", STR.filt);
+  const se = document.getElementById("search"); se.placeholder = STR.search; se.setAttribute("aria-label", STR.searchAria);
+  document.getElementById("legend").setAttribute("aria-label", STR.legendAria);
+  document.getElementById("secs").setAttribute("aria-label", STR.secAria);
+  document.getElementById("info").setAttribute("aria-label", STR.infoAria);
+  document.getElementById("svg").setAttribute("aria-label", STR.mapAria + (PAPER.title ? ": " + PAPER.title : ""));
+  const check = MAP_DATA.checked;
+  document.getElementById("checked").textContent = check && Number.isInteger(check.quotes)
+    ? (LANG==="ja" ? `原文と照合した引用等: ${check.quotes}件` : `Source checks passed: ${check.quotes}`)
+    : (LANG==="ja" ? "原文の引用を収録" : "Source excerpts included");
+  if (PAPER.title) document.title = PAPER.title + " — Interactive Linked Map"; }
+</script>
+<script>
+/* Interactive Linked Map engine (same as src/interactive-linked-map.js), embedded so that this is a single file that opens without a network connection. Do not edit. */
+/* Interactive Linked Map
+   Drawing and interaction for a linked map. Original implementation; uses no third-party code.
+   © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
+   Noncommercial use: PolyForm Noncommercial License 1.0.0 (see LICENSE.md).
+   Commercial use requires a separate paid license: contact@interscale-inc.com
+   SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+/* Options (optional): MAP_OPTIONS = {anchors:{group:[x,y]}, badge:d=>short text inside the circle, sep:separator}
+   Required globals: N (nodes), links ({source,target}), byId, GROUPS ({group:{hex}}), select, selected, section, render */
+const SVGNS = "http://www.w3.org/2000/svg";
+function mk(tag, attrs, parent){
+  const el = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(el);
+  return el;
+}
+const svgEl = document.getElementById("svg");
+const gRoot = mk("g", {}, svgEl);
+const W = ()=>innerWidth, H = ()=>innerHeight;
+const OPT = (typeof MAP_OPTIONS!=="undefined" && MAP_OPTIONS) || {};
+const BADGE = OPT.badge || (d=>d.s && d.s.length ? d.s[0] : "");
+const SEP = OPT.sep || ", ";
+
+/* ---- View (pan and zoom) ---- */
+const K_MIN = .25, K_MAX = 3;
+const view = {x:0, y:0, k:1};
+const clampK = k=>Math.max(K_MIN, Math.min(K_MAX, k));
+function applyView(){ gRoot.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`); drawPositions(); }
+let viewAnim = 0;
+function setView(x, y, k){ cancelAnimationFrame(viewAnim); view.x = x; view.y = y; view.k = clampK(k); applyView(); }
+function glideView(x, y, k, ms){
+  cancelAnimationFrame(viewAnim);
+  const from = {...view}, to = {x, y, k:clampK(k)}, t0 = performance.now();
+  const ease = t=>t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2, 3)/2;
+  const frame = now=>{
+    const t = Math.min(1, (now-t0)/ms), e = ease(t);
+    view.x = from.x+(to.x-from.x)*e; view.y = from.y+(to.y-from.y)*e; view.k = from.k+(to.k-from.k)*e;
+    applyView();
+    if (t < 1) viewAnim = requestAnimationFrame(frame);
+  };
+  viewAnim = requestAnimationFrame(frame);
+}
+function toWorld(cx, cy){
+  const r = svgEl.getBoundingClientRect();
+  return [(cx-r.left-view.x)/view.k, (cy-r.top-view.y)/view.k];
+}
+svgEl.addEventListener("wheel", e=>{
+  e.preventDefault(); cancelAnimationFrame(viewAnim);
+  const r = svgEl.getBoundingClientRect(), px = e.clientX-r.left, py = e.clientY-r.top;
+  const unit = e.deltaMode===1 ? 0.05 : e.deltaMode===2 ? 1 : 0.002;
+  const nk = clampK(view.k*Math.pow(2, -e.deltaY*unit));
+  view.x = px-(px-view.x)*nk/view.k; view.y = py-(py-view.y)*nk/view.k; view.k = nk; applyView();
+}, {passive:false});
+
+/* Drag the background to pan, pinch with two fingers to zoom. A click that ends a drag does not clear the selection */
+const pointers = new Map();
+let panFrom = null, pinchFrom = null, swallowClick = false;
+svgEl.addEventListener("pointerdown", e=>{
+  if (e.target.closest(".node")) return;
+  svgEl.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  cancelAnimationFrame(viewAnim);
+  if (pointers.size===1){ panFrom = {cx:e.clientX, cy:e.clientY, x:view.x, y:view.y, moved:false}; pinchFrom = null; }
+  if (pointers.size===2){
+    const [a, b] = [...pointers.values()];
+    pinchFrom = {d:Math.hypot(a[0]-b[0], a[1]-b[1]), mx:(a[0]+b[0])/2, my:(a[1]+b[1])/2, ...view}; panFrom = null;
+  }
+});
+svgEl.addEventListener("pointermove", e=>{
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (panFrom){
+    const dx = e.clientX-panFrom.cx, dy = e.clientY-panFrom.cy;
+    if (Math.abs(dx)+Math.abs(dy) > 3) panFrom.moved = true;
+    stopOrbit();
+    rotation.y += (dx - (panFrom.lastX || 0)) * .006;
+    rotation.x += (dy - (panFrom.lastY || 0)) * .006;
+    panFrom.lastX = dx; panFrom.lastY = dy;
+    drawPositions();
+  } else if (pinchFrom && pointers.size===2){
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a[0]-b[0], a[1]-b[1]), mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2;
+    const r = svgEl.getBoundingClientRect(), nk = clampK(pinchFrom.k*d/Math.max(1, pinchFrom.d));
+    const wx = (pinchFrom.mx-r.left-pinchFrom.x)/pinchFrom.k, wy = (pinchFrom.my-r.top-pinchFrom.y)/pinchFrom.k;
+    view.k = nk; view.x = mx-r.left-wx*nk; view.y = my-r.top-wy*nk; applyView();
+    swallowClick = true;
+  }
+});
+function endPointer(e){
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (panFrom && panFrom.moved) swallowClick = true;
+  if (pointers.size===0){ panFrom = null; pinchFrom = null; }
+}
+svgEl.addEventListener("pointerup", endPointer);
+svgEl.addEventListener("pointercancel", endPointer);
+
+/* ---- Layout (link springs, repulsion, collision avoidance, label clearance, pull toward each group) ---- */
+const anchor = OPT.anchors || (()=>{ const ks = Object.keys(GROUPS), o = {};
+  ks.forEach((k, i)=>{ const a = i/ks.length*2*Math.PI; o[k] = ks.length>1 ? [Math.cos(a), Math.sin(a)] : [0, 0]; });
+  return o; })();
+const SP = ()=>Math.min(W(),H())*0.42;
+const goal = d=>[W()/2+anchor[d.g][0]*SP(), H()/2+anchor[d.g][1]*SP()];
+links.forEach(l=>{ l.source = byId.get(l.source); l.target = byId.get(l.target); });
+N.forEach(d=>{ if (d.r==null) d.r = 10; if (d.deg==null) d.deg = 0; });
+if (N.every(d=>!d.deg)) links.forEach(l=>{ l.source.deg++; l.target.deg++; });
+/* Initial positions: golden-angle spiral around each group anchor (same layout every time) */
+{
+  const count = {};
+  N.forEach(d=>{
+    const i = count[d.g] = (count[d.g]||0)+1, [gx, gy] = goal(d), a = i*2.39996, rr = 18*Math.sqrt(i);
+    d.x = gx+rr*Math.cos(a); d.y = gy+rr*Math.sin(a); d.vx = 0; d.vy = 0;
+  });
+}
+const LAYOUT = {link:.4, charge:-360, pad:16, gx:.06, gy:.07, friction:.6};
+const LABEL = {gap:8, band:30, push:.45};
+/* Label width, estimated from the text itself (not measured on screen), so that the layout does not depend on the fonts installed */
+const textWidth = (t, wide, narrow)=>{ let w = 0; for (const ch of String(t||"")) w += ch.codePointAt(0) > 0x2E7F ? wide : narrow; return w; };
+N.forEach(d=>{ const e = d.e ? (d.e.length>34 ? d.e.slice(0,33)+"…" : d.e) : ""; d.lw = Math.max(textWidth(d.l, 11.5, 6.2), textWidth(e, 9, 5.4)); });
+const linkLen = l=>60+(l.source.r+l.target.r)*1.05;
+const layout = {heat:1, target:0, cool:1-Math.pow(.001, 1/300), floor:.001, raf:0, onStep:null};
+function layoutStep(){
+  const h = layout.heat += (layout.target-layout.heat)*layout.cool;
+  for (const l of links){
+    const a = l.source, b = l.target;
+    let dx = (b.x+b.vx)-(a.x+a.vx), dy = (b.y+b.vy)-(a.y+a.vy);
+    const len = Math.hypot(dx, dy) || 1e-6, f = (len-linkLen(l))/len*h*LAYOUT.link;
+    const wb = a.deg/(a.deg+b.deg || 1);
+    dx *= f; dy *= f;
+    b.vx -= dx*wb; b.vy -= dy*wb; a.vx += dx*(1-wb); a.vy += dy*(1-wb);
+  }
+  for (let i=0; i<N.length; i++){
+    const a = N[i];
+    for (let j=i+1; j<N.length; j++){
+      const b = N[j];
+      let dx = b.x-a.x, dy = b.y-a.y, d2 = dx*dx+dy*dy;
+      if (d2 < 1){ dx = (i-j)*.01+.1; dy = (j%7-3)*.01+.1; d2 = dx*dx+dy*dy; }
+      const w = LAYOUT.charge*h/d2;
+      a.vx += dx*w; a.vy += dy*w; b.vx -= dx*w; b.vy -= dy*w;
+    }
+  }
+  for (let pass=0; pass<2; pass++){
+    for (let i=0; i<N.length; i++){
+      const a = N[i];
+      for (let j=i+1; j<N.length; j++){
+        const b = N[j], min = a.r+b.r+2*LAYOUT.pad;
+        let dx = (b.x+b.vx)-(a.x+a.vx), dy = (b.y+b.vy)-(a.y+a.vy);
+        const d = Math.hypot(dx, dy);
+        if (d >= min) continue;
+        const dd = d || 1e-6, push = (min-dd)/dd*.5;
+        if (!d){ dx = .1; dy = .05; }
+        const ra = b.r*b.r/(a.r*a.r+b.r*b.r);
+        a.vx -= dx*push*ra; a.vy -= dy*push*ra; b.vx += dx*push*(1-ra); b.vy += dy*push*(1-ra);
+      }
+    }
+  }
+  /* Label clearance: each node and its label are treated as one box; overlapping boxes are pushed apart along the shorter overlap */
+  for (let i=0; i<N.length; i++){
+    const a = N[i];
+    for (let j=i+1; j<N.length; j++){
+      const b = N[j];
+      const dx = (b.x+b.vx)-(a.x+a.vx), dy = (b.y+b.vy)-(a.y+a.vy);
+      const ox = Math.max(a.r, a.lw/2)+Math.max(b.r, b.lw/2)+LABEL.gap-Math.abs(dx), oy = a.r+b.r+LABEL.band-Math.abs(dy);
+      if (ox <= 0 || oy <= 0) continue;
+      if (ox < oy){ const p = (dx<0 ? -1 : 1)*ox*LABEL.push; a.vx -= p; b.vx += p; }
+      else { const p = (dy<0 ? -1 : 1)*oy*LABEL.push; a.vy -= p; b.vy += p; }
+    }
+  }
+  for (const d of N){
+    const [gx, gy] = goal(d);
+    d.vx += (gx-d.x)*LAYOUT.gx*h; d.vy += (gy-d.y)*LAYOUT.gy*h;
+    if (d.fx!=null){ d.x = d.fx; d.vx = 0; } else { d.vx *= 1-LAYOUT.friction; d.x += d.vx; }
+    if (d.fy!=null){ d.y = d.fy; d.vy = 0; } else { d.vy *= 1-LAYOUT.friction; d.y += d.vy; }
+  }
+}
+function layoutRun(){
+  cancelAnimationFrame(layout.raf);
+  const frame = ()=>{
+    layoutStep(); drawPositions();
+    if (layout.heat > layout.floor || layout.target > 0) layout.raf = requestAnimationFrame(frame);
+  };
+  layout.raf = requestAnimationFrame(frame);
+}
+
+/* ---- Draw links and nodes ---- */
+const gLinks = mk("g", {}, gRoot), gNodes = mk("g", {}, gRoot);
+const linkEls = links.map(l=>{ const el = mk("line", {class:"link"}, gLinks); el.__d = l; return el; });
+const nodeEls = N.map(d=>{
+  const g = mk("g", {class:"node", tabindex:0, role:"button", "aria-label":d.l}, gNodes); g.__d = d;
+  mk("circle", {r:d.r, fill:GROUPS[d.g].hex}, g);
+  const t1 = mk("text", {class:"sec", dy:3}, g);
+  t1.textContent = BADGE(d);
+  const t2 = mk("text", {dy:d.r+13, "font-size":11.5}, g); t2.textContent = d.l;
+  if (d.e){ const t3 = mk("text", {class:"en", dy:d.r+24}, g); t3.textContent = d.e.length>34 ? d.e.slice(0,33)+"…" : d.e; }
+  const tt = mk("title", {}, g); tt.textContent = d.s && d.s.length ? d.l+" — "+d.s.join(SEP) : d.l;
+  return g;
+});
+/* ---- Sway: while the screen is left untouched, the nodes drift slowly ---- */
+const SWAY = {idleMs:2000, ease:.03, blend:0, last:performance.now(),
+  off:matchMedia("(prefers-reduced-motion: reduce)").matches};
+["pointerdown","pointermove","wheel","keydown","touchstart"].forEach(t=>
+  addEventListener(t, ()=>{ SWAY.last = performance.now(); }, {passive:true, capture:true}));
+N.forEach((d, i)=>{ d.ph = i*2.39996; d.sp = .6+((i*37)%17)/28; d.amp = 8+(i%5)*1.6; });
+function swayOffset(d, t){
+  const b = SWAY.blend; if (!b) return [0, 0];
+  const a = b*d.amp;
+  return [a*(Math.sin(t*d.sp+d.ph)+.35*Math.sin(t*d.sp*2.3+d.ph*.7)),
+          a*(Math.cos(t*d.sp*.83+d.ph*1.3)+.35*Math.cos(t*d.sp*1.9+d.ph*.5))];
+}
+const rotation = {x: -.37, y: .63};
+let orbitFrame = 0;
+function stopOrbit() { cancelAnimationFrame(orbitFrame); }
+function focusSpatial(node) {
+  stopOrbit();
+  const x = (node.x - W()/2)*.78;
+  const y = (node.y - H()/2)*.78;
+  const z = node.z*Math.min(W(),H());
+  if (Math.hypot(x,y,z) < 1) return;
+  const from = {...rotation};
+  const yaw = Math.atan2(x,-z);
+  const pitch = Math.atan2(-y,Math.hypot(x,z));
+  const delta = (angle, current) => Math.atan2(Math.sin(angle-current),Math.cos(angle-current));
+  const dy = delta(yaw,from.y), dx = delta(pitch,from.x);
+  const start = performance.now();
+  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420;
+  function move(now) {
+    const t = duration ? Math.min(1,(now-start)/duration) : 1;
+    const progress = 1-(1-t)**3;
+    rotation.y = from.y+dy*progress;
+    rotation.x = from.x+dx*progress;
+    drawPositions();
+    if (t<1) orbitFrame=requestAnimationFrame(move);
+  }
+  orbitFrame=requestAnimationFrame(move);
+}
+const spatialCanvas = document.createElement('canvas');
+spatialCanvas.id = 'spatial-canvas';
+spatialCanvas.setAttribute('aria-hidden', 'true');
+svgEl.before(spatialCanvas);
+const spatial = createSpatialRenderer(spatialCanvas);
+document.body.classList.toggle('spatial-gl', Boolean(spatial));
+document.body.classList.add('spatial-view');
+
+function createSpatialRenderer(canvas) {
+  try {
+    const gl = canvas.getContext('webgl', {alpha:true, antialias:true, depth:true, preserveDrawingBuffer:true});
+    if (!gl) return null;
+    function shader(type, source) {
+      const object = gl.createShader(type);
+      gl.shaderSource(object, source);
+      gl.compileShader(object);
+      if (!gl.getShaderParameter(object, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(object));
+      return object;
+    }
+    const program = gl.createProgram();
+    const vertex = shader(gl.VERTEX_SHADER, `
+      attribute vec3 position;
+      attribute vec4 color;
+      attribute float diameter;
+      uniform vec2 viewport;
+      uniform float focal;
+      uniform float zoom;
+      uniform vec2 offset;
+      varying vec4 tint;
+      void main(){
+        float w = max(focal * .34, focal + position.z) / focal;
+        vec2 xy = vec2(position.x, -position.y) * zoom * 2.0 / viewport;
+        gl_Position = vec4(xy + offset * w, clamp(position.z / (focal * 1.7), -.75, .75) * w, w);
+        gl_PointSize = diameter * zoom / w;
+        tint = color;
+      }`);
+    const fragment = shader(gl.FRAGMENT_SHADER, `
+      precision mediump float;
+      uniform bool spheres;
+      varying vec4 tint;
+      void main(){
+        if (!spheres){ gl_FragColor = tint; return; }
+        vec2 p = gl_PointCoord * 2.0 - 1.0;
+        float r2 = dot(p,p);
+        if (r2 > 1.0) discard;
+        // Radial lighting follows the palette stops of the published SVG demo.
+        vec2 focus = vec2(.30, .26);
+        vec2 fromFocus = gl_PointCoord - focus;
+        float distanceToFocus = length(fromFocus);
+        vec2 along = fromFocus / max(distanceToFocus, .0001);
+        vec2 fromCenter = focus - vec2(.34, .30);
+        float projection = dot(fromCenter, along);
+        float reach = -projection + sqrt(projection*projection + .78*.78 - dot(fromCenter,fromCenter));
+        float t = clamp(distanceToFocus/reach, 0.0, 1.0);
+        vec3 highlight = mix(tint.rgb, vec3(1.0), .78);
+        vec3 light = mix(tint.rgb, vec3(1.0), .30);
+        vec3 shade = tint.rgb * .50;
+        vec3 edge = tint.rgb * .28;
+        vec3 rgb;
+        if (t < .22) rgb = mix(highlight, light, t/.22);
+        else if (t < .55) rgb = mix(light, tint.rgb, (t-.22)/.33);
+        else if (t < .86) rgb = mix(tint.rgb, shade, (t-.55)/.31);
+        else rgb = mix(shade, edge, (t-.86)/.14);
+        gl_FragColor = vec4(rgb, tint.a);
+      }`);
+    gl.attachShader(program, vertex); gl.attachShader(program, fragment); gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    for (const [name, count, offset] of [['position',3,0], ['color',4,12], ['diameter',1,28]]) {
+      const attr = gl.getAttribLocation(program,name);
+      gl.enableVertexAttribArray(attr);
+      gl.vertexAttribPointer(attr,count,gl.FLOAT,false,32,offset);
+    }
+    const uniform = new Map(['viewport','focal','zoom','offset','spheres'].map(name=>[name,gl.getUniformLocation(program,name)]));
+    gl.clearColor(0,0,0,0);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    return {draw(points,segments,width,height,focal,zoom,originX,originY){
+      const dpr = Math.min(2,window.devicePixelRatio || 1);
+      const w = Math.round(width*dpr), h = Math.round(height*dpr);
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
+      gl.uniform2f(uniform.get('viewport'),width,height);
+      gl.uniform1f(uniform.get('focal'),focal);
+      gl.uniform1f(uniform.get('zoom'),zoom);
+      gl.uniform2f(uniform.get('offset'),originX*2/width-1,1-originY*2/height);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      function draw(data,mode,spheres){
+        gl.uniform1i(uniform.get('spheres'),spheres);
+        gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
+        gl.drawArrays(mode,0,data.length/8);
+      }
+      gl.depthMask(false);
+      draw(segments,gl.LINES,0);
+      gl.depthMask(true);
+      draw(points.map((v,i)=>i%8===7?v*dpr:v),gl.POINTS,1);
+    }};
+  } catch (error) {
+    console.warn('WebGL unavailable; using depth-sorted SVG rendering.',error);
+    return null;
+  }
+}
+
+const spaceDefs = mk('defs',{},svgEl);
+const groupGradients = new Map();
+function rgb(hex){
+  const value = Number.parseInt(hex.slice(1),16);
+  return [(value>>16&255)/255,(value>>8&255)/255,(value&255)/255];
+}
+function mix(c, target, amount) {
+  return `rgb(${c.map(v=>Math.round((v*(1-amount)+target*amount)*255)).join(',')})`;
+}
+for (const [key, group] of Object.entries(GROUPS)) {
+  const id = 'sphere-' + groupGradients.size;
+  groupGradients.set(key,id);
+  const gradient = mk('radialGradient',{id,cx:'34%',cy:'30%',r:'78%',fx:'30%',fy:'26%'},spaceDefs);
+  const c = rgb(group.hex);
+  for (const [offset, color] of [['0%',mix(c,1,.78)],['22%',mix(c,1,.30)],['55%',group.hex],['86%',mix(c,0,.50)],['100%',mix(c,0,.72)]]) {
+    mk('stop',{offset,'stop-color':color},gradient);
+  }
+}
+const nodeColors = new Map(N.map((node,i)=>{
+  node.z = Math.sin(i * 2.399963) * (.33 + .1 * Math.cos(i * 1.618));
+  nodeEls[i].querySelector('circle').setAttribute('fill',`url(#${groupGradients.get(node.g)})`);
+  return [node.id,rgb(GROUPS[node.g].hex)];
+}));
+let depthOrder = [];
+function drawPositions(){
+  const now = performance.now()/1000;
+  const width = W(), height = H();
+  if(!width || !height)return;
+  const cx = width/2,cy = height/2,size = Math.min(width,height);
+  const focal = size*1.26;
+  const originX = width > 1060 ? (330 + width - 340)/2 : cx;
+  const originY = cy*.91;
+  const sx = Math.sin(rotation.x),sy = Math.sin(rotation.y);
+  const ax = Math.cos(rotation.x),ay = Math.cos(rotation.y);
+  for(const node of N) {
+    const [ox,oy] = swayOffset(node,now);
+    const x=(node.x+ox-cx)*.78,y=(node.y+oy-cy)*.78,z=node.z*size;
+    const yawDepth=-x*sy+z*ay;
+    node.spatialX=x*ay+z*sy;
+    node.spatialY=y*ax-yawDepth*sx;
+    node.depth=y*sx+yawDepth*ax;
+    node.perspective=focal/Math.max(focal*.34,focal+node.depth);
+    node.dx=originX+node.spatialX*node.perspective;
+    node.dy=originY+node.spatialY*node.perspective;
+  }
+  for(const el of linkEls){
+    const {source,target}=el.__d;
+    el.setAttribute('x1',source.dx);el.setAttribute('y1',source.dy);
+    el.setAttribute('x2',target.dx);el.setAttribute('y2',target.dy);
+  }
+  for(const el of nodeEls){
+    const d=el.__d;
+    el.setAttribute('transform',`translate(${d.dx},${d.dy}) scale(${d.perspective})`);
+  }
+  const order=[...nodeEls].sort((a,b)=>b.__d.depth-a.__d.depth);
+  if(order.some((el,i)=>el!==depthOrder[i]) && !pointers.size){
+    depthOrder=order;for(const el of order)gNodes.append(el);
+  }
+  if(!spatial)return;
+  const xyz=node=>[node.spatialX,node.spatialY,node.depth];
+  const points=order.filter(el=>el.style.display!=="none").flatMap(el=>{
+    const d=el.__d, mark=el.classList.contains('sel'), dim=el.classList.contains('off')||el.classList.contains('hidden-group');
+    return [...xyz(d),...nodeColors.get(d.id),dim?.82:1,d.r*(mark?2.25:2)];
+  });
+  const segments=[];
+  for(const el of linkEls){
+    if(el.style.visibility==='hidden' || el.style.display==='none') continue;
+    const {source,target,st}=el.__d;
+    const tint=el.classList.contains('on')?[.75,.85,1,.84]:[.41,.55,.75,el.classList.contains('off')?.16:.48];
+    if(!st){segments.push(...xyz(source),...tint,0,...xyz(target),...tint,0);continue;}
+    const a=xyz(source),b=xyz(target);
+    const count=Math.max(3,Math.ceil(Math.hypot(...a.map((v,i)=>b[i]-v))/22));
+    const point=t=>a.map((v,i)=>v+(b[i]-v)*t);
+    for(let i=0;i<count;i++)segments.push(...point(i/count),...tint,0,...point((i+.55)/count),...tint,0);
+  }
+  spatial.draw(points,segments,width,height,focal,view.k,view.x+originX*view.k,view.y+originY*view.k);
+}
+function swayLoop(now){
+  const idle = !SWAY.off && now-SWAY.last > SWAY.idleMs && layout.target===0 && pointers.size===0;
+  const before = SWAY.blend;
+  SWAY.blend += ((idle ? 1 : 0)-SWAY.blend)*SWAY.ease;
+  if (SWAY.blend < .002 && !idle) SWAY.blend = 0;
+  if (SWAY.blend || before) drawPositions();
+  requestAnimationFrame(swayLoop);
+}
+requestAnimationFrame(swayLoop);
+
+/* Node drag (a click that ends a drag does not select) */
+nodeEls.forEach(el=>{
+  const d = el.__d; let drag = null;
+  el.addEventListener("pointerdown", e=>{
+    e.stopPropagation(); el.setPointerCapture(e.pointerId);
+    drag = {cx:e.clientX, cy:e.clientY, moved:false};
+    layout.target = .25; if (layout.heat < .25) layout.heat = .25; layoutRun();
+
+  });
+  el.addEventListener("pointermove", e=>{
+    if (!drag) return;
+    if (Math.abs(e.clientX-drag.cx)+Math.abs(e.clientY-drag.cy) > 3) drag.moved = true;
+    if (!drag.moved) return;
+    stopOrbit();
+    rotation.y += (e.clientX - (drag.lastX ?? drag.cx)) * .006;
+    rotation.x += (e.clientY - (drag.lastY ?? drag.cy)) * .006;
+    drag.lastX = e.clientX; drag.lastY = e.clientY;
+    drawPositions();
+  });
+  const end = e=>{ if (!drag) return; el.__moved = drag.moved; drag = null; layout.target = 0; d.fx = null; d.fy = null; };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  el.addEventListener("click", e=>{ e.stopPropagation(); if (el.__moved){ el.__moved = false; return; } select(d.id); });
+  el.addEventListener("keydown", e=>{ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); select(d.id); } });
+});
+addEventListener("resize", ()=>{ layout.heat = Math.max(layout.heat, .2); layoutRun(); });
+svgEl.addEventListener("click", ()=>{
+  if (swallowClick){ swallowClick = false; return; }
+  if (selected) select(null); else if (section){ section = null; render(); }
+});
+const toggle = (el, name, on)=>el.classList.toggle(name, !!on);
+</script>
+<script>
+/* Page behaviour: selection, filters, search, detail card. Do not edit. */
+linkEls.forEach(el=>{ if (el.__d.st) el.classList.add("st"); });   /* relations from the structure of the paper are drawn dashed */
+let selected=null, depth=1, section=null, query="";
+const hiddenGroups=new Set();
+
+function bfs(start,k){
+  const dist=new Map([[start,0]]); const q=[start];
+  while(q.length){const u=q.shift(); if(dist.get(u)>=k)continue;
+    adj.get(u).forEach(v=>{if(!dist.has(v)){dist.set(v,dist.get(u)+1);q.push(v);}});}
+  return dist;
+}
+N.forEach(n=>{ n.hay = (n.l+" "+n.e+" "+n.d+" "+n.n+" "+n.q.map(q=>q.text).join(" ")+" "+n.refs.map(i=>"ref "+i+" "+BIB[i]).join(" ")).toLowerCase(); });
+function visible(n){
+  if(hiddenGroups.has(n.g))return false;
+  if(section && !n.s.includes(section))return false;
+  if(query && !n.hay.includes(query))return false;
+  return true;
+}
+const secLabel = s=>/^\d/.test(s) ? "§"+s : s;
+const textualForward = new Map();
+for (const link of MAP_DATA.links) {
+  const flow=link.reading_flow;
+  if (flow?.support!=="explicit") continue;
+  const [origin,target]=flow.direction;
+  const list=textualForward.get(origin)||[];
+  list.push({target,flow});
+  textualForward.set(origin,list);
+}
+for (const list of textualForward.values()) {
+  list.sort((a,b)=>a.flow.quotes.at(-1).first_line-b.flow.quotes.at(-1).first_line);
+}
+function withTextualContinuation(dist, origin) {
+  let frontier=[origin];
+  const seen=new Set(frontier);
+  for (let step=1; step<=2; step++) {
+    const next=[];
+    for (const id of frontier) for (const {target} of textualForward.get(id)||[]) {
+      if (seen.has(target) || !adj.get(id)?.has(target) || !visible(byId.get(target))) continue;
+      seen.add(target);
+      if (!dist.has(target) || dist.get(target)>step) dist.set(target,step);
+      next.push(target);
+    }
+    frontier=next;
+  }
+  return dist;
+}
+function render(){
+  if (selected && !visible(byId.get(selected))) selected=null;
+  const dist = selected ? withTextualContinuation(bfs(selected,depth),selected) : null;
+  for (const el of nodeEls){ const d = el.__d;
+    const hidden=!visible(d);
+    toggle(el, "hidden-group", hidden);
+    el.style.display=hidden?"none":"";
+    el.setAttribute("tabindex",hidden?"-1":"0");
+    toggle(el, "sel", d.id===selected);
+    toggle(el, "on", dist&&dist.has(d.id)&&d.id!==selected);
+    toggle(el, "off", dist&&!dist.has(d.id)); }
+  for (const el of linkEls){ const l = el.__d;
+    toggle(el, "on", dist&&dist.has(l.source.id)&&dist.has(l.target.id));
+    toggle(el, "off", (dist&&!(dist.has(l.source.id)&&dist.has(l.target.id)))||!visible(l.source)||!visible(l.target)); }
+  document.getElementById("count").textContent=`${N.filter(visible).length} / ${N.length} ${STR.items} · ${links.length} ${STR.links}`;
+  document.querySelectorAll(".sb").forEach(b=>b.classList.toggle("act",b.dataset.s==="all"?!section:b.dataset.s===section));
+  const sn=SECTIONS.find(s=>s[0]===section);
+  document.getElementById("secname").textContent = sn? (/^\d/.test(sn[0]) ? `§${sn[0]} ${sn[1]}` : (sn[1]||sn[0])) : "";
+  renderDetail(dist);
+}
+function select(id){
+  if(id && !visible(byId.get(id)))return;
+  selected=id; render();
+  drawPositions();
+  if (id) focusSpatial(byId.get(id));
+}
+function setSection(s){section = (s==="all"||section===s)? null : s; selected=null; render();}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nws=s=>String(s).replace(/\s+/g,"");
+const verbatim=d=>nws(d.d)===nws(d.q.map(q=>q.text).join(""));
+const quoteHtml=q=>`<blockquote class="src">${esc(q.text)}${q.section?` <small>${esc(secLabel(String(q.section)))}</small>`:""}</blockquote>`;
+function renderDetail(dist){
+  const el=document.getElementById("detail");
+  if(!selected){el.innerHTML=`<p class="empty">${esc(N.some(visible)?STR.none:(LANG==="ja"?"条件に一致する項目はありません。":"No concepts match the current filters."))}</p>`;el.style.removeProperty("--c");return;}
+  const d=byId.get(selected); const g=GROUPS[d.g];
+  el.style.setProperty("--c",g.hex);
+  const neigh=[...adj.get(d.id)].map(i=>byId.get(i)).filter(visible);
+  const far = dist? [...dist.entries()].filter(([k,v])=>v===2&&visible(byId.get(k))).map(([k])=>byId.get(k)):[];
+  const chip=n=>`<button class="chip" style="--cc:${esc(GROUPS[n.g].hex)}" data-id="${esc(n.id)}">${esc(n.l)}</button>`;
+  const allrel=neigh.map(n=>({n, q:LQ.get(pairKey(d.id,n.id))})).filter(x=>x.q);
+  const rel=allrel.filter(x=>!x.q.st), srel=allrel.filter(x=>x.q.st);
+  const relationHtml=q=>{
+    const [from,to]=Array.isArray(q.direction)?q.direction:[];
+    const [source,target]=q.flow?.direction||[];
+    const opposing=Boolean(from&&to&&from===target&&to===source);
+    const label=!opposing&&from&&to&&byId.has(from)&&byId.has(to)?byId.get(from).l+" → "+byId.get(to).l:"";
+    const relation=(label||q.relation)?`<p class="stn">${esc(label)}${label&&q.relation?" · ":""}${esc(q.relation||"")}</p>`:"";
+    if(!q.flow)return relation;
+    const kinds=LANG==="ja"?{transition:"論点の移行",response:"問いへの応答",qualification:"限定・留保",contrast:"対照",reprise:"問い・主題の回収"}:{transition:"Transition",response:"Response",qualification:"Qualification",contrast:"Contrast",reprise:"Reprise"};
+    const title=kinds[q.flow.function]||q.flow.function;
+    const path=opposing?"":byId.get(source).l+" → "+byId.get(target).l;
+    const atSource=d.id===source;
+    const destination=atSource?target:source;
+    const navText=LANG==="ja"?(atSource?"根拠を開く":"元の主張に戻る"):(atSource?"View evidence":"Return to claim");
+    const navigation=opposing?`<button type="button" class="chip reading-nav" style="--cc:${esc(GROUPS[byId.get(destination).g].hex)}" data-id="${esc(destination)}">${esc(navText)} · ${esc(byId.get(destination).l)}</button>`:"";
+    const passages=q.flow.quotes.map(item=>{
+      const place=LANG==="ja"?`原文 ${item.first_line}–${item.last_line}行`:`Source lines ${item.first_line}–${item.last_line}`;
+      return quoteHtml({...item,section:[item.section,place].filter(Boolean).join(" · ")});
+    }).join("");
+    return relation+`<div class="flow-evidence"><p class="stn"><strong>${esc(title)}</strong>${path?" · "+esc(path):""}</p><p>${esc(q.flow.why)}</p>${navigation}${passages}</div>`;
+  };
+  el.innerHTML=`
+    <h2>${esc(d.l)}</h2>
+    ${(textualForward.get(d.id)||[]).length?`<nav aria-label="${LANG==="ja"?"本文に明示された次の論点":"Next points stated in the text"}">
+      <h3>${LANG==="ja"?"本文に明示された次の論点":"Next points stated in the text"}</h3>
+      ${textualForward.get(d.id).map(({target,flow})=>`<p><button class="chip textual-next" type="button" data-textual-id="${esc(target)}" style="--cc:${esc(GROUPS[byId.get(target).g].hex)}">${esc(byId.get(target).l)} →</button>
+      ${flow.cue?`<small>${esc(flow.cue.text)} · ${LANG==="ja"?"原文 ":"Source line "}${flow.cue.first_line}${LANG==="ja"?"行":""}</small>`:""}</p>`).join("")}
+    </nav>`:""}
+    ${d.e?`<div class="en">${esc(d.e)}</div>`:""}
+    <div class="tags"><span class="tag g">${esc(g.name)}</span>${d.s.map(s=>`<button class="secchip" data-s="${esc(s)}">${esc(secLabel(s))}</button>`).join("")}</div>
+    <p class="desc">${esc(d.d)}</p>
+    ${d.n?`<div class="num">${esc(d.n)}</div>`:""}
+    ${d.q.length?(verbatim(d)?`<div class="vb">${esc(STR.verbatim)} ${esc([...new Set(d.q.map(q=>secLabel(String(q.section||""))))].join(" "))}</div>`:`<h3>${esc(STR.src)}</h3>${d.q.map(quoteHtml).join("")}`):""}
+    ${d.refs.length?`<h3>${esc(STR.refs)}</h3><ul class="bib plain">${d.refs.map(i=>`<li>${esc(BIB[i])}</li>`).join("")}</ul>`:""}
+    <h3>${esc(STR.direct)} (${neigh.length})</h3>
+    <div class="chips">${neigh.map(chip).join("")}</div>
+    ${rel.length?`<h3>${esc(STR.stated)}</h3>${rel.map(x=>`<div class="rel"><button class="chip" style="--cc:${esc(GROUPS[x.n.g].hex)}" data-id="${esc(x.n.id)}">${esc(x.n.l)}</button>${relationHtml(x.q)}${x.q.quotes.map(quoteHtml).join("")}</div>`).join("")}`:""}
+    ${srel.length?`<h3>${esc(STR.struct)}</h3><p class="stn">${esc(STR.structNote)}</p>${srel.map(x=>`<div class="rel"><button class="chip st" style="--cc:${esc(GROUPS[x.n.g].hex)}" data-id="${esc(x.n.id)}">${esc(x.n.l)}</button>${relationHtml(x.q)}${x.q.quotes.map(quoteHtml).join("")}</div>`).join("")}`:""}
+    ${depth>=2&&far.length?`<h3>${esc(STR.two)} (${far.length})</h3><div class="chips">${far.map(chip).join("")}</div>`:""}
+    <div class="step">${esc(STR.depth)}
+      <button id="dm" aria-label="${esc(STR.shallower)}">−</button><b>${depth}</b><button id="dp" aria-label="${esc(STR.deeper)}">+</button>
+    </div>`;
+  el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>select(b.dataset.id));
+  el.querySelectorAll(".textual-next").forEach(button=>button.onclick=()=>{
+    const id=button.dataset.textualId;
+    const target=byId.get(id);
+    if(!visible(target)){
+      section=null;
+      query="";
+      document.getElementById("search").value="";
+      hiddenGroups.delete(target.g);
+      for(const item of document.querySelectorAll("#legend .lg")){
+        const hidden=hiddenGroups.has(item.dataset.group);
+        item.classList.toggle("off",hidden);
+        item.setAttribute("aria-pressed",String(!hidden));
+      }
+    }
+    const layer=document.getElementById("analysis-layer");
+    if(layer && layer.value!=="all"){
+      layer.value="all";
+      layer.dispatchEvent(new Event("change"));
+    }
+    select(id);
+  });
+  el.querySelectorAll(".secchip").forEach(b=>b.onclick=()=>setSection(b.dataset.s));
+  el.querySelector("#dm").onclick=()=>{depth=Math.max(1,depth-1);render();};
+  el.querySelector("#dp").onclick=()=>{depth=Math.min(3,depth+1);render();};
+}
+
+const lg=document.getElementById("legend");
+Object.entries(GROUPS).forEach(([k,g])=>{
+  if(!N.some(n=>n.g===k))return;
+  const b=document.createElement("button");b.className="lg";b.type="button";b.dataset.group=k;b.style.setProperty("--c",g.hex);
+  const i=document.createElement("i");b.appendChild(i);b.appendChild(document.createTextNode(g.name));b.setAttribute("aria-pressed","true");
+  b.onclick=()=>{hiddenGroups.has(k)?hiddenGroups.delete(k):hiddenGroups.add(k);b.classList.toggle("off");b.setAttribute("aria-pressed",String(!hiddenGroups.has(k)));render();};
+  lg.appendChild(b);
+});
+const sc=document.getElementById("secs");
+{const b=document.createElement("button");b.className="sb all";b.type="button";b.dataset.s="all";b.textContent=STR.all;b.title=STR.clear;b.onclick=()=>setSection("all");sc.appendChild(b);}
+SECTIONS.forEach(([k,name])=>{
+  const b=document.createElement("button");b.className="sb";b.type="button";b.dataset.s=k;b.textContent=k;b.title=name;
+  b.onclick=()=>setSection(k);sc.appendChild(b);
+});
+document.getElementById("search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();render();});
+
+for (let i=0; i<300; i++) layoutStep();
+drawPositions();
+(function fit(){
+  const xs=N.map(d=>d.x), ys=N.map(d=>d.y);
+  const x0=Math.min(...xs)-60, x1=Math.max(...xs)+60, y0=Math.min(...ys)-40, y1=Math.max(...ys)+50;
+  /* fit into the space left free by the two cards */
+  const wide=W()>900, L0=wide?350:0, R0=wide?W()-410:W(), T0=wide?0:H()*.34+16, B0=wide?H():H()*.6-16;
+  const k=Math.max(wide?.95:.45,Math.min(1.1,(R0-L0)/(x1-x0),(B0-T0)/(y1-y0)));  /* keep labels readable; the rest is reached by panning */
+  setView((L0+R0)/2-k*(x0+x1)/2, (T0+B0)/2-k*(y0+y1)/2, k);
+})();
+selected = byId.has(String(MAP_DATA.start)) ? String(MAP_DATA.start) : N[0].id;
+render();  /* start with one node selected, without moving the view */
+</script>
+
+<style>
+#analysis-controls{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;color:var(--ink);font-size:12px}
+#analysis-controls label{display:block;margin-bottom:4px;font-weight:600}
+#analysis-controls select,#analysis-controls button{color:#e3eefc;background:#13263c;border:1px solid #526985;border-radius:5px;padding:5px 7px;font:inherit}
+#analysis-controls p{line-height:1.5;margin:6px 0;color:#a6bdd7}
+</style>
+<script>
+(() => {
+  const ja = LANG === "ja";
+  const stage = document.createElement("section");
+  stage.id = "analysis-controls";
+  const label = document.createElement("label");
+  label.htmlFor = "analysis-layer";
+  label.textContent = ja ? "解析段階" : "Analysis stage";
+  const control = document.createElement("select");
+  control.id = "analysis-layer";
+  const summary = document.createElement("p");
+  summary.id = "analysis-summary";
+  summary.setAttribute("aria-live", "polite");
+  stage.append(label, control, summary);
+  document.getElementById("info").append(stage);
+
+  const pair = (a, b) => JSON.stringify([a, b].sort());
+  const base = MAP_DATA.analysis?.base;
+  const initial = new Set((base ?? []).map(([a, b]) => pair(a, b)));
+  const byPair = new Map(MAP_DATA.links.map(link => [pair(link.from, link.to), link]));
+  const edges = linkEls.map(el => {
+    const link = el.__d;
+    const a = link.source.id;
+    const b = link.target.id;
+    const key = pair(a, b);
+    const metadata = byPair.get(key);
+    let stage = Array.isArray(base) ? (initial.has(key) ? "base" : "added") : "input";
+    if (metadata?.contextual) stage = "context";
+    if (metadata?.review) stage = "review";
+    return {el, a, b, stage};
+  });
+  const names = ja ? {
+    all: "すべて", input: "入力データの線", base: "手順1", added: "手順2の追加",
+    context: "文脈からの解釈", review: "査読後の追加"
+  } : {
+    all: "All", input: "Input links", base: "Step 1", added: "Step 2 additions",
+    context: "Context readings", review: "After review"
+  };
+  const inLayer = edge => control.value === "all" || edge.stage === control.value;
+  for (const [value, name] of Object.entries(names)) {
+    const count = value === "all" ? edges.length : edges.filter(edge => edge.stage === value).length;
+    if (!count && value !== "all") continue;
+    control.add(new Option(ja ? `${name} · ${count}本` : `${name} · ${count} links`, value));
+  }
+
+  const oldRender = render;
+  render = function () {
+    oldRender();
+    let active = 0;
+    for (const edge of edges) {
+      const shown = inLayer(edge);
+      edge.el.style.visibility = shown ? "" : "hidden";
+      if (shown) active++;
+    }
+    const shown = N.filter(visible).length;
+    document.getElementById("count").textContent = ja
+      ? `${shown} / ${N.length} 項目 · ${active} 本の線`
+      : `${shown} / ${N.length} items · ${active} links`;
+    drawPositions();
+  };
+
+  function setLayer() {
+    for (const row of adj.values()) row.clear();
+    for (const edge of edges) {
+      if (!inLayer(edge)) continue;
+      adj.get(edge.a).add(edge.b);
+      adj.get(edge.b).add(edge.a);
+    }
+    const units = MAP_DATA.context_analysis.source_units;
+    const coverage = Number.isInteger(units) ? (ja ? `原文 ${units} 単位、` : `${units} source units, `) : "";
+    const reviewed = MAP_DATA.context_analysis.reviewed_connections;
+    summary.textContent = ja
+      ? `${coverage}概念 ${N.length} 件、根拠照合済みの論述のつながり ${reviewed} 件。`
+      : `${coverage}${N.length} concepts, ${reviewed} reading connections with checked evidence.`;
+    render();
+  }
+
+  control.addEventListener("change", setLayer);
+  setLayer();
+})();
+
+</script>
+
+<style>
+#sound-controls{position:fixed;top:16px;right:16px;z-index:6;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);padding:8px 10px;color:var(--text);background:var(--panel);border:1px solid var(--line2);border-radius:8px;font:12px var(--sans)}
+#sound-toggle{padding:5px 8px;color:inherit;background:var(--bg2);border:1px solid var(--line2);border-radius:5px;font:inherit;cursor:pointer}
+#sound-toggle[aria-pressed=false]{color:var(--muted)}
+#sound-volume{width:clamp(64px,12vw,120px);margin:0;accent-color:#facc15}
+</style>
+<script>
+(() => {
+  const box = document.createElement('div');
+  box.id = 'sound-controls';
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', LANG === 'ja' ? 'サウンド' : 'Sound');
+  const ja = LANG === 'ja';
+  box.innerHTML = `<button type="button" id="sound-toggle" aria-pressed="true"></button>
+    <label for="sound-volume">${ja ? '音量' : 'Volume'}</label>
+    <input type="range" id="sound-volume" min="0" max="100" value="50">`;
+  document.body.append(box);
+  const toggleSound = document.getElementById('sound-toggle');
+  const slider = document.getElementById('sound-volume');
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  let enabled = true, context, master, phrase, sequence = 0;
+
+  function showSound() {
+    toggleSound.setAttribute('aria-pressed', String(enabled));
+    toggleSound.textContent = ja ? (enabled ? 'サウンド：オン' : 'サウンド：オフ') : (enabled ? 'Sound: On' : 'Sound: Off');
+  }
+  function level() {
+    const fraction = Number(slider.value) / 100;
+    return enabled && Number.isFinite(fraction) ? Math.min(1, Math.max(0, fraction)) ** 2 : 0;
+  }
+  function volume() {
+    if (!master) return;
+    const now = context.currentTime;
+    const value = level();
+    master.gain.cancelScheduledValues(now);
+    if (value === 0) master.gain.setValueAtTime(0, now);
+    else master.gain.setTargetAtTime(value, now, .01);
+  }
+  function stopPhrase() {
+    sequence++;
+    if (!phrase) return;
+    phrase.gain.setTargetAtTime(0, context.currentTime, .007);
+    phrase = null;
+  }
+  showSound();
+  if (!Audio) {
+    toggleSound.disabled = slider.disabled = true;
+    toggleSound.textContent = ja ? 'サウンド非対応' : 'Sound unavailable';
+    return;
+  }
+  const sectionOrder = new Map(SECTIONS.map(([id], index) => [id, index]));
+  const scale = [0, 2, 4, 7, 9];
+  function midiFor(node) {
+    const index = sectionOrder.get(node.s[0]) ?? 0;
+    return 48 + 12 * Math.floor(index / scale.length) + scale[index % scale.length];
+  }
+  function playNote(note, start, output) {
+    const frequency = 440 * 2 ** ((note.midi - 69) / 12);
+    [1, 2, 3, 4, 6].forEach((partial, index) => {
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      const end = start + 1.35 - index * .17;
+      oscillator.frequency.value = frequency * partial * (1 + partial ** 2 * .00019);
+      envelope.gain.setValueAtTime(.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(.16 * note.strength / partial ** 1.65, start + .012);
+      envelope.gain.exponentialRampToValueAtTime(.0001, end);
+      oscillator.connect(envelope).connect(output);
+      oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
+      oscillator.start(start);
+      oscillator.stop(end + .01);
+    });
+  }
+  function playUntilStopped(id) {
+    stopPhrase();
+    if (!level() || !byId.has(id) || selected !== id) return;
+    const token = sequence;
+    const fail = () => {
+      if (token !== sequence) return;
+      toggleSound.title = ja ? '音声を開始できません。ノードをもう一度選択してください。' : 'Audio could not start. Select a node to retry.';
+    };
+    try {
+      if (!context || context.state === 'closed') {
+        context = new Audio();
+        master = context.createGain();
+        master.gain.value = level();
+        master.connect(context.destination);
+      } else {
+        volume();
+      }
+      const activeContext = context;
+      const play = () => {
+        if (token !== sequence || selected !== id || !level() || context !== activeContext) return;
+        if (context.state !== 'running') { fail(); return; }
+        toggleSound.title = '';
+        const notes = [...adj.get(id)].map(neighbor => {
+          const dashed = LQ.get(pairKey(id, neighbor))?.st;
+          return {midi: midiFor(byId.get(neighbor)) + (dashed ? 12 : 0), strength: dashed ? .47 : .8};
+        }).sort((a,b) => a.midi - b.midi);
+        notes.unshift({midi: midiFor(byId.get(id)), strength: 1});
+        const output = context.createGain();
+        phrase = output;
+        output.gain.value = Math.min(1, 1.65 / Math.sqrt(notes.length));
+        output.connect(master);
+        const start = context.currentTime + .02;
+        notes.forEach((note, index) => playNote(note, start + index * .085, output));
+        setTimeout(() => { output.disconnect(); if (phrase === output) phrase = null; }, (1.5 + notes.length * .085) * 1000);
+      };
+      if (context.state === 'running') play();
+      else context.resume().then(play).catch(fail);
+    } catch {
+      fail();
+    }
+  }
+
+  let previousLevel = level();
+  slider.addEventListener('input', () => {
+    const nextLevel = level();
+    if (nextLevel === 0) stopPhrase();
+    volume();
+    if (previousLevel === 0 && nextLevel > 0) playUntilStopped(selected);
+    previousLevel = nextLevel;
+  });
+  toggleSound.addEventListener('click', () => {
+    enabled = !enabled;
+    showSound();
+    volume();
+    previousLevel = level();
+    if (enabled) playUntilStopped(selected);
+    else {
+      stopPhrase();
+      toggleSound.title = '';
+    }
+  });
+  const choose = select;
+  select = function (id) {
+    choose(id);
+    playUntilStopped(id);
+  };
+  document.getElementById('analysis-layer').addEventListener('change', stopPhrase);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1168 @@
+{
+ "format": "interactive-linked-map/1",
+ "lang": "ja",
+ "paper": {
+  "title": "小さな中庭の朝の光",
+  "subtitle": "架空論文から組み立てた2D・3D共通の論証地図",
+  "badge": "架空論文・解析試作",
+  "lead": "ノードを選ぶと、その根拠の文と、直接つながるノードが右欄に表示されます。"
+ },
+ "sections": [
+  {
+   "id": "前書き",
+   "title": "見本の位置づけ"
+  },
+  {
+   "id": "要旨",
+   "title": "要旨"
+  },
+  {
+   "id": "1",
+   "title": "はじめに"
+  },
+  {
+   "id": "2",
+   "title": "方法"
+  },
+  {
+   "id": "3",
+   "title": "結果"
+  },
+  {
+   "id": "4",
+   "title": "考察"
+  },
+  {
+   "id": "5",
+   "title": "結論"
+  }
+ ],
+ "references": {
+  "1": "[1] 例示A. 集合住宅の中庭(架空). 場所の見本誌. 2019;3:1-12.",
+  "2": "[2] 例示B, 例示C. 小さな外部空間におけるベンチの利用と眺め(架空). 見本評論. 2017;8:20-31.",
+  "3": "[3] 例示K. 一日のうちに姿を変える場所(架空). 見本理論論集. 2014;2:9-21."
+ },
+ "nodes": [
+  {
+   "id": "question",
+   "group": "question",
+   "label": "光の動きで着席を予測できるか",
+   "role": "",
+   "sections": [
+    "1",
+    "要旨"
+   ],
+   "description": "小さな植栽の中庭で、朝の日ざしが人の座る場所を決めるのかを問う。",
+   "quotes": [
+    {
+     "section": "要旨",
+     "text": "小さな植栽の中庭で、朝の日ざしが人の座る場所を決めるのかを問う。"
+    },
+    {
+     "section": "1",
+     "text": "本稿は、日だまりを、朝のあいだに動いていく一つの場所として扱う[3]。"
+    },
+    {
+     "section": "1",
+     "text": "本稿の問いは、朝の日ざしの動きが、人の座る場所を予測するかどうかである。"
+    }
+   ],
+   "refs": [
+    "3"
+   ],
+   "note": ""
+  },
+  {
+   "id": "measured",
+   "group": "method",
+   "label": "着席と日照を同時に記録",
+   "role": "",
+   "sections": [
+    "要旨",
+    "1",
+    "2"
+   ],
+   "description": "平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。",
+   "quotes": [
+    {
+     "section": "要旨",
+     "text": "平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。"
+    },
+    {
+     "section": "1",
+     "text": "しかし、座る場所と日ざしを同時に測ってはいない。"
+    },
+    {
+     "section": "2",
+     "text": "観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。"
+    },
+    {
+     "section": "2",
+     "text": "床を1 m角の区画に分け、観察のたびに、各区画が日なたか日陰かを記した。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "frequency",
+   "group": "result",
+   "label": "日なたで着席が1.8倍",
+   "role": "",
+   "sections": [
+    "3",
+    "要旨"
+   ],
+   "description": "晴れた日には、人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。",
+   "quotes": [
+    {
+     "section": "要旨",
+     "text": "晴れた日には、人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。"
+    },
+    {
+     "section": "3",
+     "text": "人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "overcast",
+   "group": "result",
+   "label": "曇天では傾向が消える",
+   "role": "",
+   "sections": [
+    "3",
+    "要旨"
+   ],
+   "description": "曇りの日には、この傾向は消えた。",
+   "quotes": [
+    {
+     "section": "要旨",
+     "text": "曇りの日には、この傾向は消えた。"
+    },
+    {
+     "section": "3",
+     "text": "曇りの4日間にはこの傾向は消え、固定のベンチは椅子と同じ程度に使われた。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "conclusion",
+   "group": "question",
+   "label": "晴れた朝は光に従う",
+   "role": "",
+   "sections": [
+    "5",
+    "要旨"
+   ],
+   "description": "この中庭では、晴れた朝、人はベンチではなく光に従った。",
+   "quotes": [
+    {
+     "section": "要旨",
+     "text": "人はベンチではなく光に従う、と結論する。"
+    },
+    {
+     "section": "5",
+     "text": "この中庭では、晴れた朝、人はベンチではなく光に従った。"
+    },
+    {
+     "section": "5",
+     "text": "動かせる座席がそれを可能にした。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "shortuses",
+   "group": "background",
+   "label": "中庭での短い滞在",
+   "role": "",
+   "sections": [
+    "1"
+   ],
+   "description": "集合住宅の小さな中庭は毎日使われており、その多くは短い滞在である[1]。",
+   "quotes": [
+    {
+     "section": "1",
+     "text": "集合住宅の小さな中庭は毎日使われており、その多くは短い滞在である[1]。"
+    }
+   ],
+   "refs": [
+    "1"
+   ],
+   "note": ""
+  },
+  {
+   "id": "prior",
+   "group": "background",
+   "label": "ベンチと眺めによる説明",
+   "role": "",
+   "sections": [
+    "1"
+   ],
+   "description": "先行研究は、人の座る場所をベンチの位置と眺めによって説明してきた[2]。",
+   "quotes": [
+    {
+     "section": "1",
+     "text": "先行研究は、人の座る場所をベンチの位置と眺めによって説明してきた[2]。"
+    },
+    {
+     "section": "1",
+     "text": "しかし、座る場所と日ざしを同時に測ってはいない。"
+    }
+   ],
+   "refs": [
+    "2"
+   ],
+   "note": ""
+  },
+  {
+   "id": "gap",
+   "group": "method",
+   "label": "日照と着席の同時測定がない",
+   "role": "",
+   "sections": [
+    "1"
+   ],
+   "description": "しかし、座る場所と日ざしを同時に測ってはいない。",
+   "quotes": [
+    {
+     "section": "1",
+     "text": "しかし、座る場所と日ざしを同時に測ってはいない。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "sunpatch",
+   "group": "concept",
+   "label": "日だまりを動く場所とみなす",
+   "role": "",
+   "sections": [
+    "1",
+    "3"
+   ],
+   "description": "本稿は、日だまりを、朝のあいだに動いていく一つの場所として扱う[3]。",
+   "quotes": [
+    {
+     "section": "1",
+     "text": "本稿は、日だまりを、朝のあいだに動いていく一つの場所として扱う[3]。"
+    },
+    {
+     "section": "3",
+     "text": "晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"
+    }
+   ],
+   "refs": [
+    "3"
+   ],
+   "note": ""
+  },
+  {
+   "id": "site",
+   "group": "method",
+   "label": "東に開く植栽の中庭",
+   "role": "",
+   "sections": [
+    "2",
+    "1"
+   ],
+   "description": "対象は、間口12 m、奥行9 mの植栽の中庭で、三方を4階建ての住棟に囲まれ、東に開いている。",
+   "quotes": [
+    {
+     "section": "1",
+     "text": "集合住宅の小さな中庭は毎日使われており、その多くは短い滞在である[1]。"
+    },
+    {
+     "section": "2",
+     "text": "対象は、間口12 m、奥行9 mの植栽の中庭で、三方を4階建ての住棟に囲まれ、東に開いている。"
+    }
+   ],
+   "refs": [
+    "1"
+   ],
+   "note": ""
+  },
+  {
+   "id": "seating",
+   "group": "method",
+   "label": "固定席と可動席の構成",
+   "role": "",
+   "sections": [
+    "2"
+   ],
+   "description": "固定のベンチが2基、動かせる椅子が8脚ある。",
+   "quotes": [
+    {
+     "section": "2",
+     "text": "固定のベンチが2基、動かせる椅子が8脚ある。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "bench",
+   "group": "method",
+   "label": "2基の固定ベンチ",
+   "role": "",
+   "sections": [
+    "2",
+    "1",
+    "3"
+   ],
+   "description": "固定のベンチが2基、動かせる椅子が8脚ある。",
+   "quotes": [
+    {
+     "section": "1",
+     "text": "先行研究は、人の座る場所をベンチの位置と眺めによって説明してきた[2]。"
+    },
+    {
+     "section": "2",
+     "text": "固定のベンチが2基、動かせる椅子が8脚ある。"
+    },
+    {
+     "section": "3",
+     "text": "曇りの4日間にはこの傾向は消え、固定のベンチは椅子と同じ程度に使われた。"
+    }
+   ],
+   "refs": [
+    "2"
+   ],
+   "note": ""
+  },
+  {
+   "id": "observer",
+   "group": "method",
+   "label": "1名で14日間観察",
+   "role": "",
+   "sections": [
+    "2",
+    "要旨",
+    "4"
+   ],
+   "description": "観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。",
+   "quotes": [
+    {
+     "section": "要旨",
+     "text": "平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。"
+    },
+    {
+     "section": "2",
+     "text": "観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。"
+    },
+    {
+     "section": "2",
+     "text": "14日のうち10日は晴れ、4日は曇りであった。"
+    },
+    {
+     "section": "4",
+     "text": "対象は一つの場所、一つの季節、一人の観察者に限られる。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "interval",
+   "group": "method",
+   "label": "7時から12時まで毎時観察",
+   "role": "",
+   "sections": [
+    "2"
+   ],
+   "description": "観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。",
+   "quotes": [
+    {
+     "section": "2",
+     "text": "観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "weather",
+   "group": "method",
+   "label": "晴れ10日・曇り4日",
+   "role": "",
+   "sections": [
+    "2"
+   ],
+   "description": "14日のうち10日は晴れ、4日は曇りであった。",
+   "quotes": [
+    {
+     "section": "2",
+     "text": "14日のうち10日は晴れ、4日は曇りであった。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "grid",
+   "group": "method",
+   "label": "1 m角の区画で日照を判定",
+   "role": "",
+   "sections": [
+    "2"
+   ],
+   "description": "床を1 m角の区画に分け、観察のたびに、各区画が日なたか日陰かを記した。",
+   "quotes": [
+    {
+     "section": "2",
+     "text": "床を1 m角の区画に分け、観察のたびに、各区画が日なたか日陰かを記した。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "shift",
+   "group": "result",
+   "label": "晴天のよく使われる区画が移動",
+   "role": "",
+   "sections": [
+    "3"
+   ],
+   "description": "晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。",
+   "quotes": [
+    {
+     "section": "3",
+     "text": "晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "chairs",
+   "group": "result",
+   "label": "椅子を日なたへ移動",
+   "role": "",
+   "sections": [
+    "3"
+   ],
+   "description": "動かせる椅子は、84回の観察のうち63回で日なたへ運ばれていた。",
+   "quotes": [
+    {
+     "section": "3",
+     "text": "動かせる椅子は、84回の観察のうち63回で日なたへ運ばれていた。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "parity",
+   "group": "result",
+   "label": "曇天でのベンチと椅子の利用",
+   "role": "",
+   "sections": [
+    "3",
+    "要旨"
+   ],
+   "description": "曇りの4日間にはこの傾向は消え、固定のベンチは椅子と同じ程度に使われた。",
+   "quotes": [
+    {
+     "section": "要旨",
+     "text": "曇りの日には、この傾向は消えた。"
+    },
+    {
+     "section": "3",
+     "text": "曇りの4日間にはこの傾向は消え、固定のベンチは椅子と同じ程度に使われた。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "interpret",
+   "group": "discussion",
+   "label": "家具より光に基づく場所の読み",
+   "role": "",
+   "sections": [
+    "4"
+   ],
+   "description": "この結果は、人が中庭を家具によってではなく光によって読んでいることを示唆する。",
+   "quotes": [
+    {
+     "section": "4",
+     "text": "この結果は、人が中庭を家具によってではなく光によって読んでいることを示唆する。"
+    },
+    {
+     "section": "4",
+     "text": "したがって設計は、座席の位置を決める前に、朝の日ざしの通り道に従うべきである。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "design",
+   "group": "discussion",
+   "label": "日ざしの通り道から座席を考える",
+   "role": "",
+   "sections": [
+    "4"
+   ],
+   "description": "したがって設計は、座席の位置を決める前に、朝の日ざしの通り道に従うべきである。",
+   "quotes": [
+    {
+     "section": "4",
+     "text": "したがって設計は、座席の位置を決める前に、朝の日ざしの通り道に従うべきである。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "limits",
+   "group": "discussion",
+   "label": "一地点・一季節・観察者1名",
+   "role": "",
+   "sections": [
+    "4"
+   ],
+   "description": "本研究には明らかな限界がある。",
+   "quotes": [
+    {
+     "section": "4",
+     "text": "本研究には明らかな限界がある。"
+    },
+    {
+     "section": "4",
+     "text": "対象は一つの場所、一つの季節、一人の観察者に限られる。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "mobility",
+   "group": "concept",
+   "label": "可動席が選択を可能にする",
+   "role": "",
+   "sections": [
+    "5",
+    "2",
+    "3"
+   ],
+   "description": "動かせる座席がそれを可能にした。",
+   "quotes": [
+    {
+     "section": "2",
+     "text": "固定のベンチが2基、動かせる椅子が8脚ある。"
+    },
+    {
+     "section": "3",
+     "text": "動かせる椅子は、84回の観察のうち63回で日なたへ運ばれていた。"
+    },
+    {
+     "section": "5",
+     "text": "動かせる座席がそれを可能にした。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  },
+  {
+   "id": "sample",
+   "group": "background",
+   "label": "架空論文の位置づけ",
+   "role": "",
+   "sections": [
+    "前書き",
+    "要旨"
+   ],
+   "description": "この論文は架空のものである。",
+   "quotes": [
+    {
+     "section": "前書き",
+     "text": "この論文は架空のものである。"
+    },
+    {
+     "section": "前書き",
+     "text": "観察・数値・参考文献はすべて作りものであり、実在の原稿を使わずに Interactive Linked Map の道具を試すために用意した。"
+    },
+    {
+     "section": "要旨",
+     "text": "平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。"
+    }
+   ],
+   "refs": [],
+   "note": ""
+  }
+ ],
+ "links": [
+  {
+   "from": "question",
+   "to": "measured",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "1",
+     "text": "本稿の問いは、朝の日ざしの動きが、人の座る場所を予測するかどうかである。"
+    },
+    {
+     "section": "要旨",
+     "text": "平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。"
+    }
+   ]
+  },
+  {
+   "from": "question",
+   "to": "gap",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "要旨",
+     "text": "小さな植栽の中庭で、朝の日ざしが人の座る場所を決めるのかを問う。"
+    },
+    {
+     "section": "1",
+     "text": "しかし、座る場所と日ざしを同時に測ってはいない。"
+    }
+   ]
+  },
+  {
+   "from": "weather",
+   "to": "overcast",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "2",
+     "text": "14日のうち10日は晴れ、4日は曇りであった。"
+    },
+    {
+     "section": "要旨",
+     "text": "曇りの日には、この傾向は消えた。"
+    }
+   ]
+  },
+  {
+   "from": "grid",
+   "to": "shift",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "2",
+     "text": "床を1 m角の区画に分け、観察のたびに、各区画が日なたか日陰かを記した。"
+    },
+    {
+     "section": "3",
+     "text": "晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"
+    }
+   ]
+  },
+  {
+   "from": "grid",
+   "to": "frequency",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "2",
+     "text": "床を1 m角の区画に分け、観察のたびに、各区画が日なたか日陰かを記した。"
+    },
+    {
+     "section": "3",
+     "text": "人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。"
+    }
+   ]
+  },
+  {
+   "from": "interval",
+   "to": "shift",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "2",
+     "text": "観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。"
+    },
+    {
+     "section": "3",
+     "text": "晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"
+    }
+   ]
+  },
+  {
+   "from": "frequency",
+   "to": "conclusion",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "要旨",
+     "text": "晴れた日には、人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。"
+    },
+    {
+     "section": "5",
+     "text": "この中庭では、晴れた朝、人はベンチではなく光に従った。"
+    }
+   ]
+  },
+  {
+   "from": "overcast",
+   "to": "conclusion",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "要旨",
+     "text": "曇りの日には、この傾向は消えた。"
+    },
+    {
+     "section": "5",
+     "text": "この中庭では、晴れた朝、人はベンチではなく光に従った。"
+    }
+   ]
+  },
+  {
+   "from": "shift",
+   "to": "conclusion",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "3",
+     "text": "晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"
+    },
+    {
+     "section": "5",
+     "text": "この中庭では、晴れた朝、人はベンチではなく光に従った。"
+    }
+   ]
+  },
+  {
+   "from": "shift",
+   "to": "interpret",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "3",
+     "text": "晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"
+    },
+    {
+     "section": "4",
+     "text": "この結果は、人が中庭を家具によってではなく光によって読んでいることを示唆する。"
+    }
+   ]
+  },
+  {
+   "from": "frequency",
+   "to": "limits",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "要旨",
+     "text": "晴れた日には、人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。"
+    },
+    {
+     "section": "4",
+     "text": "本研究には明らかな限界がある。"
+    }
+   ]
+  },
+  {
+   "from": "design",
+   "to": "conclusion",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "4",
+     "text": "したがって設計は、座席の位置を決める前に、朝の日ざしの通り道に従うべきである。"
+    },
+    {
+     "section": "要旨",
+     "text": "人はベンチではなく光に従う、と結論する。"
+    }
+   ]
+  },
+  {
+   "from": "chairs",
+   "to": "conclusion",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "3",
+     "text": "動かせる椅子は、84回の観察のうち63回で日なたへ運ばれていた。"
+    },
+    {
+     "section": "5",
+     "text": "この中庭では、晴れた朝、人はベンチではなく光に従った。"
+    }
+   ]
+  },
+  {
+   "from": "seating",
+   "to": "bench",
+   "quote": {
+    "section": "2",
+    "text": "固定のベンチが2基、動かせる椅子が8脚ある。"
+   }
+  },
+  {
+   "from": "observer",
+   "to": "interval",
+   "quote": {
+    "section": "2",
+    "text": "観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。"
+   }
+  },
+  {
+   "from": "measured",
+   "to": "sample",
+   "quote": {
+    "section": "要旨",
+    "text": "平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。"
+   }
+  },
+  {
+   "from": "measured",
+   "to": "observer",
+   "quote": {
+    "section": "要旨",
+    "text": "平日の朝14日間にわたり、人が座った場所と日の当たった場所を記録した。"
+   },
+   "minor": true
+  },
+  {
+   "from": "overcast",
+   "to": "parity",
+   "quote": {
+    "section": "要旨",
+    "text": "曇りの日には、この傾向は消えた。"
+   }
+  },
+  {
+   "from": "shortuses",
+   "to": "site",
+   "quote": {
+    "section": "1",
+    "text": "集合住宅の小さな中庭は毎日使われており、その多くは短い滞在である[1]。"
+   }
+  },
+  {
+   "from": "prior",
+   "to": "bench",
+   "quote": {
+    "section": "1",
+    "text": "先行研究は、人の座る場所をベンチの位置と眺めによって説明してきた[2]。"
+   }
+  },
+  {
+   "from": "gap",
+   "to": "prior",
+   "quote": {
+    "section": "1",
+    "text": "しかし、座る場所と日ざしを同時に測ってはいない。"
+   },
+   "minor": true
+  },
+  {
+   "from": "gap",
+   "to": "measured",
+   "quote": {
+    "section": "1",
+    "text": "しかし、座る場所と日ざしを同時に測ってはいない。"
+   },
+   "minor": true
+  },
+  {
+   "from": "sunpatch",
+   "to": "question",
+   "quote": {
+    "section": "1",
+    "text": "本稿は、日だまりを、朝のあいだに動いていく一つの場所として扱う[3]。"
+   }
+  },
+  {
+   "from": "seating",
+   "to": "mobility",
+   "quote": {
+    "section": "2",
+    "text": "固定のベンチが2基、動かせる椅子が8脚ある。"
+   }
+  },
+  {
+   "from": "bench",
+   "to": "mobility",
+   "quote": {
+    "section": "2",
+    "text": "固定のベンチが2基、動かせる椅子が8脚ある。"
+   },
+   "minor": true
+  },
+  {
+   "from": "interval",
+   "to": "measured",
+   "quote": {
+    "section": "2",
+    "text": "観察者1名が、平日の朝14日間、7時から12時まで1時間ごとに、座っている人をすべて記録した。"
+   },
+   "minor": true
+  },
+  {
+   "from": "weather",
+   "to": "observer",
+   "quote": {
+    "section": "2",
+    "text": "14日のうち10日は晴れ、4日は曇りであった。"
+   },
+   "minor": true
+  },
+  {
+   "from": "grid",
+   "to": "measured",
+   "quote": {
+    "section": "2",
+    "text": "床を1 m角の区画に分け、観察のたびに、各区画が日なたか日陰かを記した。"
+   },
+   "minor": true
+  },
+  {
+   "from": "shift",
+   "to": "sunpatch",
+   "quote": {
+    "section": "3",
+    "text": "晴れた日には、最もよく使われる区画が光とともに動き、8時の西側から11時の中央へ移った。"
+   },
+   "minor": true
+  },
+  {
+   "from": "chairs",
+   "to": "mobility",
+   "quote": {
+    "section": "3",
+    "text": "動かせる椅子は、84回の観察のうち63回で日なたへ運ばれていた。"
+   },
+   "minor": true
+  },
+  {
+   "from": "parity",
+   "to": "bench",
+   "quote": {
+    "section": "3",
+    "text": "曇りの4日間にはこの傾向は消え、固定のベンチは椅子と同じ程度に使われた。"
+   },
+   "minor": true
+  },
+  {
+   "from": "design",
+   "to": "interpret",
+   "quote": {
+    "section": "4",
+    "text": "したがって設計は、座席の位置を決める前に、朝の日ざしの通り道に従うべきである。"
+   },
+   "minor": true,
+   "reading_flow": {
+    "function": "transition",
+    "direction": [
+     "interpret",
+     "design"
+    ],
+    "why": "考察で示された光の役割を、座席配置の設計上の提案へつなぐ。",
+    "quotes": [
+     {
+      "section": "4",
+      "text": "この結果は、人が中庭を家具によってではなく光によって読んでいることを示唆する。",
+      "first_line": 18,
+      "last_line": 18
+     },
+     {
+      "section": "4",
+      "text": "したがって設計は、座席の位置を決める前に、朝の日ざしの通り道に従うべきである。",
+      "first_line": 18,
+      "last_line": 18
+     }
+    ],
+    "support": "explicit",
+    "cue": {
+     "text": "したがって設計は",
+     "first_line": 18,
+     "last_line": 18
+    }
+   }
+  },
+  {
+   "from": "limits",
+   "to": "observer",
+   "quote": {
+    "section": "4",
+    "text": "対象は一つの場所、一つの季節、一人の観察者に限られる。"
+   },
+   "minor": true
+  },
+  {
+   "from": "mobility",
+   "to": "conclusion",
+   "quote": {
+    "section": "5",
+    "text": "動かせる座席がそれを可能にした。"
+   },
+   "minor": true
+  },
+  {
+   "from": "question",
+   "to": "conclusion",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "1",
+     "text": "本稿の問いは、朝の日ざしの動きが、人の座る場所を予測するかどうかである。",
+     "first_line": 9,
+     "last_line": 9
+    },
+    {
+     "section": "5",
+     "text": "この中庭では、晴れた朝、人はベンチではなく光に従った。",
+     "first_line": 21,
+     "last_line": 21
+    }
+   ],
+   "contextual": true,
+   "minor": true,
+   "reading_flow": {
+    "function": "response",
+    "direction": [
+     "question",
+     "conclusion"
+    ],
+    "why": "序論の問いに、結論が晴れた朝の条件を付けて答える。",
+    "quotes": [
+     {
+      "section": "1",
+      "text": "本稿の問いは、朝の日ざしの動きが、人の座る場所を予測するかどうかである。",
+      "first_line": 9,
+      "last_line": 9
+     },
+     {
+      "section": "5",
+      "text": "この中庭では、晴れた朝、人はベンチではなく光に従った。",
+      "first_line": 21,
+      "last_line": 21
+     }
+    ],
+    "support": "inferred"
+   }
+  },
+  {
+   "from": "frequency",
+   "to": "interpret",
+   "kind": "structure",
+   "quotes": [
+    {
+     "section": "3",
+     "text": "人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。",
+     "first_line": 15,
+     "last_line": 15
+    },
+    {
+     "section": "4",
+     "text": "この結果は、人が中庭を家具によってではなく光によって読んでいることを示唆する。",
+     "first_line": 18,
+     "last_line": 18
+    }
+   ],
+   "contextual": true,
+   "minor": true,
+   "reading_flow": {
+    "function": "transition",
+    "direction": [
+     "frequency",
+     "interpret"
+    ],
+    "why": "日なたへの着席頻度の観察から、光を手がかりとする場所の読みへ進む。",
+    "quotes": [
+     {
+      "section": "3",
+      "text": "人は日なたの区画に、偶然から見込まれる回数の1.8倍の頻度で座った。",
+      "first_line": 15,
+      "last_line": 15
+     },
+     {
+      "section": "4",
+      "text": "この結果は、人が中庭を家具によってではなく光によって読んでいることを示唆する。",
+      "first_line": 18,
+      "last_line": 18
+     }
+    ],
+    "support": "inferred"
+   }
+  }
+ ],
+ "analysis": {
+  "base": [
+   [
+    "question",
+    "measured"
+   ],
+   [
+    "question",
+    "gap"
+   ],
+   [
+    "weather",
+    "overcast"
+   ],
+   [
+    "grid",
+    "shift"
+   ],
+   [
+    "grid",
+    "frequency"
+   ],
+   [
+    "interval",
+    "shift"
+   ],
+   [
+    "frequency",
+    "conclusion"
+   ],
+   [
+    "overcast",
+    "conclusion"
+   ],
+   [
+    "shift",
+    "conclusion"
+   ],
+   [
+    "shift",
+    "interpret"
+   ],
+   [
+    "frequency",
+    "limits"
+   ],
+   [
+    "design",
+    "conclusion"
+   ],
+   [
+    "chairs",
+    "conclusion"
+   ],
+   [
+    "seating",
+    "bench"
+   ],
+   [
+    "observer",
+    "interval"
+   ]
+  ],
+  "units": 27
+ },
+ "context_analysis": {
+  "format": "ilm-context-analysis/1",
+  "source_map_sha256": "438564f12293030f2c41bbb921aa6d25f88605b291cade77342c0be54d17b9f5",
+  "source_units": 27,
+  "reviewed_connections": 3
+ }
+}

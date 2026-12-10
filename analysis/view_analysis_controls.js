@@ -14,7 +14,8 @@
   document.getElementById("info").append(stage);
 
   const pair = (a, b) => JSON.stringify([a, b].sort());
-  const initial = new Set((MAP_DATA.analysis?.base ?? []).map(([a,b]) => pair(a,b)));
+  const base = MAP_DATA.analysis?.base;
+  const initial = new Set((base ?? []).map(([a, b]) => pair(a, b)));
   const byPair = new Map(MAP_DATA.links.map(link => [pair(link.from, link.to), link]));
   const edges = linkEls.map(el => {
     const link = el.__d;
@@ -22,14 +23,16 @@
     const b = link.target.id;
     const key = pair(a, b);
     const metadata = byPair.get(key);
-    const stage = metadata.review ? "review" : metadata.contextual ? "context" : initial.has(key) ? "base" : "added";
+    let stage = Array.isArray(base) ? (initial.has(key) ? "base" : "added") : "input";
+    if (metadata?.contextual) stage = "context";
+    if (metadata?.review) stage = "review";
     return {el, a, b, stage};
   });
   const names = ja ? {
-    all: "すべて", base: "手順1", added: "手順2の追加",
+    all: "すべて", input: "入力データの線", base: "手順1", added: "手順2の追加",
     context: "文脈からの解釈", review: "査読後の追加"
   } : {
-    all: "All", base: "Step 1", added: "Step 2 additions",
+    all: "All", input: "Input links", base: "Step 1", added: "Step 2 additions",
     context: "Context readings", review: "After review"
   };
   const inLayer = edge => control.value === "all" || edge.stage === control.value;
@@ -63,10 +66,11 @@
       adj.get(edge.b).add(edge.a);
     }
     const units = MAP_DATA.context_analysis.source_units;
+    const coverage = Number.isInteger(units) ? (ja ? `原文 ${units} 単位、` : `${units} source units, `) : "";
     const reviewed = MAP_DATA.context_analysis.reviewed_connections;
     summary.textContent = ja
-      ? `原文 ${units} 単位、概念 ${N.length} 件、根拠照合済みの論述のつながり ${reviewed} 件。`
-      : `${units} source units, ${N.length} concepts, ${reviewed} reading connections with checked evidence.`;
+      ? `${coverage}概念 ${N.length} 件、根拠照合済みの論述のつながり ${reviewed} 件。`
+      : `${coverage}${N.length} concepts, ${reviewed} reading connections with checked evidence.`;
     render();
   }
 

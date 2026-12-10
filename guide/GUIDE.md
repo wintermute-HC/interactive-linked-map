@@ -4,6 +4,21 @@
 
 [日本語](GUIDE.ja.md) · [Instructions for the AI](AI_INSTRUCTIONS.md) · [README](../README.md)
 
+## Start with the current 2D and 3D edition
+
+1. Try the [2D demo](https://wintermute-hc.github.io/interactive-linked-map/2D.html) or the [3D demo](https://wintermute-hc.github.io/interactive-linked-map/3D.html). Click a node to follow the links and read the source passages. Both have piano sound and volume controls.
+2. To use your own paper without writing code, prepare a UTF-8 copy of the manuscript and a context-map JSON. The [AI instructions](AI_INSTRUCTIONS.md#current-2d-and-3d-edition) describe that JSON. Send a manuscript to an AI service only if you have permission to share it there.
+3. Open the [browser builder](https://wintermute-hc.github.io/interactive-linked-map/builder/builder.html). Load or paste the exact manuscript and its context-map JSON. Click **Check**. Fix the red items and review the yellow items and the reading explanations against the text.
+4. Click **Save 2D & 3D ZIP**, unzip it, and open either HTML file. Both contain the excerpts from your own manuscript. Share them within the scope you intend.
+
+The builder runs locally in the browser, including when opened from the [downloaded source ZIP](https://github.com/wintermute-HC/interactive-linked-map/archive/refs/heads/main.zip). Extract the ZIP and keep all files in its `builder/` folder together. It checks the supplied evidence; the [Python analysis workflow](../analysis/README.md) also checks coverage against the manuscript and produces the shared context map from annotated inputs.
+
+**To try the builder first**, use [the fictional manuscript](../analysis/example/manuscript.txt) and [its context map](../sample/context_map.ja.json).
+
+## Earlier single-file 2D workflow
+
+The sections below describe the earlier 2D workflow. The same builder still accepts the earlier format and exports a single 2D HTML.
+
 This guide is for researchers who do not write programs. It shows how to use Interactive Linked Map to create a 2D Knowledge Graph Visualization of your own paper.
 
 ---

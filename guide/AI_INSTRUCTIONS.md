@@ -2,6 +2,19 @@
 
 © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
 
+## Current 2D and 3D edition
+
+When the user requests the 2D/3D context map, read the entire supplied manuscript and return **one UTF-8 JSON file**. The browser builder or the Python workflow makes the two HTML files. Apply the source-only, no-invention rules below to quotes and references. Use the manuscript's language in the data.
+
+- Follow the base data model below. Set `format` to `interactive-linked-map/1` and `context_analysis` to `{"format":"ilm-context-map-draft/1"}`. Leave out `checked`; the builder writes its own check record.
+- Use stable node IDs. Anchor every unit in exact original quotations, and account for all body sentences across the concepts. Include a link only with substantive manuscript evidence. For a structural link, use `kind: "structure"` and provide quotations belonging to its two endpoints.
+- For a reading connection, add `reading_flow` to the link. Include `direction: [sourceId, targetId]`, `function` (`transition`, `response`, `qualification`, `contrast`, or `reprise`), `why`, `support` (`explicit` or `inferred`), and an array `quotes`. Give each quote `section`, exact `text`, and 1-based `first_line` and `last_line` from the supplied text. The first and last quotes must also be in the respective nodes. Keep the quotations in manuscript order. For `explicit` support, add a `cue` with exact `text` and its line range within one cited passage. Record a supported interpretation as `inferred`.
+- This path exports data only. The same builder performs a textual check, and the author checks the interpretation. See the [fictional context map](../sample/context_map.ja.json) for the shape of the fields, never as a factual source.
+
+## Earlier single-file 2D edition
+
+The instructions and embedded HTML below apply when the user explicitly chooses the earlier single-file 2D workflow.
+
 This document is written for an AI. In a new conversation the user gives the AI **two things: this document and the text of a manuscript**. Everything below is addressed to the AI.
 
 The map template (the program) is kept at the end of this document. Nothing else needs to be supplied.
