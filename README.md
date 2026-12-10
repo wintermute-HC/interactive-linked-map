@@ -1,26 +1,28 @@
 # Interactive Linked Map
 
-**A linked-map environment for the authoring, review, and dissemination of scholarly manuscripts**
+**Interactive Linked Map is a work of conceptual art and an interactive Knowledge Graph Visualization that enters into dialogue with everyone who experiences it.**
 
-This software was developed as an interactive artwork. It places a paper’s argument in two-dimensional space. As the reader touches a node and follows a line, the shape of the argument emerges as a 2D Knowledge Graph Visualization.
+A paper’s questions, claims, and evidence are arranged in two or three dimensions. As participants select a point and follow a connection, they can see how ideas in distant sections relate. Each participant decides where to begin and which connections to follow.
 
-This repository includes a planar demo and a three-dimensional demo with piano sound. In the three-dimensional demo, selecting a sphere plays a piano note, and the reader can follow its direct connections by ear.
+**Both the 2D and 3D demos use piano sounds.** The 2D demo offers a planar overview. The 3D demo lets participants rotate the map and approach it from different angles. In either demo, selecting a point plays notes for that point and its directly connected neighbors.
+
+**First visit?** [Open and read the demo](#open-and-read-the-demo)
 
 © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
 
-[日本語](README.ja.md) · [Getting started](guide/GUIDE.md) · [Demo](demo/index.html) · [License](LICENSE.md) · [How to cite](#how-to-cite) · [Thanks and good wishes to the work that came before](#thanks-and-good-wishes-to-the-work-that-came-before)
+[日本語](README.ja.md) · [Getting started](guide/GUIDE.md) · [Earlier 2D demo HTML](demo/index.html) · [License](LICENSE.md) · [How to cite](#how-to-cite) · [Thanks and good wishes to the work that came before](#thanks-and-good-wishes-to-the-work-that-came-before)
 
-**Live demo:** https://wintermute-hc.github.io/interactive-linked-map/ (served from `docs/index.html`, a copy of `demo/index.html`)
+**Earlier 2D demo in the browser** [GitHub Pages](https://wintermute-hc.github.io/interactive-linked-map/)
 
-**To make a map of your own paper without writing code**, follow the [getting-started guide](guide/GUIDE.md). You give an AI two things, the [instructions](guide/AI_INSTRUCTIONS.md) and your paper. Under those instructions the AI writes out the map data and puts it into the template kept inside the instructions; the builder (`builder/builder.html`) then compares every quotation, reference, and number with the text of your manuscript and, when nothing is left to fix, builds the checked map. A map that has not passed this check says so in its left panel.
+**To make a map of your own paper using the earlier no-code workflow**, follow the [getting-started guide](guide/GUIDE.md). You give an AI two things, the [instructions](guide/AI_INSTRUCTIONS.md) and your paper. Under those instructions the AI writes out the map data and puts it into the template kept inside the instructions; the builder (`builder/builder.html`) then compares every quotation, reference, and number with the text of your manuscript and, when nothing is left to fix, builds the checked map. A map that has not passed this check says so in its left panel.
 
 ---
 
 ## Abstract
 
-A scholarly manuscript is written and read as a linear sequence of sections, yet its argument is not linear. A research question is supported by prior work, operationalised by a method, answered by results, qualified by limitations, and returned to in the conclusion; each of these relations crosses the section boundaries of the text. Interactive Linked Map makes that structure explicit. It renders a manuscript as a typed, undirected graph in which every node is a unit of argument (a question, background, a concept, a method, a result, a point of discussion) and every edge records a relation between two such units asserted by the author. Each node carries its section locations, a prose description, optional quantitative notes, and numbered references resolved against the manuscript's own bibliography. The reader navigates the argument rather than the page: selecting a node reveals its direct and second-order neighbours, filters by section reproduce the manuscript's linear order on demand, and a full-text search spans descriptions and references. The software is a dependency-free, deterministic, single-file web application that runs offline in any modern browser. It is intended to serve three moments in the life of a paper: drafting, when the author tests whether every claim is connected to its evidence; review, when an editor or referee traces a conclusion back to its method; and dissemination, when it helps a reader who will never read the full text to grasp the shape of its argument.
+A scholarly manuscript is written and read as a linear sequence of sections, yet its argument is not linear. A research question is supported by prior work, operationalised by a method, answered by results, qualified by limitations, and returned to in the conclusion; each of these relations crosses the section boundaries of the text. Interactive Linked Map makes that structure explicit. Each node is a unit of argument, such as a question, a concept, or a result. Line styles distinguish connections stated in the manuscript from connections read from its structure or context. Each node carries its section locations, a prose description, optional quantitative notes, and numbered references resolved against the manuscript's own bibliography. The reader navigates the argument rather than the page: selecting a node reveals its direct and second-order neighbours, filters by section reproduce the manuscript's linear order on demand, and a full-text search spans descriptions and references. The release builds standalone 2D and 3D HTML files from the same map data. Each file contains the code and data needed to draw the map. It is intended to support three stages, from drafting to publication: drafting, when the author tests whether every claim is connected to its evidence; review, when an editor or referee traces a conclusion back to its method; and dissemination, when it helps a reader who will never read the full text to grasp the shape of its argument.
 
-**Keywords:** argument mapping; scholarly communication; manuscript authoring; peer review; graph visualisation; force-directed layout; research transparency; 2D Knowledge Graph Visualization
+**Keywords:** argument mapping; scholarly communication; manuscript authoring; peer review; graph visualisation; force-directed layout; research transparency; Knowledge Graph Visualization
 
 ---
 
@@ -36,7 +38,7 @@ Interactive Linked Map addresses this problem by giving the argument of a single
 
 ### 1.3 Contributions
 
-1. A **data model** for representing a manuscript's argument as typed nodes and asserted relations, each anchored to sections and references of the manuscript (Section 3).
+1. A **data model** for representing a manuscript's argument as typed nodes and relations stated in the manuscript or read from its structure and context, each anchored to sections and references of the manuscript (Section 3).
 2. An **interaction design** that keeps the linear order of the paper available as a filter while making the non-linear structure the primary view (Section 4).
 3. A **reference implementation** that is dependency-free, deterministic, offline-capable, and accessible (Section 5).
 4. A **workflow** for using the map during drafting, peer review, and dissemination (Section 6).
@@ -59,7 +61,7 @@ What distinguishes the present work is the combination of (a) a one-to-one ancho
 
 ## 3. Data model
 
-A map is defined by five plain JavaScript constants. The model is deliberately small so that it can be written by hand, generated from a manuscript, or exchanged between tools.
+In the earlier demo, a map was defined by five plain JavaScript constants. The model is deliberately small so that it can be written by hand, generated from a manuscript, or exchanged between tools.
 
 | Constant | Type | Meaning |
 |---|---|---|
@@ -88,7 +90,9 @@ Node size is derived, not declared: a node's radius grows with its number of rel
 
 **Map data as one object.** The template (`template/linked_map_template.html`) and the builder take the same model as a single JSON object with spelled-out names (`sections`, `nodes`, `links`, `references`), in which every node and every relation also carries a quotation from the manuscript. The format is described in `guide/AI_INSTRUCTIONS.md`.
 
-**Two kinds of relation (from version 1.1.0).** There are two kinds of relation. One is a relation that the paper states by naming the two nodes together; it carries that passage as its quotation and is drawn as a solid line. The other is a relation from the structure of the paper (`"kind": "structure"`), which may join two nodes even when no sentence states them together, but only for the pairs question–method, method–result, result–discussion, result–conclusion, discussion–conclusion, and question–conclusion. It carries one sentence of each of the two nodes, is drawn as a dashed line, and is shown apart from the stated relations in the interface.
+**Relation categories in the earlier format, from v1.1.0.** There are two kinds of relation. One is a relation that the paper states by naming the two nodes together; it carries that passage as its quotation and is drawn as a solid line. The other is a relation from the structure of the paper (`"kind": "structure"`), which may join two nodes even when no sentence states them together, but only for the pairs question–method, method–result, result–discussion, result–conclusion, discussion–conclusion, and question–conclusion. It carries one sentence of each of the two nodes, is drawn as a dashed line, and is shown apart from the stated relations in the interface.
+
+**Shared data in the new distribution.** Both editions use one analysis JSON. A reviewed relation can record the direction and role of an argument and the relevant source passage. The existing builder and getting-started guide document the earlier input format.
 
 ---
 
@@ -96,9 +100,9 @@ Node size is derived, not declared: a node's radius grows with its number of rel
 
 The interface consists of three layers over a full-screen map.
 
-1. **Map.** Nodes are coloured by category and labelled with their claim and role. Links are drawn as lines (solid for relations stated in the paper, dashed for relations from the structure of the paper). The map can be panned by dragging the background, zoomed by scrolling or pinching, and rearranged by dragging nodes.
+1. **Map.** Nodes are coloured by category and labelled with their claim and role. Links are drawn as lines (solid for relations stated in the paper, dashed for relations from the structure of the paper). In the 2D edition, drag the background to pan. In the 3D edition, drag to rotate the view.
 2. **Left panel: the paper and its order.** Title, subtitle, and a short reading guide; a legend that toggles categories on and off; a row of section buttons that filters the map to the units appearing in one section, restoring the manuscript's linear order on demand; and a full-text search across labels, descriptions, quantitative notes, and references (for example, `ref 4`).
-3. **Right panel: the unit and its relations.** Selecting a node opens its full description, category, section locations (each a filter in its own right), quantitative note, and the references it rests on, formatted as in the manuscript. Below these, the panel lists the nodes directly connected to it and, when the chosen depth is two or more, those two steps away. Every listed node is itself a link.
+3. **Right panel: the unit and its relations.** Selecting a node opens its full description, category, section locations (each a filter in its own right), quantitative note, and the references it rests on, formatted as in the manuscript. Below these, the panel lists the nodes directly connected to it and, when the chosen depth is two or more, those two steps away. Every listed node is itself a link. The new distribution also shows the direction of reviewed, evidence-backed relations.
 
 Selecting a node glides the view to it and dims what lies beyond the chosen depth (one to three steps). When the map is left untouched, nodes drift slightly; this idle motion signals that the map is live and stops at the first interaction, and it is disabled when the user's system requests reduced motion.
 
@@ -106,30 +110,56 @@ Selecting a node glides the view to it and dims what lies beyond the chosen dept
 
 ## 5. Implementation
 
-- **No dependencies.** The engine is an original implementation in plain JavaScript and SVG and contains no third-party code.
+- **No dependencies.** The 2D edition uses SVG. The 3D edition uses WebGL and can draw through SVG when WebGL is unavailable.
 - **Determinism.** Initial positions are computed from a golden-angle spiral around each category's anchor, and the layout is iterated a fixed number of times before display. Given the same data and the same window size, the layout is the same every time, which allows a map to be cited, reviewed, and reproduced.
 - **Layout.** Each iteration applies link springs (with rest length 60 + 1.05 × the sum of the radii of the two nodes), pairwise repulsion, two passes of collision avoidance, a pass that keeps each node and its label clear of the others (label widths are estimated from the text, not measured, so the result does not depend on installed fonts), and a pull toward the category's anchor, with friction and exponential cooling.
-- **Offline and portable.** A map can be built as a single HTML file that opens without a network connection, can be attached to a submission, and can be archived together with the manuscript.
+- **Offline and portable.** The 2D and 3D editions are separate, standalone HTML files distributed together in one ZIP.
 - **Accessibility.** Nodes are focusable and can be selected from the keyboard (Enter or Space); controls carry accessible names; the detail panel is announced to assistive technology on change; motion respects `prefers-reduced-motion`.
 - **Configuration.** An optional `MAP_OPTIONS` object sets the anchor of each category, the short text shown inside each circle, and the separator used in tooltips.
 
+**Fields covered in testing.** We tested repeatedly with papers in environmental art, imitation learning, humanoid whole-body control, and construction robotics.
+
 ---
 
-## 6. Use in the life of a paper
+## Open and read the demo
+
+The demo uses a fictional research paper in Japanese, *Morning Light in a Small Courtyard*. You can open it without creating a GitHub account or installing software.
+
+1. [Download the demo](https://github.com/wintermute-HC/interactive-linked-map/releases/download/v1.2.0/Interactive_Linked_Map_v1.2.0.zip) and unzip it. On a Mac, double-click the ZIP. On Windows, right-click it and choose **Extract All**.
+2. Open `2D.html` in the extracted folder. To see the spatial view, open `3D.html` and drag to rotate the map.
+3. Choose a point that interests you. The panel on the right shows related points and excerpts from the paper. Set the depth to 2 to see one step beyond the direct connections.
+
+### Which version is this?
+
+| Demo | Version | What it includes |
+|---|---|---|
+| Earlier 2D demo | [v1.1.2, 7 December 2026](https://github.com/wintermute-HC/interactive-linked-map/blob/v1.1.2/docs/index.html) | A planar map, without piano sound or argument directions. |
+| Earlier 3D demo | [3D Edition announced on 8 December 2026](https://github.com/wintermute-HC/Interactive-Linked-Map_3D-Edition/blob/8960ab7c940a3f0cf20de0c3a8733baecc94aef4/3D-edition.html) | A rotatable map with piano sound. It does not display the direction of the argument. |
+| New distribution | [`v1.2.0`](https://github.com/wintermute-HC/interactive-linked-map/releases/tag/v1.2.0) | Standalone 2D and 3D editions built from the same analysis. Both include piano sound and show the direction and evidence behind reviewed connections in the detail panel. |
+
+The copyright line in each HTML identifies its version and edition. Published builds use the same GitHub release tag in both HTML files and in the ZIP filename.
+
+---
+
+## 6. Using the Map from Drafting to Publication
 
 | Stage | User | What the map is used for |
 |---|---|---|
 | Drafting | Author | Check that the research question is connected to the conclusion through method and results; find claims with no evidence and evidence that supports no claim; see which sections carry the argument and which only report |
 | Co-authoring | Co-authors, supervisors | Agree on the structure of the argument before agreeing on wording |
 | Peer review | Editors, referees | Trace a conclusion back to the method and data it rests on; check that every cited source is used where it is claimed to be used |
-| Dissemination | Readers, students, the public | Grasp the shape of an argument before, or instead of, reading the full text |
+| Dissemination | Readers, students, the public | Grasp the shape of the argument and return to passages of interest |
 | Presentation | Author | Present the paper as a navigable structure rather than as a sequence of slides |
 
 ---
 
 ## 7. Limitations
 
-The map represents the relations that its author asserts; it does not infer them, and it cannot by itself show that a relation is valid. Relations are undirected in the current version, and there are only two kinds: relations stated in the paper and relations from the structure of the paper. Which nodes a structural relation joins is chosen by the AI or the author; the builder confirms only that the sentence at each end is in the manuscript and that the pair of categories is an allowed one. The layout is tuned for maps of roughly twenty to a few hundred nodes. These limitations define the next steps: typed and directed relations (supports, contradicts, operationalises, qualifies) and an export format for archiving alongside the manuscript. The builder (`builder/builder.html`) checks the integrity rules of Section 3 and compares every quotation with the text of the manuscript, but it only compares characters: whether a quotation really states a relation remains for the author to confirm.
+The lines on the map show connections between points in the paper. Solid lines mark connections stated in the text. Dashed lines mark connections read from the paper’s structure or context.
+
+Where the direction of the argument can be grounded in the text, the detail panel explains it. For example, an experimental condition can qualify a claim made in the abstract. A reader may move from the abstract to that condition to check the evidence.
+
+The builder (`builder/builder.html`) checks the earlier input format and whether its quotations occur in the manuscript. To assess an interpretation, return to the passage and its context. The layout was designed for maps ranging from around twenty units to a few hundred.
 
 ---
 
@@ -137,6 +167,7 @@ The map represents the relations that its author asserts; it does not infer them
 
 | Path | |
 |---|---|
+| [Demo ZIP](https://github.com/wintermute-HC/interactive-linked-map/releases/download/v1.2.0/Interactive_Linked_Map_v1.2.0.zip) | Standalone `2D.html` and `3D.html` files for the same fictional paper |
 | `src/interactive-linked-map.js` | The engine (English comments) |
 | `src/interactive-linked-map.ja.js` | The same engine with Japanese comments |
 | `demo/index.html` | A demonstration with a fictional sample paper. A single, self-contained HTML file that opens in a browser without a network connection. All content and references in it are invented. |
@@ -167,9 +198,9 @@ See also [COPYRIGHT](COPYRIGHT).
 
 This software was developed as a work of art. Its author is a sculptor, and made it as a piece of interactive art.
 
-Interactive art begins to speak only when a viewer takes part. What the work leaves open, the viewer supplies and completes. In this software the “work” is a 2D Knowledge Graph Visualization. A paper appears closed, as a text of sections set in order. Yet its argument takes shape only when a reader traces it. Selecting a node, following a line, and returning to the original sentence were designed as acts of viewing.
+Interactive art begins to speak only when a viewer takes part. What the work leaves open, the viewer supplies and completes. The work is a Knowledge Graph Visualization that can be experienced in 2D and 3D. A paper appears closed, as a text of sections set in order. Yet its argument takes shape only when a reader traces it. Selecting a node, following a line, and returning to the original sentence were designed as acts of viewing.
 
-“Correctness” therefore has two meanings here. One is scholarly: the map must not depart from the sentences of the paper by a single character. The other belongs to the work: the layout appears in the same form every time, and sways quietly while it waits to be touched. The builder is responsible for the first, the layout computation for the second.
+“Correctness” therefore has two meanings here. One is scholarly: the map must not depart from the sentences of the paper by a single character. The other belongs to the work: the layout appears in the same form every time, and sways quietly while it waits to be touched. The builder locates quotations in the manuscript. Authors and readers assess the interpretation, and the layout computation determines the work’s arrangement.
 
 This software was written by AI to the design and under the direction of Hiroshi Chitose.
 
@@ -177,7 +208,7 @@ This software was written by AI to the design and under the direction of Hiroshi
 - **Builder, map template, instructions for the AI, getting-started guide, and practice manuscripts and data.** Written by Claude Fable 5.2 (Anthropic).
 - **Three-dimensional edition with piano sound.** The three-dimensional layout and the program of the piano sound were written by Claude Fable 5.2 (Anthropic). The piano sound is synthesized by calculation inside the browser. No recording and no third-party material is used.
 
-What has and has not been verified is stated under “What has been verified” in the [getting-started guide](guide/GUIDE.md).
+The [getting-started guide](guide/GUIDE.md) records the checks for the earlier edition. For v1.2.0, checks cover shared data in 2D and 3D, ZIP extraction, and script syntax.
 
 ---
 
@@ -248,7 +279,7 @@ Within the range surveyed, there is earlier work for each of A to E. Nothing was
 
 - **What it has in common with its predecessors (continuities with earlier work).** Dividing the argument of a paper into units and relations and drawing them (1, 2, 6, 7). Having a language model take units and relations out of a paper (6). Checking quotations by machine and leaving the judgement of meaning to a person (8).
 - **What was not found elsewhere, within the range surveyed.** For an argument map made by a language model, checking every description, quotation, number, reference, and relation quotation character for character against the manuscript by a mechanism that uses no AI, so that a checked map cannot be made unless the check is passed; and delivering the whole in a form that an author who does not write code can use with a file that opens offline and with only two things, the instructions and the paper.
-- **Where this software falls short.** Its relations have no type (supports, opposes) and no direction. It cannot span several papers. The quality of the relations a language model makes cannot be guaranteed by the tool and depends on the author's review (see “7. Limitations”). No user study has been carried out.
+- **Limitations at the time of the survey, 7 December 2026.** The initial edition did not display the roles or directions of relations. The new distribution shows reviewed directions in the detail panel. It cannot span several papers. The quality of the relations a language model makes cannot be guaranteed by the tool and depends on the author's review (see “7. Limitations”). No user study has been carried out.
 
 Thanks and good wishes to the work that came before are recorded at the end of this document.
 
@@ -273,7 +304,7 @@ Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff)
 
 ---
 
-## Addendum, 2026-12-08
+## Addendum, 2026-12-08 (historical note)
 
 ### A three-dimensional edition with piano sound has been added
 - [English demo](https://wintermute-hc.github.io/interactive-linked-map/3D-edition.html), [Japanese demo](https://wintermute-hc.github.io/interactive-linked-map/3D-edition.ja.html).
@@ -283,8 +314,8 @@ Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff)
 - There is a volume slider and a sound on/off button.
 - Each file is self-contained and runs offline.
 
-### Confirmed in a prototype (not yet included in this version)
-The following two points were confirmed by making a map of one paper by the author. They are planned for the next version.
+### Prototype work not included in the 3D edition on 8 December 2026
+At the time, the author checked the following two points by mapping one of his papers.
 - **The unit of analysis changes from the sentence to the concept.** When every sentence became a node, there were too many nodes (111) for either the presenter or the reader to grasp. When concepts became the nodes, with every sentence of the text kept inside a node, there were 51.
 - **An approval button for the check against the manuscript.** A button is added to the notice "Not yet checked against the manuscript", so that the presenter can approve it.
 

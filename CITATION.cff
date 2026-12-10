@@ -7,8 +7,8 @@ authors:
   - family-names: Chitose
     given-names: Hiroshi
     affiliation: "Interscale Inc."
-version: "1.1.2"
-date-released: "2026-12-07"
+version: "1.2.0"
+date-released: "2026-12-10"
 repository-code: "https://github.com/wintermute-HC/interactive-linked-map"
 license: PolyForm-Noncommercial-1.0.0
 keywords:
@@ -19,11 +19,10 @@ keywords:
   - graph visualisation
   - force-directed layout
   - research transparency
-  - 2D Knowledge Graph Visualization
+  - Knowledge Graph Visualization
 abstract: >-
-  Interactive Linked Map renders a scholarly manuscript as a 2D Knowledge Graph Visualization in
-  which every node is a unit of argument (a question, background, concept, method,
-  result, or discussion), anchored to the manuscript's sections and numbered
-  references, and every edge is a relation asserted by the author. It is a
-  dependency-free, deterministic, offline single-file web application for
-  drafting, peer review, and dissemination.
+  Interactive Linked Map is an interactive artwork that visualizes the argument
+  of a scholarly manuscript. The release provides standalone 2D and 3D HTML
+  views of a fictional paper, both built from the same analysis. Readers can
+  trace connections, view the source passages, and hear linked nodes through
+  synthesized piano tones. Both views run offline.
