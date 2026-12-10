@@ -16,6 +16,8 @@ A paper’s questions, claims, and evidence are arranged in two or three dimensi
 
 **To make a map of your own paper using the earlier no-code workflow**, follow the [getting-started guide](guide/GUIDE.md). You give an AI two things, the [instructions](guide/AI_INSTRUCTIONS.md) and your paper. Under those instructions the AI writes out the map data and puts it into the template kept inside the instructions; the builder (`builder/builder.html`) then compares every quotation, reference, and number with the text of your manuscript and, when nothing is left to fix, builds the checked map. A map that has not passed this check says so in its left panel.
 
+**To use the shared analysis with a new manuscript**, follow the [analysis engine and reproducible example](analysis/README.md). The engine checks the reading annotations against the source text, creates one shared map, and lets you export standalone 2D and 3D views in one ZIP.
+
 ---
 
 ## Abstract
@@ -168,6 +170,7 @@ The builder (`builder/builder.html`) checks the earlier input format and whether
 | Path | |
 |---|---|
 | [Demo ZIP](https://github.com/wintermute-HC/interactive-linked-map/releases/download/v1.2.0/Interactive_Linked_Map_v1.2.0.zip) | Standalone `2D.html` and `3D.html` files for the same fictional paper |
+| [`analysis/`](analysis/README.md) | Shared context analysis, evidence checks, offline 2D/3D exporter, and fictional example |
 | `src/interactive-linked-map.js` | The engine (English comments) |
 | `src/interactive-linked-map.ja.js` | The same engine with Japanese comments |
 | `demo/index.html` | A demonstration with a fictional sample paper. A single, self-contained HTML file that opens in a browser without a network connection. All content and references in it are invented. |

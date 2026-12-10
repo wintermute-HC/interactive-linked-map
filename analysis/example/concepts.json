@@ -1,0 +1,263 @@
+{
+  "concepts": [
+    {
+      "id": "question",
+      "label": "光の動きで着席を予測できるか",
+      "group": "question",
+      "members": [
+        "question-0",
+        "question-1"
+      ]
+    },
+    {
+      "id": "measured",
+      "label": "着席と日照を同時に記録",
+      "group": "method",
+      "members": [
+        "measured-0"
+      ]
+    },
+    {
+      "id": "frequency",
+      "label": "日なたで着席が1.8倍",
+      "group": "result",
+      "members": [
+        "frequency-0",
+        "frequency-1"
+      ]
+    },
+    {
+      "id": "overcast",
+      "label": "曇天では傾向が消える",
+      "group": "result",
+      "members": [
+        "overcast-0"
+      ]
+    },
+    {
+      "id": "conclusion",
+      "label": "晴れた朝は光に従う",
+      "group": "question",
+      "members": [
+        "conclusion-0",
+        "conclusion-1"
+      ]
+    },
+    {
+      "id": "shortuses",
+      "label": "中庭での短い滞在",
+      "group": "background",
+      "members": [
+        "shortuses-0"
+      ]
+    },
+    {
+      "id": "prior",
+      "label": "ベンチと眺めによる説明",
+      "group": "background",
+      "members": [
+        "prior-0"
+      ]
+    },
+    {
+      "id": "gap",
+      "label": "日照と着席の同時測定がない",
+      "group": "method",
+      "members": [
+        "gap-0"
+      ]
+    },
+    {
+      "id": "sunpatch",
+      "label": "日だまりを動く場所とみなす",
+      "group": "concept",
+      "members": [
+        "sunpatch-0"
+      ]
+    },
+    {
+      "id": "site",
+      "label": "東に開く植栽の中庭",
+      "group": "method",
+      "members": [
+        "site-0"
+      ]
+    },
+    {
+      "id": "seating",
+      "label": "固定席と可動席の構成",
+      "group": "method",
+      "members": [
+        "seating-0"
+      ]
+    },
+    {
+      "id": "bench",
+      "label": "2基の固定ベンチ",
+      "group": "method",
+      "members": [
+        "bench-0"
+      ]
+    },
+    {
+      "id": "observer",
+      "label": "1名で14日間観察",
+      "group": "method",
+      "members": [
+        "observer-0"
+      ]
+    },
+    {
+      "id": "interval",
+      "label": "7時から12時まで毎時観察",
+      "group": "method",
+      "members": [
+        "interval-0"
+      ]
+    },
+    {
+      "id": "weather",
+      "label": "晴れ10日・曇り4日",
+      "group": "method",
+      "members": [
+        "weather-0"
+      ]
+    },
+    {
+      "id": "grid",
+      "label": "1 m角の区画で日照を判定",
+      "group": "method",
+      "members": [
+        "grid-0"
+      ]
+    },
+    {
+      "id": "shift",
+      "label": "晴天のよく使われる区画が移動",
+      "group": "result",
+      "members": [
+        "shift-0"
+      ]
+    },
+    {
+      "id": "chairs",
+      "label": "椅子を日なたへ移動",
+      "group": "result",
+      "members": [
+        "chairs-0"
+      ]
+    },
+    {
+      "id": "parity",
+      "label": "曇天でのベンチと椅子の利用",
+      "group": "result",
+      "members": [
+        "parity-0"
+      ]
+    },
+    {
+      "id": "interpret",
+      "label": "家具より光に基づく場所の読み",
+      "group": "discussion",
+      "members": [
+        "interpret-0"
+      ]
+    },
+    {
+      "id": "design",
+      "label": "日ざしの通り道から座席を考える",
+      "group": "discussion",
+      "members": [
+        "design-0"
+      ]
+    },
+    {
+      "id": "limits",
+      "label": "一地点・一季節・観察者1名",
+      "group": "discussion",
+      "members": [
+        "limits-0",
+        "limits-1"
+      ]
+    },
+    {
+      "id": "mobility",
+      "label": "可動席が選択を可能にする",
+      "group": "concept",
+      "members": [
+        "mobility-0"
+      ]
+    },
+    {
+      "id": "sample",
+      "label": "架空論文の位置づけ",
+      "group": "background",
+      "members": [
+        "sample-0",
+        "sample-1"
+      ]
+    }
+  ],
+  "relations": [
+    [
+      "question",
+      "measured"
+    ],
+    [
+      "question",
+      "gap"
+    ],
+    [
+      "weather",
+      "overcast"
+    ],
+    [
+      "grid",
+      "shift"
+    ],
+    [
+      "grid",
+      "frequency"
+    ],
+    [
+      "interval",
+      "shift"
+    ],
+    [
+      "frequency",
+      "conclusion"
+    ],
+    [
+      "overcast",
+      "conclusion"
+    ],
+    [
+      "shift",
+      "conclusion"
+    ],
+    [
+      "shift",
+      "interpret"
+    ],
+    [
+      "frequency",
+      "limits"
+    ],
+    [
+      "design",
+      "conclusion"
+    ],
+    [
+      "chairs",
+      "conclusion"
+    ],
+    [
+      "seating",
+      "bench"
+    ],
+    [
+      "observer",
+      "interval"
+    ]
+  ]
+}

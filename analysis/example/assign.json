@@ -1,0 +1,92 @@
+{
+  "add": {
+    "8": [
+      "site"
+    ],
+    "9": [
+      "bench"
+    ],
+    "10": [
+      "prior",
+      "measured"
+    ],
+    "11": [
+      "question"
+    ],
+    "14": [
+      "mobility"
+    ],
+    "15": [
+      "measured"
+    ],
+    "16": [
+      "observer"
+    ],
+    "17": [
+      "measured"
+    ],
+    "3": [
+      "sample",
+      "observer"
+    ],
+    "6": [
+      "parity"
+    ],
+    "18": [
+      "sunpatch"
+    ],
+    "19": [
+      "mobility"
+    ],
+    "20": [
+      "bench",
+      "overcast"
+    ],
+    "22": [
+      "interpret"
+    ],
+    "24": [
+      "observer"
+    ],
+    "26": [
+      "conclusion"
+    ]
+  },
+  "main_section": {
+    "conclusion": "5",
+    "frequency": "3",
+    "question": "1",
+    "overcast": "3",
+    "measured": "要旨"
+  },
+  "reading_flow": [
+    {
+      "from": "question",
+      "to": "conclusion",
+      "function": "response",
+      "why": "序論の問いに、結論が晴れた朝の条件を付けて答える。",
+      "source": 12,
+      "target": 25,
+      "support": "inferred"
+    },
+    {
+      "from": "frequency",
+      "to": "interpret",
+      "function": "transition",
+      "why": "日なたへの着席頻度の観察から、光を手がかりとする場所の読みへ進む。",
+      "source": 5,
+      "target": 21,
+      "support": "inferred"
+    },
+    {
+      "from": "interpret",
+      "to": "design",
+      "function": "transition",
+      "why": "考察で示された光の役割を、座席配置の設計上の提案へつなぐ。",
+      "source": 21,
+      "target": 22,
+      "support": "explicit",
+      "cue": "したがって設計は"
+    }
+  ]
+}
