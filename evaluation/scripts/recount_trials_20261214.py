@@ -1,7 +1,7 @@
 # © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved
-"""Count units, relations, quotations and references in the five model outputs of evaluation/trials.
+"""Count units, relations, quotations and references in the six model outputs of evaluation/trials.
 
-Run 1 is the map data as text; runs 2 to 5 are map files whose data sits between
+Run 1 is the map data as text; runs 2 to 6 are map files whose data sits between
 /*MAP_DATA_BEGIN*/ and /*MAP_DATA_END*/. Usage: python3 recount_trials_20261214.py <evaluation/trials>
 """
 import collections, json, pathlib, sys

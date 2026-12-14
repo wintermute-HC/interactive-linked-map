@@ -173,7 +173,7 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 |---|---|
 | [見本のZIP](https://github.com/wintermute-HC/interactive-linked-map/releases/download/v1.2.0/Interactive_Linked_Map_v1.2.0.zip) | 同じ架空論文を表示する独立した `2D.html` と `3D.html` の2本 |
 | [`analysis/`](analysis/README.ja.md) | 2D・3D共通の文脈解析、根拠照合、HTMLの一括出力、架空論文の再現例 |
-| [`evaluation/`](evaluation/README.ja.md) | 外部の言語モデルによる試験5回の出力と、評価のスクリプト(2026年12月14日に追加) |
+| [`evaluation/`](evaluation/README.ja.md) | 外部の言語モデルによる試験6回の出力と、評価のスクリプト(2026年12月14日に追加) |
 | `src/interactive-linked-map.js` | 従来版の描画コード（英語の注記） |
 | `src/interactive-linked-map.ja.js` | 従来版の描画コード（日本語の注記） |
 | `demo/index.html`, `demo/2D.html`, `demo/3D.html` | 新版の入口と、架空論文の2D・3D見本 |

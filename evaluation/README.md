@@ -4,7 +4,7 @@
 
 [日本語](README.ja.md)
 
-This folder holds the material of the evaluation in the paper on Interactive Linked Map (Section 8): the five outputs that an external language model returned in the trials, and the scripts that count them, inject faults and check the released files. Everything here uses the fictional practice paper *Morning Light in a Small Courtyard* (`sample/`). No unpublished paper is included.
+This folder holds the material of the evaluation in the paper on Interactive Linked Map (Section 8): the six outputs that an external language model returned in the trials, and the scripts that count them, inject faults and check the released files. Everything here uses the fictional practice paper *Morning Light in a Small Courtyard* (`sample/`). No unpublished paper is included.
 
 ## Trial outputs (`trials/`)
 
@@ -17,6 +17,7 @@ The external model was ChatGPT by OpenAI, model GPT-6.2 Astra, setting “high�
 | `run3_linked_map_20261206.html` | 3 | 6 December 2026 | With “Review the relations” |
 | `run4_linked_map_20261206.html` | 4 | 6 December 2026 | With the rule on neighbouring sentences |
 | `run5_linked_map_20261207.html` | 5 | 7 December 2026 | Two kinds of relation (v1.1.0) |
+| `run6_linked_map_20261214.html` | 6 | 14 December 2026 | v1.2.1 (including the addenda of 14 December) |
 
 Counted with `scripts/recount_trials_20261214.py`:
 
@@ -27,8 +28,9 @@ Counted with `scripts/recount_trials_20261214.py`:
 | 3 | 19 | 18 (18 + 0) | 43 | 3 | 46 | 1 | 6 |
 | 4 | 19 | 20 (20 + 0) | 46 | 3 | 49 | 0 | 6 |
 | 5 | 18 | 20 (17 + 3) | 48 | 3 | 51 | 0 | 6 |
+| 6 | 19 | 21 (18 + 3) | 48 | 3 | 51 | 0 | 6 |
 
-The model did not write the record of the check in any run. For run 2, the getting-started guide records nine units with one line; counting the returned file gives eight.
+The model did not write the record of the check in any run. For run 2, the getting-started guide records nine units with one line; counting the returned file gives eight. Checked with the builder of v1.2.1, the map of run 6 leaves the two sentences of line 3 of the manuscript in no unit, which gives two red items.
 
 ## Scripts (`scripts/`)
 
@@ -36,7 +38,7 @@ The scripts need Python 3.10 or later and Playwright for Python (`pip install pl
 
 | Script | What it does | Command |
 |---|---|---|
-| `recount_trials_20261214.py` | Counts the five trial outputs | `python3 evaluation/scripts/recount_trials_20261214.py evaluation/trials` |
+| `recount_trials_20261214.py` | Counts the six trial outputs | `python3 evaluation/scripts/recount_trials_20261214.py evaluation/trials` |
 | `run_builder_20261214.py` | Runs the builder's check headless on pairs of manuscript and map data and prints the red, yellow and green items | `python3 evaluation/scripts/run_builder_20261214.py builder/builder.html "sample/manuscript.ja.txt::sample/map_data.ja.json::ja"` |
 | `faults_20261214.py` | Makes seventeen variants of the practice data with one fault each and checks that the builder classifies each as intended | `python3 evaluation/scripts/faults_20261214.py . builder/builder.html /tmp/faults` |
 | `faults_v1.2.0_20261214.py` | The first eight faults, for the builder of release v1.2.0 (tag v1.2.0, commit 3ef6558) | `mkdir -p /tmp/v1.2.0 && git archive v1.2.0 \| tar -x -C /tmp/v1.2.0` then `python3 evaluation/scripts/faults_v1.2.0_20261214.py /tmp/v1.2.0 /tmp/v1.2.0/builder/builder.html /tmp/faults_v120` |

@@ -4,7 +4,7 @@
 
 [English](README.md)
 
-このフォルダには、Interactive Linked Map の論文の評価(第8節)の材料を収める。外部の言語モデルが試験で返した5つの出力と、それを数え、誤りを入れて試し、公開したファイルを点検するスクリプトである。どれも架空の練習用論文『小さな中庭の朝の光』(`sample/`)だけを使う。未発表の論文は含まない。
+このフォルダには、Interactive Linked Map の論文の評価(第8節)の材料を収める。外部の言語モデルが試験で返した6つの出力と、それを数え、誤りを入れて試し、公開したファイルを点検するスクリプトである。どれも架空の練習用論文『小さな中庭の朝の光』(`sample/`)だけを使う。未発表の論文は含まない。
 
 ## 試験の出力(`trials/`)
 
@@ -17,6 +17,7 @@
 | `run3_linked_map_20261206.html` | 3 | 2026年12月6日 | 「関係を見直す」を加えた版 |
 | `run4_linked_map_20261206.html` | 4 | 2026年12月6日 | 隣り合う文の規則を加えた版 |
 | `run5_linked_map_20261207.html` | 5 | 2026年12月7日 | 関係を2種類にした版(v1.1.0) |
+| `run6_linked_map_20261214.html` | 6 | 2026年12月14日 | v1.2.1(12月14日の追記を含む) |
 
 `scripts/recount_trials_20261214.py` で数えた結果:
 
@@ -27,8 +28,9 @@
 | 3 | 19 | 18(18+0) | 43 | 3 | 46 | 1 | 6 |
 | 4 | 19 | 20(20+0) | 46 | 3 | 49 | 0 | 6 |
 | 5 | 18 | 20(17+3) | 48 | 3 | 51 | 0 | 6 |
+| 6 | 19 | 21(18+3) | 48 | 3 | 51 | 0 | 6 |
 
-どの回でも、モデルは照合の記録を書いていない。2回目について、導入の手引きは線が1本の単位を9つと記録しているが、返ってきたファイルを数えると8つである。
+どの回でも、モデルは照合の記録を書いていない。2回目について、導入の手引きは線が1本の単位を9つと記録しているが、返ってきたファイルを数えると8つである。6回目の地図を v1.2.1 の組み立ての道具で照合すると、原稿の3行目の2文がどの単位にも入っておらず、赤が2件になる。
 
 ## スクリプト(`scripts/`)
 
@@ -36,7 +38,7 @@ Python 3.10 以降と、Python 用の Playwright が要る(`pip install playwrig
 
 | スクリプト | 何をするか | 実行のしかた |
 |---|---|---|
-| `recount_trials_20261214.py` | 5つの試験の出力を数える | `python3 evaluation/scripts/recount_trials_20261214.py evaluation/trials` |
+| `recount_trials_20261214.py` | 6つの試験の出力を数える | `python3 evaluation/scripts/recount_trials_20261214.py evaluation/trials` |
 | `run_builder_20261214.py` | 原稿と地図のデータの組について、組み立ての道具の照合を画面なしで動かし、赤・黄・緑を書き出す | `python3 evaluation/scripts/run_builder_20261214.py builder/builder.html "sample/manuscript.ja.txt::sample/map_data.ja.json::ja"` |
 | `faults_20261214.py` | 練習用データに誤りを1つずつ入れた17種類を作り、組み立ての道具がそれぞれを想定どおりに判定するかを確かめる | `python3 evaluation/scripts/faults_20261214.py . builder/builder.html /tmp/faults` |
 | `faults_v1.2.0_20261214.py` | 最初の8種類を、リリース v1.2.0(タグ v1.2.0、コミット 3ef6558)の組み立ての道具で試す | `mkdir -p /tmp/v1.2.0 && git archive v1.2.0 \| tar -x -C /tmp/v1.2.0` のあと `python3 evaluation/scripts/faults_v1.2.0_20261214.py /tmp/v1.2.0 /tmp/v1.2.0/builder/builder.html /tmp/faults_v120` |
