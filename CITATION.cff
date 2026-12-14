@@ -7,8 +7,8 @@ authors:
   - family-names: Chitose
     given-names: Hiroshi
     affiliation: "Interscale Inc."
-version: "1.2.0"
-date-released: "2026-12-10"
+version: "1.2.1"
+date-released: "2026-12-14"
 repository-code: "https://github.com/wintermute-HC/interactive-linked-map"
 license: PolyForm-Noncommercial-1.0.0
 keywords:
