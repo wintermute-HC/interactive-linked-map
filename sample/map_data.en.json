@@ -9,6 +9,10 @@
  },
  "sections": [
   {
+   "id": "Note",
+   "title": ""
+  },
+  {
    "id": "Abstract",
    "title": "Abstract"
   },
@@ -142,10 +146,15 @@
    "label": "Hourly observation on fourteen weekday mornings",
    "role": "Protocol",
    "sections": [
-    "2"
+    "2",
+    "Abstract"
    ],
    "description": "One observer recorded every seated person once an hour from 7:00 to 12:00 on fourteen weekday mornings. Ten mornings were clear and four were overcast.",
    "quotes": [
+    {
+     "section": "Abstract",
+     "text": "Over fourteen weekday mornings we recorded where people sat and where the sun fell."
+    },
     {
      "section": "2",
      "text": "One observer recorded every seated person once an hour from 7:00 to 12:00 on fourteen weekday mornings."
@@ -200,6 +209,10 @@
    "description": "People sat in sunlit cells 1.8 times more often than chance would predict.",
    "quotes": [
     {
+     "section": "Abstract",
+     "text": "On clear days people sat in sunlit cells 1.8 times more often than chance would predict."
+    },
+    {
      "section": "3",
      "text": "People sat in sunlit cells 1.8 times more often than chance would predict."
     }
@@ -232,6 +245,10 @@
    ],
    "description": "On the four overcast days the pattern disappeared, and the fixed benches were used as often as the chairs.",
    "quotes": [
+    {
+     "section": "Abstract",
+     "text": "On overcast days the pattern disappeared."
+    },
     {
      "section": "3",
      "text": "On the four overcast days the pattern disappeared, and the fixed benches were used as often as the chairs."
@@ -308,6 +325,26 @@
     {
      "section": "Abstract",
      "text": "We conclude that people follow the light, not the bench."
+    }
+   ]
+  },
+  {
+   "id": "sample",
+   "group": "background",
+   "label": "This paper is fictional",
+   "role": "Status of the sample",
+   "sections": [
+    "Note"
+   ],
+   "description": "This paper is fictional.",
+   "quotes": [
+    {
+     "section": "Note",
+     "text": "This paper is fictional."
+    },
+    {
+     "section": "Note",
+     "text": "Every observation, number, and reference in it is invented, so that the tools of Interactive Linked Map can be tried without using a real manuscript."
     }
    ]
   }

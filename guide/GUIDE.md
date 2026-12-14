@@ -126,6 +126,8 @@ The result is shown in three colours.
 
 The check only compares characters. It ignores differences in spaces and line breaks, in full-width and half-width forms, and in the shapes of quotation marks and dashes. Anything else that differs by even one character is red.
 
+(Addendum, 2026-12-14) The builder also makes the checks of the analysis steps (analysis/). Red: a sentence of the body that is in no unit (except the title, section headings, the list of references, and the texts listed in `excluded` in the data); a text in `excluded` that is not in the manuscript; a relation whose quotation has no words (only a heading such as “Proof” or “Theorem 2”); a relation from the structure of the paper that uses the same sentence twice; reading quotations that are not different sentences with words, that are not in manuscript order, or that appear in more than one place in the manuscript; and a manuscript text in which no sentence of the body is found. Yellow: a text listed in `excluded`; a reference number cited in a quotation but missing from the references of that unit; a unit whose lines are all minor.
+
 ### 3.5 Fix the red items
 
 1. Click “Copy the red list”.
@@ -257,6 +259,9 @@ The steps in this guide were actually tried within the following limits (6 Decem
 - The code examples in the instructions (the check, taking the template out of the instructions, and putting the data into the template) were run exactly as written, to confirm that the check finds errors, that the resulting file opens as a map, and that not a single character outside the marked block changes.
 - The practice map data (the two files under `sample/`) was prepared separately from this trial, when the tools were made, following the same rules.
 - Not verified: a trial with an AI on a real paper of ordinary length, trials with other AIs, and a trial with an AI on an English manuscript. How well the rules are kept varies with the product and the version. **Whatever AI you use, do not skip the check in 3.4 and the review in 3.6.**
+
+- (Addendum, 2026-12-14) Verified with version 1.2.0 (GitHub release v1.2.0, tag at 3ef6558): the builder gave no red and no yellow item for the practice manuscripts and map data (Japanese and English). Eight kinds of data with one error each (an altered number; an invented quotation, reference and relation; a structural relation with one quotation; a pair of categories that may not be joined; a relation given twice; an unknown kind) all turned red. The 2D.html and 3D.html in the release ZIP opened without errors in Google Chrome (Linux, headless), and all 99 quotations were found in the practice manuscript. On the other hand, the practice map data of version 1.2.0 (Japanese and English) leaves five sentences of the body in no unit in each language, and the builder of version 1.2.0 does not find this.
+- (Addendum, 2026-12-14) Verified with the builder that adds the checks of the addendum above (version number not yet decided): the five missing sentences in each language were added to the nearest units of the practice map data. The data then gave no red item and one yellow item (the unit for the status of the sample is connected to no other unit). Seventeen kinds of data with one error each (the eight above and nine for the new checks) all turned red or yellow as intended. The fictional context map (sample/context_map.ja.json) and the map made from the example of the analysis steps (analysis/example) gave no red item.
 
 ## 8. License
 

@@ -9,7 +9,7 @@ const ContextBuilder = (() => {
     return analysisFormats.has(data?.context_analysis?.format);
   }
 
-  function validate(data, manuscript, normalize, ja) {
+  function validate(data, manuscript, normalize, ja, sourceUnits) {
     const errors = [];
     const fail = (where, en, jp, quote) => errors.push({where, msg: ja ? jp : en, quote});
     const lines = manuscript.replace(/\r\n?/g, "\n").split("\n");
@@ -53,6 +53,33 @@ const ContextBuilder = (() => {
       if (!Array.isArray(quotes) || quotes.length < 2 || !quotes.every(locate)) {
         fail(where, "Every reading quotation must match its indicated manuscript lines.", "読解の引用と原稿行が一致する必要があります。");
         continue;
+      }
+      /* As in analysis/ilm_reading_flow_20261209.py: the passages are different sentences with words,
+         and each one is found in exactly one place of the manuscript. */
+      const flat = normalize(manuscript);
+      const keys = quotes.map(q => normalize(q.text).replace(/^[ .,:;!?。！？、]+|[ .,:;!?。！？、]+$/g, ""));
+      if (new Set(keys).size !== keys.length || !quotes.every(q => { const v = String(q.text).normalize("NFKC").trim();
+            return /\p{L}/u.test(v) && !/^(?:proof|(?:theorem|lemma|proposition)\s+\d+(?:\.\d+)*)[.:]?$/i.test(v); })) {
+        fail(where, "The reading quotations must be different sentences with words.", "読解の引用は、言葉を含む別々の文でなければなりません。");
+        continue;
+      }
+      const unitKeys = (sourceUnits || []).map(u => normalize(u.text));
+      const place = q => { const k = normalize(q.text);
+        const same = unitKeys.filter(u => u === k).length;
+        return same || unitKeys.filter(u => u.includes(k)).length; };
+      if (quotes.some(q => unitKeys.length ? place(q) !== 1 :
+          (k => flat.indexOf(k) !== flat.lastIndexOf(k))(normalize(q.text)))) {
+        fail(where, "A reading quotation appears in more than one place in the manuscript. Extend it so that it points to one place.", "読解の引用が原稿の複数の箇所にあります。1か所に決まるよう、引用を長くしてください。");
+        continue;
+      }
+      if (unitKeys.length) {
+        /* As in Python: the passages follow one another in different, increasing units of the manuscript. */
+        const unitOf = q => { const k = normalize(q.text); const i = unitKeys.indexOf(k); return i >= 0 ? i : unitKeys.findIndex(u => u.includes(k)); };
+        const order = quotes.map(unitOf);
+        if (order.some((u, i) => i > 0 && u <= order[i - 1])) {
+          fail(where, "The reading quotations must come from different sentences in manuscript order.", "読解の引用は、原稿の順に並んだ別々の文でなければなりません。");
+          continue;
+        }
       }
       const last = quotes.length - 1;
       const positions = quotes.map(offset);

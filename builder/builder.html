@@ -122,6 +122,13 @@ const T = {
   wNum:x=>`The number ${x} is not in the manuscript.`, wLabelNum:x=>`The label contains the number ${x}, which is not in the manuscript.`, wIso:"This node is not connected to any other node.",
   wRel:"Confirm that this quotation really states the relation between the two.",
   iUnusedRef:r=>`Reference “${r}” is not used by any node.`, iUnusedSec:s=>`Section “${s}” has no node.`, iRemark:"Remark by the AI",
+  eUncov:l=>`This sentence of the manuscript (line ${l}) is in no node. Put it into the quotations of the nearest node. Only acknowledgements, names and affiliations of the authors, and the title or caption of a figure taken from another publication may be listed in “excluded”.`,
+  eExcl:"This text in “excluded” is not in the manuscript.", wExcl:"Left out on purpose (“excluded”). Confirm that it is acknowledgements, names and affiliations of the authors, or the title or caption of a figure taken from another publication.",
+  wRefCited:r=>`The quotation cites reference [${r}], but the node does not list “${r}” in its references.`,
+  eEvid:"The quotation of the relation has no words (for example, only a heading such as “Proof” or “Theorem 2”). Use a sentence that states the relation.",
+  eEvid2:"The two quotations of this relation must be two different sentences with words.",
+  eNoUnits:"No sentence of the body was found in the manuscript text. Check that the whole manuscript was pasted.",
+  wNoMain:"Every line of this node is a minor line. Give it at least one main line (a line without “minor”).",
   node:"node", link:"relation", paper:"paper", refs:"references"
  },
  ja: {
@@ -149,6 +156,13 @@ const T = {
   wNum:x=>`数値「${x}」が原稿にありません。`, wLabelNum:x=>`名前に数値「${x}」がありますが、原稿にありません。`, wIso:"この単位は、どの単位ともつながっていません。",
   wRel:"この引用が、二つのあいだの関係を本当に述べているか確かめてください。",
   iUnusedRef:r=>`文献「${r}」は、どの単位にも使われていません。`, iUnusedSec:s=>`節「${s}」には単位がありません。`, iRemark:"AI の注記",
+  eUncov:l=>`原稿のこの文(${l}行目)は、どの単位にも入っていません。最も近い単位の引用に入れてください。「excluded」に入れてよいのは、謝辞、著者の氏名と所属、他の文献から借りた図の題と説明だけです。`,
+  eExcl:"「excluded」のこの文字列は原稿にありません。", wExcl:"わざと外した文(「excluded」)です。謝辞、著者の氏名と所属、他の文献から借りた図の題と説明のどれかであることを確かめてください。",
+  wRefCited:r=>`引用が文献[${r}]を挙げていますが、この単位の文献に「${r}」がありません。`,
+  eEvid:"関係の引用に言葉がありません(「証明」「定理2」のような見出しだけなど)。関係を述べた文を使ってください。",
+  eEvid2:"この関係の2つの引用は、言葉を含む、別々の文でなければなりません。",
+  eNoUnits:"原稿の本文に、文が1つも見つかりません。原稿の全文を貼り付けたか確かめてください。",
+  wNoMain:"この単位の線は、すべて副の線(minor)です。主の線(minor のない線)を少なくとも1本持たせてください。",
   node:"単位", link:"関係", paper:"論文", refs:"参考文献"
  }
 };
@@ -189,6 +203,75 @@ function hasNumber(msDigits, x){
     if (bOk && aOk) return true;
   }
   return false;
+}
+/* ---------- Checks taken from the analysis steps (analysis/ilm_common_20261209.py, ilm_coverage_20261209.py, step2) ---------- */
+/* A quotation used as the evidence of a relation must contain words, and must not be a bare heading such as "Proof" or "Theorem 2". */
+function hasRelationEvidence(text){
+  const v = String(text==null ? "" : text).normalize("NFKC").trim();
+  return /\p{L}/u.test(v) && !/^(?:proof|(?:theorem|lemma|proposition)\s+\d+(?:\.\d+)*)[.:]?$/i.test(v);
+}
+/* At least two quotations, all different and all with words. */
+function hasDistinctEvidence(quotes){
+  const texts = (quotes||[]).map(q=>q && q.text ? q.text : "");
+  const keys = new Set(texts.map(x=>norm(x).replace(/^[ .,:;!?。！？、]+|[ .,:;!?。！？、]+$/g, "")));
+  return texts.length >= 2 && keys.size === texts.length && texts.every(hasRelationEvidence);
+}
+/* The manuscript cut into the units that must each be in some node: sentences of the body.
+   The title, section headings, the heading of the reference list and its entries, the references, and the texts in "excluded" are not counted. */
+const COV_END = /[。！？!?]+[」』”’"）)]*|\.+[」』”’"）)]*(?=\s|$)/g;
+const COV_ABBR = /(?:\b(?:fig|figs|eq|eqs|sec|secs|dr|mr|mrs|ms|prof|no|vs|e\.g|i\.e|et al)|(?:^|\s)[A-Z])\.$/i;
+const COV_SECTION = /^(?:#{1,6}\s+)?(?:\d+(?:\.\d+)*(?:[.)])?\s+)?(?:要旨|概要|抄録|はじめに|序論|背景|方法|結果|考察|結論|まとめ|付録|謝辞|abstract|introduction|background|methods?|results?|discussion|conclusions?|appendix|acknowledg(?:e)?ments?)$/i;
+const COV_BIB = /^(?:#{1,6}\s+)?(?:参考文献|引用文献|文献一覧|references|bibliography)$/i;
+const COV_CITATION = /^(?:\[\d+\]|\d+[.)])\s+/;
+function coverageUnits(raw, title, sectionTitles, exclusions, refs){
+  const tkey = norm(title || "");
+  const headings = new Set((sectionTitles||[]).filter(Boolean).map(norm));
+  const permitted = new Set((exclusions||[]).filter(Boolean).map(norm));
+  const references = new Set((refs||[]).filter(Boolean).map(x=>norm(String(x))));
+  const out = [], para = [];
+  let inBib = false, firstContent = true;
+  const push = (text, first, last)=>{ text = text.trim(); const k = norm(text);
+    if (text && !permitted.has(k) && !references.has(k)) out.push({text, first_line:first, last_line:last}); };
+  const flush = ()=>{
+    if (!para.length) return;
+    const text = para.map(x=>x[1]).join(" ");
+    const first = para[0][0], last = para[para.length-1][0];
+    let cursor = 0, m;
+    COV_END.lastIndex = 0;
+    while ((m = COV_END.exec(text)) !== null){
+      const stop = m.index + m[0].length;
+      if (text[m.index] === "." && COV_ABBR.test(text.slice(0, stop)) && text.slice(stop).trim()) continue;
+      if (/^\s*\[\d+\]/.test(text.slice(stop))) continue;
+      push(text.slice(cursor, stop), first, last);
+      cursor = stop;
+    }
+    push(text.slice(cursor), first, last);
+    para.length = 0;
+  };
+  String(raw).split(/\r\n|\r|\n/).forEach((line, i)=>{
+    const number = i + 1, text = line.trim();
+    if (!text){ flush(); return; }
+    const key = norm(text);
+    const isTitle = firstContent && tkey && (key === tkey || (key.startsWith(tkey + "(") && key.endsWith(")")));
+    firstContent = false;
+    if (COV_BIB.test(text)){ flush(); inBib = true; }
+    else if (isTitle || COV_SECTION.test(text) || headings.has(key)){ flush(); inBib = false; }
+    else if (permitted.has(key) || references.has(key)) flush();
+    else if (inBib && COV_CITATION.test(text)) flush();
+    else para.push([number, text]);
+  });
+  flush();
+  return out;
+}
+/* Reference numbers cited in a quotation: "[n]", or "n)" that is not the number of a figure, table, note or experiment. */
+function citedRefs(text){
+  const out = [], re = /\[(\d{1,3})\]|(\d{1,3})\)/g; let m;
+  while ((m = re.exec(text)) !== null){
+    const num = m[1] || m[2], pre = text.slice(0, m.index);
+    if (m[2] && (/(Fig\.\s?|Table\s?|注\s?|実験\s?|[(（.\d])$/.test(pre) || !pre.trim())) continue;
+    out.push(num);
+  }
+  return out;
 }
 function parseData(txt){
   let s = String(txt);
@@ -288,6 +371,7 @@ function run(){
         qs.forEach(x=>{ if (!found(x.text)){ add(R, w, t.eLinkQuote, x.text); allFound = false; } else green++;
           if (x.section!=null && !secs.has(String(x.section))) add(R, w, t.eSec(x.section)); });
         if (!allFound) ok = false;
+        if (ok && !hasDistinctEvidence(qs)){ add(R, w, t.eEvid2); ok = false; }
         if (ok){
           const hitq = (x,id)=>{ const lt = norm(x.text); return (nodeQ.get(id)||[]).some(s=>s && (lt.includes(s) || s.includes(lt))); };
           if (!((hitq(qs[0],a) && hitq(qs.at(-1),b)) || (hitq(qs[0],b) && hitq(qs.at(-1),a)))){ add(R, w, t.eStAnchor); ok = false; }
@@ -308,9 +392,35 @@ function run(){
         const k2 = (hit(a)?1:0)+(hit(b)?1:0);
         if (k2===0){ add(R, w, t.eLinkAnchor, q.text); ok = false; } else if (k2===1) add(I, w, t.iLinkOne, q.text); } }
     if (q && q.section!=null && !secs.has(String(q.section))) add(R, w, t.eSec(q.section));
+    if (q && found(q.text) && !hasRelationEvidence(q.text)){ add(R, w, t.eEvid, q.text); ok = false; }
     if (ok){ linked.add(a); linked.add(b); }
   });
-  if (contextual) R.push(...ContextBuilder.validate(data, msRaw, norm, lang === "ja"));
+  const excludedTexts = Array.isArray(data.excluded) ? data.excluded.map(x=>typeof x==="string" ? x : (x && x.text) || "").filter(Boolean) : [];
+  const sourceUnits = coverageUnits(msRaw, data.paper && data.paper.title, (data.sections||[]).map(s=>s.title), excludedTexts, Object.values(refs));
+  if (contextual) R.push(...ContextBuilder.validate(data, msRaw, norm, lang === "ja", sourceUnits));
+
+  /* Every sentence of the body must be in some node (analysis step 2 stops otherwise). */
+  const excluded = excludedTexts;
+  excluded.forEach(x=>{ if (!found(x)) add(R, t.paper, t.eExcl, x); else add(Y, t.paper, t.wExcl, x); });
+  const allNodeQ = [...nodeQ.values()].flat();
+  if (!sourceUnits.length) add(R, t.paper, t.eNoUnits);
+  sourceUnits.forEach(u=>{ const k = norm(u.text); if (k && !allNodeQ.some(q=>q.includes(k)))
+      add(R, t.paper, t.eUncov(u.first_line===u.last_line ? String(u.first_line) : `${u.first_line}–${u.last_line}`), u.text); });
+
+  /* A reference cited in a quotation belongs in the references of that node (analysis step 2 adds it). */
+  data.nodes.forEach(n=>{
+    if (n.id==null) return;
+    const have = new Set((n.refs||[]).map(String)), w = `${t.node} · ${n.id}`, told = new Set();
+    (n.quotes||[]).forEach(q=>{ if (q && q.text) citedRefs(q.text).forEach(r=>{
+      if (r in refs && !have.has(r) && !told.has(r)){ told.add(r); add(Y, w, t.wRefCited(r), q.text); } }); });
+  });
+
+  /* Every node with lines keeps at least one main line (analysis step 2 promotes one). */
+  if ((data.links||[]).some(l=>l && l.minor)){
+    const main = new Set(), any = new Set();
+    (data.links||[]).forEach(l=>{ if (!l || l.contextual) return; [l.from, l.to].forEach(x=>{ x = String(x); any.add(x); if (!l.minor) main.add(x); }); });
+    any.forEach(id=>{ if (ids.has(id) && !main.has(id)) add(Y, `${t.node} · ${id}`, t.wNoMain); });
+  }
   if (nStruct > nStated) add(Y, t.link, t.wStMany);
   ids.forEach(id=>{ if (!linked.has(id)) add(Y, `${t.node} · ${id}`, t.wIso); });
   Object.keys(refs).forEach(k=>{ if (!usedRefs.has(k)) add(I, `${t.refs} · ${k}`, t.iUnusedRef(k)); });
