@@ -66,7 +66,8 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
 <section>
   <h2><b>2</b><span data-t="s2"></span></h2>
   <p class="h" data-t="s2h"></p>
-  <div class="row"><label class="pick"><span data-t="pickjs"></span><input type="file" id="jsf" accept=".json,application/json,.html,.htm,.txt,text/html,text/plain"></label><span id="jsn"></span></div>
+  <div class="row"><label class="pick"><span data-t="pickjs"></span><input type="file" id="jsf" accept=".json,application/json,.html,.htm,.txt,text/html,text/plain"></label><button type="button" class="sub" id="sample" data-t="sample"></button><span id="jsn"></span></div>
+  <p class="h" data-t="sampleh"></p>
   <p class="h" data-t="s2paste"></p>
   <textarea id="js" spellcheck="false"></textarea>
 </section>
@@ -93,6 +94,7 @@ footer{color:var(--muted);font-size:12px;margin-top:24px}
 <footer>Interactive Linked Map © 2026 Hiroshi Chitose + Interscale Inc. All rights reserved</footer>
 </main>
 
+<script src="samples.js"></script>
 <script src="context-templates.js"></script>
 <script src="context-builder.js"></script>
 <script>
@@ -108,7 +110,7 @@ const T = {
   s2:"Map data", s2h:"Choose a context-map JSON or an earlier map file. You can also paste the JSON.",
   s3:"Check", s3h:"Every quotation, reference, and number in the map data is looked for in the manuscript text.",
   s4:"Build the map", s4h:"Possible when there is no red item. The map is built again from the checked data with the original program, and the record of the check is written into it. A context map gives you a ZIP with both views. An earlier map gives you one HTML. The exported HTML files open offline.",
-  orfile:"or choose a file:", pickjs:"Choose the map data file (.json)", s2paste:"Or paste the JSON here:", run:"Check", build:"Build the map file", savejson:"Save the checked data (.json)",
+  orfile:"or choose a file:", pickjs:"Choose the map data file (.json)", sample:"Try it with the sample", sampleh:"The button puts a fictional sample paper into 1 and its map data into 2. Then press “Check” in 3.", sampleDone:"Sample entered (1 and 2)", s2paste:"Or paste the JSON here:", run:"Check", build:"Build the map file", savejson:"Save the checked data (.json)",
   red:n=>`Must fix: ${n}`, yellow:n=>`Author to confirm: ${n}`, green:n=>`Quotations found in the manuscript: ${n}`,
   vOk:"No red item. Read the yellow items, then build the map.", vOk0:"No red item and no yellow item. You can build the map.", vNg:"There are red items. The map cannot be built until they are fixed. Give the red list to the AI and ask it to correct only those items, or correct the data yourself.",
   hRed:"MUST FIX", hYellow:"AUTHOR TO CONFIRM", hInfo:"FOR INFORMATION", hOmit:"LEFT OUT BY THE AI (as it reported)",
@@ -142,7 +144,7 @@ const T = {
   s2:"地図のデータ", s2h:"文脈解析のJSONまたは従来版の地図を選んでください。JSONを貼り付けることもできます。",
   s3:"照合する", s3h:"地図のデータの中の引用・参考文献・数値を、一つずつ原稿の本文から探します。",
   s4:"地図を作る", s4h:"赤の項目が0のときに作れます。照合を通ったデータから、もとのプログラムで地図を作り直し、照合の記録を書き入れます。文脈解析のデータは2D・3Dを1つのZIPに、従来版のデータは1つのHTMLに出力します。出力したHTMLはオフラインで開けます。",
-  orfile:"またはファイルを選ぶ:", pickjs:"地図のデータのファイル(.json)を選ぶ", s2paste:"または、JSONをここに貼り付けます:", run:"照合する", build:"地図のファイルを作る", savejson:"照合済みのデータを保存(.json)",
+  orfile:"またはファイルを選ぶ:", pickjs:"地図のデータのファイル(.json)を選ぶ", sample:"見本で試す", sampleh:"「見本で試す」を押すと、架空の見本論文が1に、その地図のデータが2に入ります。続けて3の「照合する」を押してください。", sampleDone:"見本を入れました(1と2)", s2paste:"または、JSONをここに貼り付けます:", run:"照合する", build:"地図のファイルを作る", savejson:"照合済みのデータを保存(.json)",
   red:n=>`直す必要あり:${n}`, yellow:n=>`著者が確認:${n}`, green:n=>`原稿に見つかった引用:${n}`,
   vOk:"赤の項目はありません。黄の項目を読んでから、地図を作ってください。", vOk0:"赤も黄もありません。地図を作れます。", vNg:"赤の項目があります。直すまで地図は作れません。赤の一覧を AI に渡して、その項目だけを直させるか、ご自身でデータを直してください。",
   hRed:"直す必要あり", hYellow:"著者が確認", hInfo:"参考", hOmit:"AI が入れなかったもの(AI の申告)",
@@ -486,6 +488,12 @@ function readFile(input, target, after){
   r.readAsText(f, "utf-8");
 }
 document.getElementById("msf").onchange = e=>readFile(e.target, "ms", f=>{ document.getElementById("msn").textContent = f.name; });
+document.getElementById("sample").onclick = ()=>{
+  const S = ILM_SAMPLES[lang] || ILM_SAMPLES.ja;
+  [["ms", S.manuscript], ["js", S.data]].forEach(([id, text])=>{ const e = document.getElementById(id); e.value = text; e.dispatchEvent(new Event("input")); });
+  document.getElementById("msn").textContent = S.manuscriptName;
+  document.getElementById("jsn").textContent = S.dataName + " — " + T[lang].sampleDone;
+};
 document.getElementById("jsf").onchange = e=>readFile(e.target, "js", f=>{ document.getElementById("jsn").textContent = f.name; });
 
 /* ---------- Building the map file ---------- */
