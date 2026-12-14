@@ -173,6 +173,7 @@ The builder (`builder/builder.html`) checks quotations against the manuscript. F
 |---|---|
 | [Demo ZIP](https://github.com/wintermute-HC/interactive-linked-map/releases/download/v1.2.0/Interactive_Linked_Map_v1.2.0.zip) | Standalone `2D.html` and `3D.html` files for the same fictional paper |
 | [`analysis/`](analysis/README.md) | Shared context analysis, evidence checks, offline 2D/3D exporter, and fictional example |
+| [`evaluation/`](evaluation/README.md) | Outputs of the five trials with an external language model, and the scripts of the evaluation (added 14 December 2026) |
 | `src/interactive-linked-map.js` | Earlier layout engine (English comments) |
 | `src/interactive-linked-map.ja.js` | Earlier layout engine (Japanese comments) |
 | `demo/index.html`, `demo/2D.html`, `demo/3D.html` | Demo landing page and standalone 2D and 3D maps of a fictional paper |
