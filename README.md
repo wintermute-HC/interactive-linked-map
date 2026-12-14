@@ -235,6 +235,12 @@ The functions of this software were divided into five.
 
 Within the range surveyed, there is earlier work for each of A to E. Nothing was found that has all five.
 
+**Addendum (14 December 2026).** A sixth function was added to the comparison.
+
+- F: Selecting a unit of the argument map plays sound derived from the paper itself: pitch follows the order of the paper, and the connected units follow as an arpeggio. The sound is synthesized in the browser, with no recording.
+
+Sound has been attached to node-link diagrams before (see (11) below). None of the works on the argument of papers in (1) to (10) was found to have function F. This addendum rests on a search of about one hour on 14 December 2026; it is not a systematic review.
+
 ### 11.2 Earlier work
 
 **(1) Representing scholarly claims as a network.**
@@ -280,11 +286,18 @@ Within the range surveyed, there is earlier work for each of A to E. Nothing was
 **(10) Visualising reading and argument in the humanities.**
 - Textarium (Proff & Dörk, 2025). Annotation, abstraction, and argument joined in one interface. https://arxiv.org/abs/2509.13191
 
+**(11) Sound for node-link diagrams and networks.** Added on 14 December 2026. Earlier work for function F, although none of it concerns the argument of a paper.
+- TADA (Zhao, Nacenta, Sukhai, & Somanath, 2024). It makes node-link diagrams accessible to blind and low-vision people; nodes and links are rendered as tones, and a node with more connections sounds higher. https://arxiv.org/abs/2311.04502
+- Exploring sonic parameter mapping for network data structures (Hansen, Baltaxe-Admony, Kurniawan, & Forbes, ICAD 2019). Sound representations that support tasks on networks, such as counting elements and identifying connections between nodes. https://repository.gatech.edu/entities/publication/acb920e0-fa89-4448-8ebd-e5c9bca07c75
+- US Patent 11,460,973 B1 (SAS Institute Inc., 2022), “User interfaces for converting node-link data into audio outputs”. When a node of a node-link diagram is touched, a sound indicates an attribute of that node. https://patentimages.storage.googleapis.com/22/52/c7/cf5f360a9b01d8/US11460973.pdf
+- Sonigraph (2025), a plugin for Obsidian. It plays the graph of a collection of notes as orchestral music, started with a play button rather than by selecting a node. Its repository (https://github.com/banisterious/obsidian-sonigraph) returned “Page not found” on 14 December 2026; it is described here from an index record. https://awesome.ecosyste.ms/projects/github.com%2Fbanisterious%2Fobsidian-sonigraph
+
 ### 11.3 The position of this software
 
 - **What it has in common with its predecessors (continuities with earlier work).** Dividing the argument of a paper into units and relations and drawing them (1, 2, 6, 7). Having a language model take units and relations out of a paper (6). Checking quotations by machine and leaving the judgement of meaning to a person (8).
 - **What was not found elsewhere, within the range surveyed.** For an argument map made by a language model, checking every description, quotation, number, reference, and relation quotation character for character against the manuscript by a mechanism that uses no AI, so that a checked map cannot be made unless the check is passed; and delivering the whole in a form that an author who does not write code can use with a file that opens offline and with only two things, the instructions and the paper.
 - **Limitations at the time of the survey, 7 December 2026.** The initial edition did not display the roles or directions of relations. The new distribution shows reviewed directions in the detail panel. It cannot span several papers. The quality of the relations a language model makes cannot be guaranteed by the tool and depends on the author's review (see “7. Limitations”). No user study has been carried out.
+- **Addendum (14 December 2026): function F.** Sound attached to node-link diagrams has precedents (11). Within the range searched, an argument map of a paper that plays sound derived from the paper itself, with pitch following the order of the paper and the connected units following as an arpeggio, was not found elsewhere.
 
 Thanks and good wishes to the work that came before are recorded at the end of this document.
 
