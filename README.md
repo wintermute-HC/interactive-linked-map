@@ -307,7 +307,6 @@ Thanks and good wishes to the work that came before are recorded at the end of t
 ## How to cite
 
 > Chitose, H. (2026). *Interactive Linked Map* (Version 1.2.2) [Computer software]. Interscale Inc. https://doi.org/10.5281/zenodo.25368400
-<!-- After the DOI is issued, replace the URL at the end of the line above with the DOI of this version: https://doi.org/10.5281/zenodo.XXXXXXX -->
 
 Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff).
 
