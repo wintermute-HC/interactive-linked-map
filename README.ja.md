@@ -314,12 +314,12 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 
 ## 参考文献
 
-- Fruchterman, T. M. J., & Reingold, E. M. (1991). Graph drawing by force-directed placement. *Software: Practice and Experience, 21*(11), 1129–1164.
+- Fruchterman, T. M. J., & Reingold, E. M. (1991). Graph drawing by force-directed placement. *Software: Practice and Experience, 21*(11), 1129–1164. https://doi.org/10.1002/spe.4380211102
 - Kunz, W., & Rittel, H. W. J. (1970). *Issues as elements of information systems* (Working Paper No. 131). Institute of Urban and Regional Development, University of California, Berkeley.
 - Novak, J. D., & Gowin, D. B. (1984). *Learning how to learn*. Cambridge University Press.
 - Toulmin, S. E. (1958). *The uses of argument*. Cambridge University Press.
-- Vogel, H. (1979). A better way to construct the sunflower head. *Mathematical Biosciences, 44*(3–4), 179–189.
-- Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., et al. (2016). The FAIR Guiding Principles for scientific data management and stewardship. *Scientific Data, 3*, 160018.
+- Vogel, H. (1979). A better way to construct the sunflower head. *Mathematical Biosciences, 44*(3–4), 179–189. https://doi.org/10.1016/0025-5564(79)90080-4
+- Wilkinson, M. D., Dumontier, M., Aalbersberg, I. J., et al. (2016). The FAIR Guiding Principles for scientific data management and stewardship. *Scientific Data, 3*, 160018. https://doi.org/10.1038/sdata.2016.18
 
 ---
 
