@@ -263,12 +263,12 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 
 **(5) 言語モデルの出力や資料を、対話的な図にする。**
 - Graphologue(Jiang, Rayan, Dow, Xia, 2023)。言語モデルの回答を、丸と線の図に変える。 https://arxiv.org/abs/2305.11473
-- NotebookLM のマインドマップ(Google, 2025)。資料の話題を、枝分かれの図にする。 https://support.google.com/notebooklm/answer/16212283
+- NotebookLM のマインドマップ(Google, 2025。NotebookLM は2026年7月16日に Gemini Notebook に改名)。資料の話題を、枝分かれの図にする。 https://support.google.com/notebooklm/answer/16212283
 
 **(6) 言語モデルで、1本の論文の論証のグラフを作る。** 本ソフトウェアの A・B・C に最も近い。
 - GraphMind(da Silva, Yan, Gui, He, 2025)。主張・方法・実験を単位とし、丸を選ぶと論文から取り出した箇所が見られる。 https://arxiv.org/abs/2510.15706
 - Paper Circle(Kumar, Chadha, Khan, Khan, Cholakkal, 2026)。1本の論文を、出所をたどれる知識グラフにする。検証は、図表や節の網羅の自動計測と、人による確認である。 https://arxiv.org/abs/2604.06170
-- Teo ほか(2026)「Beyond Imitation」。査読支援のために、主張・根拠などの単位に論文の文の引用を付けたグラフを作る。 https://arxiv.org/abs/2610.11087
+- Teo ほか(2026)「Beyond Imitation」。査読支援を評価するための基準データとして、主張・根拠などの単位に論文の文の引用を付けたグラフを作る。 https://arxiv.org/abs/2610.11087
 - GroundWork(Vink, Kim, Behrisch, Coscia, Chang, 2026)。トゥールミンの型による論証のグラフを、人と言語モデルが共有する。言語モデルは候補を出すだけで、採否は人が決める。 https://arxiv.org/abs/2611.09840
 
 **(7) 論文の論証の地図を、人が手で作る道具。**

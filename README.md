@@ -263,12 +263,12 @@ Sound has been attached to node-link diagrams before (see (11) below). None of t
 
 **(5) Turning the output of a language model, or source documents, into an interactive diagram.**
 - Graphologue (Jiang, Rayan, Dow, & Xia, 2023). It converts the answers of a language model into node-link diagrams. https://arxiv.org/abs/2305.11473
-- Mind Maps in NotebookLM (Google, 2025). The topics of the sources as a branching diagram. https://support.google.com/notebooklm/answer/16212283
+- Mind Maps in NotebookLM (Google, 2025; NotebookLM was renamed Gemini Notebook on 16 July 2026). The topics of the sources as a branching diagram. https://support.google.com/notebooklm/answer/16212283
 
 **(6) Making a graph of the argument of a single paper with a language model.** Closest to functions A, B, and C.
 - GraphMind (da Silva, Yan, Gui, & He, 2025). Claims, methods, and experiments are the units; selecting a node shows the passages taken from the paper. https://arxiv.org/abs/2510.15706
 - Paper Circle (Kumar, Chadha, Khan, Khan, & Cholakkal, 2026). It turns a single paper into a knowledge graph traceable to its source. Verification consists of an automatic measure of the coverage of figures, tables, and sections, and review by a person. https://arxiv.org/abs/2604.06170
-- Teo et al. (2026), “Beyond Imitation”. For assistance in peer review, it builds a graph in which units such as claims and evidence carry quotations from the paper. https://arxiv.org/abs/2610.11087
+- Teo et al. (2026), “Beyond Imitation”. To build reference data for evaluating support of peer review, it makes graphs in which units such as claims and evidence carry quotations from the paper. https://arxiv.org/abs/2610.11087
 - GroundWork (Vink, Kim, Behrisch, Coscia, & Chang, 2026). A person and a language model share an argument graph in Toulmin's form. The language model only proposes; a person decides. https://arxiv.org/abs/2611.09840
 
 **(7) A tool with which a person makes the argument map of a paper by hand.**
