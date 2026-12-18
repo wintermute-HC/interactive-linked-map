@@ -306,7 +306,7 @@ Thanks and good wishes to the work that came before are recorded at the end of t
 
 ## How to cite
 
-> Chitose, H. (2026). *Interactive Linked Map: A linked-map environment for the authoring, review, and dissemination of scholarly manuscripts* [Computer software]. Interscale Inc. https://github.com/wintermute-HC/interactive-linked-map
+> Chitose, H. (2026). *Interactive Linked Map* (Version 1.2.1) [Computer software]. Interscale Inc. https://github.com/wintermute-HC/interactive-linked-map
 
 Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff).
 
