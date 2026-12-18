@@ -9,6 +9,7 @@ authors:
     affiliation: "Interscale Inc."
 version: "1.2.2"
 date-released: "2026-12-18"
+doi: 10.5281/zenodo.25368400
 repository-code: "https://github.com/wintermute-HC/interactive-linked-map"
 license: PolyForm-Noncommercial-1.0.0
 keywords:
@@ -35,6 +36,7 @@ preferred-citation:
       affiliation: "Interscale Inc."
   version: "1.2.2"
   year: 2026
+  doi: 10.5281/zenodo.25368400
   publisher:
     name: "Interscale Inc."
   url: "https://github.com/wintermute-HC/interactive-linked-map"

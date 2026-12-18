@@ -306,7 +306,7 @@ Interactive Linked Map は、推論を図として表す長い研究の流れに
 
 ## 引用のしかた
 
-> Chitose, H. (2026). *Interactive Linked Map* (Version 1.2.2) [Computer software]. Interscale Inc. https://github.com/wintermute-HC/interactive-linked-map
+> Chitose, H. (2026). *Interactive Linked Map* (Version 1.2.2) [Computer software]. Interscale Inc. https://doi.org/10.5281/zenodo.25368400
 <!-- DOI 取得後は、上の行の末尾の URL を、この版の DOI(https://doi.org/10.5281/zenodo.XXXXXXX)に差し替える -->
 
 機械で読める引用の情報は [`CITATION.cff`](CITATION.cff) にある。
